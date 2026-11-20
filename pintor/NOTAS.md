@@ -1,6 +1,4 @@
-# Notas del pintor (cambios pedidos)
-- Ambiente con más vida: calle de pueblo francés (puestos, toldos, casas de colores, gente). Original, no copia.
-- Brazos normales (ahora son demasiado largos, tipo Doctor Octopus).
-- Retrato MUCHO más rápido.
-- Cada rosa donada → todos se ponen a bailar.
+# Notas del pintor
+- Hecho v2: Playa de los Locos (Torrevieja), pintor español (sombrero paja, bigote, camisa lino), brazos normales, retrato ~9 s, rosa = todos bailan 6 s (se acumula).
+- Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.
