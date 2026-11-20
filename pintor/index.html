@@ -26,6 +26,7 @@
     <button id="test3">x3 de golpe</button>
     <label class="btn">📷 Pintar una foto<input type="file" id="file" accept="image/*"></label>
     <button id="rose">🌹 Rosa de prueba</button>
+    <button id="snd">🔇 Activar sonido</button>
   </div>
 </div>
 <script>
@@ -151,12 +152,93 @@ function startJob(item) {
   try { d = s.getImageData(0, 0, ART, ART).data; } catch (e) { console.warn('Imagen bloqueada (CORS)', e); return; }
   job = { name: item.name, src, ...analyze(d), phase: 'sketch', t: 0, i: 0, dab: 0 };
   a.globalAlpha = 1; a.fillStyle = '#fbf8f0'; a.fillRect(0, 0, ART, ART);
-  P.mood = 0;
+  P.mood = 0; SFX.ding();
 }
 
 function addRose(name) {
-  dance.t = Math.min(30, dance.t + 6); dance.from = name;
+  dance.t = Math.min(30, dance.t + 6); dance.from = name; SFX.rose();
   for (let i = 0; i < 20; i++) parts.push({ x: rnd(0, W), y: rnd(-200, -20), vx: rnd(-30, 30), vy: rnd(90, 180), r: rnd(0, 6), vr: rnd(-2, 2), e: '🌹' });
+}
+
+// ---------- sonido (todo generado por código, sin archivos) ----------
+let AC = null, master = null, noiseBuf = null, waveGain = null, muted = true, sndT = 0, gullT = 6, nextStep = 0, step = 0;
+function audioInit() {
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // olas: ruido grave que sube y baja
+      const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+      const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 550;
+      waveGain = AC.createGain(); waveGain.gain.value = 0;
+      s.connect(lp).connect(waveGain).connect(master); s.start();
+    } catch (e) { AC = null; return; }
+  }
+  if (AC.state === 'suspended') AC.resume();
+}
+function setMuted(m) {
+  muted = m; if (m === false) audioInit();
+  if (master) master.gain.setTargetAtTime(m ? 0 : 0.7, AC.currentTime, .05);
+  const b = document.getElementById('snd'); if (b) b.textContent = m ? '🔇 Activar sonido' : '🔊 Sonido activado';
+}
+const live = () => AC && !muted && AC.state === 'running';
+function env(node, t, vol, attack, dur) {
+  node.gain.setValueAtTime(0.0001, t); node.gain.linearRampToValueAtTime(vol, t + attack); node.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+function noise(t, dur, { type = 'bandpass', f = 1000, q = 1, vol = .3, attack = .01 } = {}) {
+  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const gn = AC.createGain(); env(gn, t, vol, attack, dur);
+  s.connect(fl).connect(gn).connect(master); s.start(t, Math.random()); s.stop(t + dur + .05);
+  return fl;
+}
+function tone(t, f, dur, { type = 'triangle', vol = .2, attack = .005, slide = 0 } = {}) {
+  const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  const gn = AC.createGain(); env(gn, t, vol, attack, dur);
+  o.connect(gn).connect(master); o.start(t); o.stop(t + dur + .05);
+  return o;
+}
+const SFX = {
+  pencil() { if (live()) noise(AC.currentTime, .06, { type: 'highpass', f: 4500, vol: .05, attack: .005 }); },
+  swish() { if (!live()) return; const t = AC.currentTime, fl = noise(t, .13, { f: rnd(2500, 4200), q: .7, vol: .09, attack: .02 }); fl.frequency.exponentialRampToValueAtTime(1300, t + .13); },
+  ding() { if (!live()) return; const t = AC.currentTime; [988, 1319].forEach((f, i) => tone(t + i * .1, f, .6, { vol: .18 })); },
+  tada() {
+    if (!live()) return; const t = AC.currentTime;
+    [523, 659, 784, 1047].forEach((f, i) => tone(t + i * .08, f, i === 3 ? 1 : .25, { vol: .15 }));
+    for (let i = 0; i < 45; i++) noise(t + .25 + Math.random() * 1.5, .05, { f: rnd(1500, 3200), q: 1.5, vol: rnd(.04, .1), attack: .002 });
+  },
+  rose() { if (!live()) return; const t = AC.currentTime; [1568, 1976, 2349, 3136].forEach((f, i) => tone(t + i * .06, f, .5, { type: 'sine', vol: .1 })); },
+  gull() {
+    if (!live()) return; const t = AC.currentTime;
+    for (let i = 0; i < 3; i++) tone(t + i * .22, 1700, .18, { type: 'sine', vol: .05, attack: .02, slide: 1100 });
+  },
+};
+// música de baile: cadencia andaluza (Lam - Sol - Fa - Mi) con palmas
+const CHORDS = [[110, [220, 261.6, 329.6]], [98, [196, 246.9, 293.7]], [87.3, [174.6, 220, 261.6]], [82.4, [164.8, 207.7, 246.9]]];
+function playStep(t, s) {
+  const [bass, ch] = CHORDS[Math.floor(s / 16) % 4], k = s % 16;
+  if (k === 0 || k === 8) { tone(t, 150, .18, { type: 'sine', vol: .5, slide: 40 }); tone(t, bass, .35, { type: 'sawtooth', vol: .07 }); }
+  if ([3, 6, 8, 11, 14].includes(k)) for (let i = 0; i < 3; i++) noise(t + i * .012, .05, { f: 1600, q: 1.2, vol: .14, attack: .002 });
+  if ([0, 3, 6, 8, 11, 14].includes(k)) ch.forEach((f, i) => tone(t + i * .015, f * 2, .28, { vol: .06 }));
+  if (k % 2) noise(t, .03, { type: 'highpass', f: 7000, vol: .03, attack: .002 });
+}
+function audioTick(dt) {
+  if (!live()) return;
+  waveGain.gain.setTargetAtTime(0.05 + 0.04 * Math.sin(T * .7), AC.currentTime, .2);
+  if (dance.t > 0) {
+    if (nextStep < AC.currentTime) nextStep = AC.currentTime + .05;
+    while (nextStep < AC.currentTime + .12) { playStep(nextStep, step++); nextStep += .13; }
+    return;
+  }
+  step = 0;
+  gullT -= dt; if (gullT < 0) { SFX.gull(); gullT = rnd(9, 18); }
+  if (job && job.phase !== 'show') {
+    sndT -= dt;
+    if (sndT < 0) { if (job.phase === 'sketch') { SFX.pencil(); sndT = .07; } else { SFX.swish(); sndT = .11; } }
+  }
 }
 
 const gulls = [{ x: 80, y: 200, v: 40 }, { x: 420, y: 390, v: 28 }, { x: 600, y: 215, v: 34 }];
@@ -165,7 +247,7 @@ const gulls = [{ x: 80, y: 200, v: 40 }, { x: 420, y: 390, v: 28 }, { x: 600, y:
 function aim(x, y) { P.target.x = AX + x; P.target.y = AY + y; }
 function rest() { P.target.x = 470; P.target.y = 800; }
 function update(dt) {
-  T += dt;
+  T += dt; audioTick(dt);
   P.blinkT -= dt; if (P.blinkT < 0) { P.blink = 0.13; P.blinkT = rnd(2, 5); } P.blink = Math.max(0, P.blink - dt);
   for (const q of gulls) { q.x += q.v * dt; if (q.x > W + 40) q.x = -40; }
   if (dance.t > 0 && Math.random() < dt * 10) parts.push({ x: rnd(0, W), y: -30, vx: rnd(-30, 30), vy: rnd(90, 170), r: rnd(0, 6), vr: rnd(-2, 2), e: pick(['🌹', '🎵', '🌹', '🎶']) });
@@ -217,7 +299,7 @@ function update(dt) {
           a.font = 'bold 14px "Trebuchet MS", sans-serif'; a.textAlign = 'right';
           a.lineWidth = 3; a.strokeStyle = 'rgba(255,255,255,.85)'; a.strokeText('@' + short(job.name), ART - 8, ART - 8);
           a.fillStyle = '#222'; a.fillText('@' + short(job.name), ART - 8, ART - 8);
-          job.phase = 'show'; job.t = 0; P.mood = 1;
+          job.phase = 'show'; job.t = 0; P.mood = 1; SFX.tada();
         }
       } else if (job.phase === 'show') {
         rest();
@@ -496,8 +578,8 @@ function drawEasel() {
 }
 
 function drawBubble() {
-  let txt = '¡Olé! Sígueme y te pinto';
-  if (dance.t > 0) txt = '¡Olé, olé! 💃';
+  let txt = '¡Sígueme y te pinto!';
+  if (dance.t > 0) txt = '¡A bailar! 💃';
   else if (job) txt = { sketch: 'Un boceto rapidito…', color: '¡Ahora los colores!', reveal: 'Último toque…', show: '¡Listo, guapo/a! 💛' }[job.phase];
   rr(g, 30, 300, 290, 64, 22); fs('#fff', 4);
   g.beginPath(); g.moveTo(240, 362); g.lineTo(268, 362); g.lineTo(286, 396); g.closePath(); g.fillStyle = '#fff'; g.fill();
@@ -555,6 +637,8 @@ const getName = () => (nameIn.value.trim().replace(/^@/, '') || pick(NAMES));
 document.getElementById('test').onclick = () => queue.push({ name: getName(), img: fakeAvatar() });
 document.getElementById('test3').onclick = () => { for (let i = 0; i < 3; i++) queue.push({ name: pick(NAMES), img: fakeAvatar() }); };
 document.getElementById('rose').onclick = () => addRose(getName());
+document.getElementById('snd').onclick = () => setMuted(!muted);
+if (params.has('obs')) setMuted(false);   // en OBS / LIVE Studio el sonido arranca solo
 document.getElementById('file').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image(); img.onload = () => queue.push({ name: getName(), img }); img.src = URL.createObjectURL(f);
