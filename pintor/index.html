@@ -44,7 +44,7 @@ addEventListener('resize', fit); fit();
 const params = new URLSearchParams(location.search);
 if (params.has('obs')) document.body.classList.add('obs');
 const SPEED = parseFloat(params.get('speed') || '1');
-const DUR = { sketch: 1.5, color: 4.5, reveal: 0.8, show: 1.8 };   // ~9 s por retrato
+const DUR = { sketch: 1.5, color: 4.5, reveal: 0.8, show: 1.5, swap: 0.9, wait: 1 };   // ~9 s por retrato
 
 const art = document.createElement('canvas'); art.width = art.height = ART;
 const a = art.getContext('2d');
@@ -150,7 +150,7 @@ function startJob(item) {
   s.drawImage(item.img, (ART - iw * k) / 2, (ART - ih * k) / 2, iw * k, ih * k);
   let d;
   try { d = s.getImageData(0, 0, ART, ART).data; } catch (e) { console.warn('Imagen bloqueada (CORS)', e); return; }
-  job = { name: item.name, src, ...analyze(d), phase: 'sketch', t: 0, i: 0, dab: 0 };
+  job = { name: item.name, who: item, src, ...analyze(d), phase: 'wait', t: 0, i: 0, dab: 0, k: 0 };
   a.globalAlpha = 1; a.fillStyle = '#fbf8f0'; a.fillRect(0, 0, ART, ART);
   P.mood = 0; SFX.ding();
 }
@@ -210,6 +210,8 @@ const SFX = {
     [523, 659, 784, 1047].forEach((f, i) => tone(t + i * .08, f, i === 3 ? 1 : .25, { vol: .15 }));
     for (let i = 0; i < 45; i++) noise(t + .25 + Math.random() * 1.5, .05, { f: rnd(1500, 3200), q: 1.5, vol: rnd(.04, .1), attack: .002 });
   },
+  whoosh() { if (!live()) return; const t = AC.currentTime, fl = noise(t, .6, { f: 400, q: 1, vol: .18, attack: .15 }); fl.frequency.exponentialRampToValueAtTime(3500, t + .6); },
+  pop() { if (live()) tone(AC.currentTime, 520, .15, { type: 'sine', vol: .15, slide: 1040 }); },
   rose() { if (!live()) return; const t = AC.currentTime; [1568, 1976, 2349, 3136].forEach((f, i) => tone(t + i * .06, f, .5, { type: 'sine', vol: .1 })); },
   gull() {
     if (!live()) return; const t = AC.currentTime;
@@ -235,10 +237,77 @@ function audioTick(dt) {
   }
   step = 0;
   gullT -= dt; if (gullT < 0) { SFX.gull(); gullT = rnd(9, 18); }
-  if (job && job.phase !== 'show') {
+  if (job && ['sketch', 'color', 'reveal'].includes(job.phase)) {
     sndT -= dt;
     if (sndT < 0) { if (job.phase === 'sketch') { SFX.pencil(); sndT = .07; } else { SFX.swish(); sndT = .11; } }
   }
+}
+
+// ---------- cola de seguidores (muñequitos con su foto de perfil como cabeza) ----------
+const SLOTS = [[228, 1046], [160, 1040], [95, 1035], [35, 1030], [40, 935], [100, 930], [160, 925], [220, 920]];
+const leavers = [];
+function enqueue(name, img) {
+  const th = document.createElement('canvas'); th.width = th.height = 64; const t = th.getContext('2d');
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.max(64 / iw, 64 / ih);
+  t.drawImage(img, (64 - iw * k) / 2, (64 - ih * k) / 2, iw * k, ih * k);
+  let col = `hsl(${rnd(0, 360) | 0},65%,55%)`;
+  try {
+    const d = t.getImageData(16, 44, 32, 20).data; let r = 0, gg = 0, b = 0; const n = d.length / 4;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+    col = `rgb(${r / n | 0},${gg / n | 0},${b / n | 0})`;
+  } catch (e) { }
+  queue.push({ name, img, thumb: th, col, x: -60, y: 1030, ph: rnd(0, 6), moving: true });
+  SFX.pop();
+}
+function walkTo(f, x, y, dt) {
+  const dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy), sp = 330 * dt;
+  if (d <= sp) { f.x = x; f.y = y; f.moving = false; } else { f.x += dx / d * sp; f.y += dy / d * sp; f.moving = true; }
+}
+const crowd = () => (job && !job.who.leaving ? [job.who] : []).concat(queue);
+function updateCrowd(dt) {
+  crowd().forEach((f, i) => {
+    f.hidden = i >= SLOTS.length;
+    if (f.hidden) walkTo(f, -60, 1030, dt); else walkTo(f, SLOTS[i][0], SLOTS[i][1], dt);
+  });
+  for (const f of leavers) { f.x -= 300 * dt; f.moving = true; }
+  for (let i = leavers.length - 1; i >= 0; i--) if (leavers[i].x < -70) leavers.splice(i, 1);
+}
+function follower(f) {
+  const D = dance.t > 0, ph = T * 9 + f.ph;
+  const bob = D ? -Math.abs(Math.sin(ph)) * 14 : f.moving ? -Math.abs(Math.sin(T * 14 + f.ph)) * 6 : Math.sin(T * 2 + f.ph) * 1.5;
+  const lk = D ? Math.sin(ph) * 10 : f.moving ? Math.sin(T * 14 + f.ph) * 9 : 0;
+  g.save(); g.translate(f.x, f.y);
+  poly([[-9, -48 + bob], [-10 - lk, 0]], 9, '#2b2d42', g, 5); poly([[9, -48 + bob], [10 + lk, 0]], 9, '#2b2d42', g, 5);
+  for (const sd of [-1, 1]) {
+    const up = D || f.leaving;
+    const hx = sd * (up ? 30 + Math.sin(ph + sd) * 6 : 24), hy = up ? -130 + bob - Math.sin(ph * .5 + sd) * 8 : -55 + bob;
+    poly([[sd * 16, -92 + bob], [sd * 26, (-92 + hy) / 2 + 4], [hx, hy]], 8, f.col, g, 5);
+  }
+  rr(g, -20, -102 + bob, 40, 58, 14); fs(f.col, 3);
+  const hy = -134 + bob;
+  g.save(); g.beginPath(); g.arc(0, hy, 30, 0, Math.PI * 2); g.clip(); g.drawImage(f.thumb, -30, hy - 30, 60, 60); g.restore();
+  g.beginPath(); g.arc(0, hy, 31, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
+  g.beginPath(); g.arc(0, hy, 34, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = OUT; g.stroke();
+  if (f.leaving) { g.font = '28px sans-serif'; g.textAlign = 'center'; g.fillText('❤️', 0, hy - 42); }
+  g.restore();
+}
+function drawCrowd() {
+  const all = crowd(), vis = all.filter(f => !f.hidden).concat(leavers).sort((p, q) => p.y - q.y);
+  vis.forEach(follower);
+  if (job && !job.who.leaving && !job.who.moving) {
+    const f = job.who; g.font = 'bold 18px "Trebuchet MS", sans-serif'; g.textAlign = 'center';
+    rr(g, f.x - 52, f.y - 212, 104, 30, 15); fs('#ff3b5c', 3); g.fillStyle = '#fff'; g.fillText('📸 Posando', f.x, f.y - 191);
+  }
+  const extra = all.length - SLOTS.length;
+  if (extra > 0) { g.font = 'bold 26px "Trebuchet MS", sans-serif'; g.textAlign = 'center'; rr(g, 6, 760, 70, 40, 20); fs('#fff', 3); g.fillStyle = '#222'; g.fillText('+' + extra, 41, 789); }
+}
+function drawLift() {
+  if (!job || job.phase !== 'swap' || !job.lift) return;
+  const e = job.k * job.k, y = 455 - e * 900, r = Math.sin(job.k * Math.PI) * .06;
+  g.save(); g.translate(545, y + 150); g.rotate(r);
+  g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-142, -142, 300, 300);
+  rr(g, -150, -150, 300, 300, 6); fs('#fff', 5); g.drawImage(job.lift, -135, -135);
+  g.restore();
 }
 
 const gulls = [{ x: 80, y: 200, v: 40 }, { x: 420, y: 390, v: 28 }, { x: 600, y: 215, v: 34 }];
@@ -247,7 +316,7 @@ const gulls = [{ x: 80, y: 200, v: 40 }, { x: 420, y: 390, v: 28 }, { x: 600, y:
 function aim(x, y) { P.target.x = AX + x; P.target.y = AY + y; }
 function rest() { P.target.x = 470; P.target.y = 800; }
 function update(dt) {
-  T += dt; audioTick(dt);
+  T += dt; audioTick(dt); updateCrowd(dt);
   P.blinkT -= dt; if (P.blinkT < 0) { P.blink = 0.13; P.blinkT = rnd(2, 5); } P.blink = Math.max(0, P.blink - dt);
   for (const q of gulls) { q.x += q.v * dt; if (q.x > W + 40) q.x = -40; }
   if (dance.t > 0 && Math.random() < dt * 10) parts.push({ x: rnd(0, W), y: -30, vx: rnd(-30, 30), vy: rnd(90, 170), r: rnd(0, 6), vr: rnd(-2, 2), e: pick(['🌹', '🎵', '🌹', '🎶']) });
@@ -263,7 +332,10 @@ function update(dt) {
     if (job) {
       job.t += dt;
       const sp = SPEED * (queue.length >= 3 ? 1.6 : 1), dur = DUR[job.phase] / sp;
-      if (job.phase === 'sketch') {
+      job.k = Math.min(1, job.t / dur);
+      if (job.phase === 'wait') {
+        rest(); if (!job.who.moving || job.t > 3) { job.phase = 'sketch'; job.t = 0; }
+      } else if (job.phase === 'sketch') {
         const n = Math.min(job.sketch.length, Math.ceil(job.sketch.length * job.t / dur));
         a.strokeStyle = 'rgba(50,45,40,.6)'; a.lineWidth = 1.2; a.lineCap = 'round'; a.lineJoin = 'round';
         while (job.i < n) {
@@ -304,8 +376,17 @@ function update(dt) {
       } else if (job.phase === 'show') {
         rest();
         if (job.t >= dur) {
+          job.lift = document.createElement('canvas'); job.lift.width = job.lift.height = ART;
+          job.lift.getContext('2d').drawImage(art, 0, 0);
+          a.fillStyle = '#fbf8f0'; a.fillRect(0, 0, ART, ART);
+          job.phase = 'swap'; job.t = 0; job.k = 0; SFX.whoosh();
+          job.who.leaving = true; leavers.push(job.who);
+        }
+      } else if (job.phase === 'swap') {
+        rest();
+        if (job.t >= dur) {
           const th = document.createElement('canvas'); th.width = th.height = 120;
-          th.getContext('2d').drawImage(art, 0, 0, 120, 120);
+          th.getContext('2d').drawImage(job.lift, 0, 0, 120, 120);
           gallery.unshift({ c: th, name: job.name }); gallery.length = Math.min(gallery.length, 4);
           job = null; P.mood = 0;
         }
@@ -374,12 +455,12 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
   }
   for (let i = 0; i < 6; i++) { b.fillStyle = 'rgba(120,80,30,.18)'; b.beginPath(); b.ellipse(560 + i * 18, 690 + i * 32, 5, 8, .4, 0, 7); b.fill(); }  // huellas
   // toalla
-  b.save(); b.translate(130, 1012); b.rotate(-.05);
+  b.save(); b.translate(150, 812); b.rotate(-.05); b.scale(.8, .8);
   for (let i = 0; i < 6; i++) { b.fillStyle = i % 2 ? '#fff' : '#3a86ff'; b.fillRect(-100, -24 + i * 8, 200, 8); }
   b.lineWidth = 3; b.strokeStyle = OUT; b.strokeRect(-100, -24, 200, 48); b.restore();
   // sombrilla
-  poly([[160, 1000], [178, 700]], 5, '#eee', b, 5);
-  b.save(); b.translate(178, 700); b.rotate(-.12);
+  poly([[118, 810], [128, 690]], 5, '#eee', b, 5);
+  b.save(); b.translate(128, 690); b.rotate(-.12); b.scale(.76, .76);
   for (let i = 0; i < 6; i++) {
     b.beginPath(); b.moveTo(0, 0); b.ellipse(0, 0, 125, 62, 0, Math.PI + i * Math.PI / 6, Math.PI + (i + 1) * Math.PI / 6); b.closePath();
     fs(i % 2 ? '#fff' : '#e63946', 0, b);
@@ -387,8 +468,8 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
   b.beginPath(); b.ellipse(0, 0, 125, 62, 0, Math.PI, 0); b.closePath(); b.lineWidth = 4; b.strokeStyle = OUT; b.stroke();
   circ(0, -62, 6, '#e63946', 3, b); b.restore();
   // cubo y pala
-  b.beginPath(); b.moveTo(262, 1018); b.lineTo(292, 1018); b.lineTo(288, 1046); b.lineTo(266, 1046); b.closePath(); fs('#ff595e', 3, b);
-  poly([[296, 1046], [312, 1008]], 4, '#ffca3a', b, 5);
+  b.beginPath(); b.moveTo(232, 818); b.lineTo(258, 818); b.lineTo(254, 842); b.lineTo(236, 842); b.closePath(); fs('#ff595e', 3, b);
+  poly([[262, 842], [276, 810]], 4, '#ffca3a', b, 5);
   // palmeras del paseo
   const palm = (pts, cx, cy) => {
     poly(pts, 18, '#9c6b3c', b);
@@ -456,8 +537,8 @@ function person(o) {
   g.restore();
 }
 const PEOPLE = [
-  { x: 105, y: 985, s: 1, skin: '#e8b48a', top: '#ff5d8f', bottom: '#ff5d8f', hair: '#4a2c1a', hat: 'pamela', ph: 0 },
-  { x: 236, y: 1040, s: .6, skin: '#f1c27d', top: '#ffd60a', bottom: '#219ebc', hair: '#e6c35c', ph: 1.3 },
+  { x: 62, y: 805, s: .55, skin: '#e8b48a', top: '#ff5d8f', bottom: '#ff5d8f', hair: '#4a2c1a', hat: 'pamela', ph: 0 },
+  { x: 205, y: 800, s: .42, skin: '#f1c27d', top: '#ffd60a', bottom: '#219ebc', hair: '#e6c35c', ph: 1.3 },
   { x: 92, y: 598, s: .42, skin: '#c68642', top: '#2a9d8f', bottom: '#264653', hair: '#111', hat: 'gorra', rod: true, ph: 2 },
 ];
 function drawCrab() {
@@ -524,7 +605,9 @@ function drawPainter() {
   circ(298, 572, 11, SKIN, 3); circ(394, 572, 11, SKIN, 3);
   circ(346, 568, 50, SKIN, 4);
   g.fillStyle = '#2b1d14'; g.fillRect(300, 546, 9, 30); g.fillRect(383, 546, 9, 30);
-  const ax = P.tip.x - (346 + ox), ay = P.tip.y - (566 + oy), am = Math.hypot(ax, ay) || 1, ex = ax / am * 4, ey = ay / am * 3;
+  const lookSit = job && !job.who.leaving && (job.phase === 'sketch' || job.phase === 'color') && Math.sin(T * 2.4) > .55;
+  const lx = lookSit ? job.who.x - ox : P.tip.x, ly = lookSit ? job.who.y - 134 : P.tip.y;
+  const ax = lx - (346 + ox), ay = ly - (566 + oy), am = Math.hypot(ax, ay) || 1, ex = ax / am * 4, ey = ay / am * 3;
   for (const x of [328, 366]) {
     if (P.blink > 0) { g.beginPath(); g.moveTo(x - 10, 566); g.lineTo(x + 10, 566); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke(); }
     else { ell(x, 566, 11, 13, 0, '#fff', 3); circ(x + ex, 568 + ey, 5, '#222', 0); }
@@ -580,7 +663,7 @@ function drawEasel() {
 function drawBubble() {
   let txt = '¡Sígueme y te pinto!';
   if (dance.t > 0) txt = '¡A bailar! 💃';
-  else if (job) txt = { sketch: 'Un boceto rapidito…', color: '¡Ahora los colores!', reveal: 'Último toque…', show: '¡Listo, guapo/a! 💛' }[job.phase];
+  else if (job) txt = { wait: '¡Ven, ponte aquí!', swap: '¡El siguiente!', sketch: 'Un boceto rapidito…', color: '¡Ahora los colores!', reveal: 'Último toque…', show: '¡Listo, guapo/a! 💛' }[job.phase];
   rr(g, 30, 300, 290, 64, 22); fs('#fff', 4);
   g.beginPath(); g.moveTo(240, 362); g.lineTo(268, 362); g.lineTo(286, 396); g.closePath(); g.fillStyle = '#fff'; g.fill();
   g.beginPath(); g.moveTo(240, 362); g.lineTo(286, 396); g.lineTo(268, 362); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke();
@@ -608,8 +691,8 @@ function draw() {
   g.drawImage(bg, 0, 0);
   drawSea();
   for (const o of PEOPLE) person(o);
-  drawCrab();
-  drawBanner(); drawEasel(); drawPainter(); drawRightArm(); drawBubble(); drawGallery(); drawParts();
+  drawCrab(); drawCrowd();
+  drawBanner(); drawEasel(); drawPainter(); drawRightArm(); drawBubble(); drawGallery(); drawLift(); drawParts();
 }
 
 let last = performance.now();
@@ -634,14 +717,14 @@ function fakeAvatar() {
 const NAMES = ['lucia_23', 'elgamer_pro', 'marta.art', 'dani_fps', 'sofi.lov', 'pablito99', 'nerea_dance', 'alex.memes', 'carla_x', 'tito_live'];
 const nameIn = document.getElementById('name');
 const getName = () => (nameIn.value.trim().replace(/^@/, '') || pick(NAMES));
-document.getElementById('test').onclick = () => queue.push({ name: getName(), img: fakeAvatar() });
-document.getElementById('test3').onclick = () => { for (let i = 0; i < 3; i++) queue.push({ name: pick(NAMES), img: fakeAvatar() }); };
+document.getElementById('test').onclick = () => enqueue(getName(), fakeAvatar());
+document.getElementById('test3').onclick = () => { for (let i = 0; i < 3; i++) enqueue(pick(NAMES), fakeAvatar()); };
 document.getElementById('rose').onclick = () => addRose(getName());
 document.getElementById('snd').onclick = () => setMuted(!muted);
 if (params.has('obs')) setMuted(false);   // en OBS / LIVE Studio el sonido arranca solo
 document.getElementById('file').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
-  const img = new Image(); img.onload = () => queue.push({ name: getName(), img }); img.src = URL.createObjectURL(f);
+  const img = new Image(); img.onload = () => enqueue(getName(), img); img.src = URL.createObjectURL(f);
   e.target.value = '';
 };
 </script>
