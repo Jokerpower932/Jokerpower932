@@ -31,7 +31,6 @@
     <button id="snd">🔇 Activar sonido</button>
     <button id="hour">🕐 Hora: auto</button>
     <button id="gagb">😂 Forzar gracia</button>
-    <button id="styleb">🎰 Estilo: azar</button>
     <button id="likeb">❤️ +100 likes</button>
     <button id="cmtb">💬 Comentario</button>
   </div>
@@ -162,7 +161,7 @@ function startJob(item) {
   s.drawImage(item.img, (ART - iw * k) / 2, (ART - ih * k) / 2, iw * k, ih * k);
   let d;
   try { d = s.getImageData(0, 0, ART, ART).data; } catch (e) { console.warn('Imagen bloqueada (CORS)', e); return; }
-  const style = forcedStyle != null ? STYLES[forcedStyle] : pick(STYLES);
+  const style = STYLES[0];   // siempre copia exacta (sin ruleta)
   const final = style.make(src), fd = final.getContext('2d').getImageData(0, 0, ART, ART).data;
   const gagPlan = forceGag || (queue.length < 3 && Math.random() < .4 ? pick(GAGS) : null); forceGag = null;
   job = { name: item.name, who: item, src, final, style, styleIdx: STYLES.indexOf(style), gagPlan, ...analyze(d, fd), phase: 'wait', t: 0, i: 0, dab: 0, k: 0 };
@@ -368,7 +367,7 @@ function drawRoulette() {
   }
 }
 function drawStyleTag() {
-  if (!job || !job.style || job.phase === 'wait' || job.phase === 'roulette') return;
+  return;   // sin etiqueta de estilo
   const t = `${job.style.e} Estilo ${job.style.n}`; g.textAlign = 'center'; fitFont(t, 260, 28);
   const w = g.measureText(t).width + 30; rr(g, 545 - w / 2, 838, w, 40, 20); fs(job.style.c, 3); g.fillStyle = '#fff'; g.fillText(t, 545, 866);
 }
@@ -731,7 +730,7 @@ function update(dt) {
       const sp = SPEED * (queue.length >= 3 ? 1.6 : 1), dur = DUR[job.phase] / sp;
       job.k = Math.min(1, job.t / dur);
       if (job.phase === 'wait') {
-        rest(); if (!job.who.moving || job.t > 3) { job.phase = 'roulette'; job.t = 0; job.lastSeg = -1; }
+        rest(); if (!job.who.moving || job.t > 3) { job.phase = 'sketch'; job.t = 0; }
       } else if (job.phase === 'roulette') {
         rest();
         const seg = rouletteSeg(); if (seg !== job.lastSeg) { job.lastSeg = seg; if (job.k < .78) SFX.tick(); }
@@ -1124,8 +1123,7 @@ const HOURS = [null, 12, 19.3, 23], HN = ['auto', 'día', 'atardecer', 'noche'];
 document.getElementById('hour').onclick = e => { hi = (hi + 1) % 4; hourOverride = HOURS[hi]; e.target.textContent = '🕐 Hora: ' + HN[hi]; };
 const GN = { gull: 'gaviota', sneeze: 'estornudo', stache: 'bigote' }; let gi = 0;
 document.getElementById('gagb').onclick = e => { forceGag = GAGS[gi++ % 3]; e.target.textContent = '😂 Próxima: ' + GN[forceGag]; };
-let si = -1;
-document.getElementById('styleb').onclick = e => { si = si + 1 >= STYLES.length ? -1 : si + 1; forcedStyle = si < 0 ? null : si; e.target.textContent = '🎰 Estilo: ' + (si < 0 ? 'azar' : STYLES[si].n); };   // en OBS / LIVE Studio el sonido arranca solo
+   // en OBS / LIVE Studio el sonido arranca solo
 document.getElementById('file').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image(); img.onload = () => enqueue(getName(), img); img.src = URL.createObjectURL(f);
