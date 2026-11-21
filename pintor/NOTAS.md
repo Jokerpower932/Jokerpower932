@@ -5,5 +5,6 @@
 - Hecho v5: estilo dibujado a mano (líneas que tiemblan, papel acuarela, letra Caveat Brush), día/noche por hora real (botón 🕐), momentos graciosos 40% (gaviota, estornudo, bigote; botón 😂 para forzar).
 - Hecho v6: cámara que se acerca al pintar, barra de likes (meta 1000, luego x1.5) con fiesta, menú arriba pequeño (Pintando + Siguientes), comentarios en tarjeta, pintor saluda si dicen hola, cangrejo con cartel "Dale al ❤️", tendedero de polaroids. Todo lo importante fuera de la zona que tapa TikTok (abajo).
 - v7: QUITADA la ruleta de estilos (al usuario no le gusta). Siempre copia exacta.
+- v8: QUITADA la vibración (temblor de líneas y temblor de cámara en baile).
 - Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.

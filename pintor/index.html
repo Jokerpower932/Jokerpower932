@@ -518,7 +518,7 @@ function updateCam(dt) {
 }
 function applyCam() {
   const z = CAM.z, hw = 360 / z, hh = 640 / z, cx = clamp(CAM.x, hw, W - hw), cy = clamp(CAM.y, hh, H - hh);
-  const sx = dance.t > 0 ? Math.sin(T * 31) * 3 : 0, sy = dance.t > 0 ? Math.cos(T * 27) * 3 : 0;
+  const sx = 0, sy = 0;
   g.translate(360 + sx, 640 + sy); g.scale(z, z); g.translate(-cx, -cy);
 }
 
@@ -1088,7 +1088,6 @@ let lastBoil = -1;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw();
   const bf = Math.floor(T * 8) % 3;   // líneas que "tiemblan" como dibujo animado a mano
-  if (!params.has('noboil') && bf !== lastBoil) { lastBoil = bf; c.style.filter = `url(#boil${bf})`; }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
