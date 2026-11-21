@@ -32,6 +32,7 @@
     <button id="hour">🕐 Hora: auto</button>
     <button id="gagb">😂 Forzar gracia</button>
     <button id="voz">🗣️ Probar voz</button>
+    <button id="lorob">🦜 Loro</button>
     <button id="likeb">❤️ +100 likes</button>
     <button id="cmtb">💬 Comentario</button>
   </div>
@@ -562,35 +563,68 @@ function cleanSpeech(t) {
   return t.replace(/@([\w.]+)/g, (m, n) => n.replace(/[_.]+/g, ' ').replace(/\d+/g, ''))
     .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/…/g, '.').trim();
 }
-let speakId = 0, voiceSrc = null, voiceUntil = 0, serverVoice = location.protocol.startsWith('http');
-async function speak(t) {
+let speakId = 0, voiceSrc = null, voiceUntil = 0, parrotUntil = 0, serverVoice = location.protocol.startsWith('http');
+async function speak(t, o = {}) {
   if (muted || !t) return;
-  const id = ++speakId, txt = cleanSpeech(t);
+  const par = !!o.parrot, id = par ? -1 : ++speakId, txt = cleanSpeech(t);
   if (serverVoice && AC) {   // voz de Piper desde el programa del PC: suena como un sonido más (OBS la recoge)
     try {
       const r = await fetch('/tts?text=' + encodeURIComponent(txt));
       if (r.status === 200) {
         const buf = await AC.decodeAudioData(await r.arrayBuffer());
-        if (id !== speakId) return;
-        if (voiceSrc) try { voiceSrc.stop(); } catch (e) { }
-        if (HAS_TTS) speechSynthesis.cancel();
-        const s = AC.createBufferSource(); s.buffer = buf; s.playbackRate.value = .94;
+        if (!par && id !== speakId) return;
+        if (!par) { if (voiceSrc) try { voiceSrc.stop(); } catch (e) { } if (HAS_TTS) speechSynthesis.cancel(); }
+        const rate = par ? 1.6 : .94;
+        const s = AC.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate;
         const gv = AC.createGain(); gv.gain.value = 1.4; s.connect(gv).connect(master); s.start();
-        voiceSrc = s; voiceUntil = AC.currentTime + buf.duration / .94; return;
+        if (par) parrotUntil = AC.currentTime + buf.duration / rate; else { voiceSrc = s; voiceUntil = AC.currentTime + buf.duration / rate; } return;
       }
       if (r.status === 404) serverVoice = false;
     } catch (e) { }
-    if (id !== speakId) return;
+    if (!par && id !== speakId) return;
   }
   if (!HAS_TTS) return;
   const u = new SpeechSynthesisUtterance(txt); window._utt = u;
   if (VOICE) u.voice = VOICE; u.lang = VOICE ? VOICE.lang : 'es-ES';
-  u.pitch = .75; u.rate = 1.02;   // voz más grave, de señor mayor
-  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  u.pitch = par ? 2 : .75; u.rate = par ? 1.2 : 1.02;   // voz más grave, de señor mayor
+  if (!par && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
   setTimeout(() => { speechSynthesis.resume(); speechSynthesis.speak(u); }, 60);
 }
 const isTalking = () => !muted && ((AC && AC.currentTime < voiceUntil) || (HAS_TTS && speechSynthesis.speaking));
 function say(txt, t) { P.say = { txt, t }; speak(txt); }
+
+// ---------- loro acompañante (Pepito): pide que sigan la cuenta ----------
+const LORO = { next: 25, say: null, sayT: 0 };
+const LORO_FRASES = ['¡Síguenos! ¡Síguenos! ¡Cuac!', '¡Dale a seguir y te pinta! ¡Rrrr!', '¡Síguenos y sales en el cuadro!', '¡Seguid la cuenta, seguid la cuenta!', '¡Rrrr! ¡Pepito quiere seguidores!'];
+function loroHabla(txt) { LORO.say = txt; LORO.sayT = 3.8; SFX.squawk(); setTimeout(() => speak(txt, { parrot: true }), 350); }
+function updateLoro(dt) {
+  if (LORO.sayT > 0) { LORO.sayT -= dt; if (LORO.sayT <= 0) LORO.say = null; }
+  LORO.next -= dt;
+  if (LORO.next <= 0 && !isTalking() && !(job && job.gag)) { loroHabla(pick(LORO_FRASES)); LORO.next = rnd(40, 70); }
+}
+const loroTalking = () => LORO.sayT > 0 && (LORO.sayT > 2.8 || (AC && AC.currentTime < parrotUntil));
+function drawLoro() {   // va en el hombro del pintor (coordenadas de su cuerpo)
+  const D = dance.t > 0, tk = loroTalking();
+  const hop = D ? -Math.abs(Math.sin(T * 9 + 1)) * 12 : tk ? -Math.abs(Math.sin(T * 12)) * 4 : 0;
+  const x = 282, y = 612 + hop + Math.sin(T * 2.3) * 1.5, flap = (tk || D) ? Math.sin(T * 25) * .5 : 0;
+  g.beginPath(); g.moveTo(x + 6, y + 14); g.lineTo(x + 18, y + 52); g.lineTo(x + 8, y + 50); g.closePath(); fs('#1982c4', 2.5);
+  ell(x, y, 15, 22, .15, '#2a9d3c', 3);
+  g.save(); g.translate(x + 6, y - 6); g.rotate(-.2 - flap); g.beginPath(); g.ellipse(4, 12, 8, 17, .25, 0, 7); fs('#1f7a2e', 2.5); g.restore();
+  circ(x - 4, y - 26, 13, '#e63946', 3);
+  ell(x - 8, y - 28, 5, 6, 0, '#fff', 2); circ(x - 9, y - 28, 2.2, '#111', 0);
+  const op = tk ? Math.abs(Math.sin(T * 16)) * 5 : 0;
+  g.beginPath(); g.moveTo(x - 14, y - 31); g.quadraticCurveTo(x - 30, y - 29, x - 25, y - 19); g.lineTo(x - 14, y - 22); g.closePath(); fs('#ffca3a', 2.5);
+  g.beginPath(); g.moveTo(x - 15, y - 20 + op * .3); g.lineTo(x - 23, y - 16 + op); g.lineTo(x - 14, y - 17 + op); g.closePath(); fs('#e9a800', 2);
+  g.strokeStyle = '#555'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 4, y + 20); g.lineTo(x - 6, y + 28); g.moveTo(x + 5, y + 20); g.lineTo(x + 5, y + 28); g.stroke();
+}
+function drawLoroBubble() {
+  if (!LORO.say) return;
+  g.font = UIF(22); const w = Math.min(250, g.measureText(LORO.say).width + 28), x = 30, y = 466;
+  const tx = 262 + P.shift, ty = 578;
+  g.beginPath(); g.moveTo(x + w - 50, y + 42); g.lineTo(tx, ty); g.lineTo(x + w - 26, y + 42); g.closePath(); fs('#e9ffe0', 3);
+  rr(g, x, y, w, 46, 16); fs('#e9ffe0', 3);
+  g.fillStyle = '#1f7a2e'; g.textAlign = 'center'; fitFont(LORO.say, w - 20, 22); g.fillText(LORO.say, x + w / 2, y + 31);
+}
 
 // ---------- Vicente, 67 años, de Torrevieja: responde preguntas ----------
 const RESP = [
@@ -644,7 +678,7 @@ function updateExtras(dt) {
   for (let i = hearts.length - 1; i >= 0; i--) if (hearts[i].t > 2.2) hearts.splice(i, 1);
   if (COMMENTS[0]) { COMMENTS[0].t += dt; if (COMMENTS[0].t > 3.5) COMMENTS.shift(); }
   if (P.say) { P.say.t -= dt; if (P.say.t <= 0) P.say = null; }
-  askTick();
+  askTick(); updateLoro(dt);
 }
 function drawHearts() {
   g.textAlign = 'center';
@@ -1115,6 +1149,7 @@ function drawPainter() {
   circ(la.H.x - 26, la.H.y + 10, 7, '#fbf8f0', 3);
   for (const [dx, dy, col] of [[-30, -6, '#e63946'], [-8, -14, '#ffca3a'], [16, -8, '#1982c4'], [26, 12, '#8ac926'], [4, 22, '#6a4c93']]) circ(la.H.x + dx, la.H.y + dy + 6, 7, col, 2);
   drawArm(LS, la.E, la.H);
+  drawLoro();
   g.restore();
 }
 
@@ -1178,7 +1213,7 @@ function draw() {
   drawClothesline(); drawCrowd();
   drawEasel(); drawRoulette(); drawHelper(); drawPainter(); drawRightArm(); drawGagFx();
   drawLight(L);
-  drawStyleTag(); drawBubble(); drawLift();
+  drawStyleTag(); drawBubble(); drawLoroBubble(); drawLift();
   g.restore();
   drawTopUI(); drawHearts(); drawParts();
   g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(paper, 0, 0); g.restore();
@@ -1217,6 +1252,7 @@ document.getElementById('rose').onclick = () => addRose(getName());
 document.getElementById('snd').onclick = () => setMuted(!muted);
 if (params.has('obs')) setMuted(false);
 document.getElementById('voz').onclick = () => { setMuted(false); say('¡Bon dia! Soy Vicente, de Torrevieja. Sígueme y te pinto, nano.', 4); };
+document.getElementById('lorob').onclick = () => loroHabla(pick(LORO_FRASES));
 document.getElementById('likeb').onclick = () => addLikes(100);
 const CMTS = ['¿cuántos años tienes?', '¿qué es lo mejor de Torrevieja?', '¿la paella lleva chorizo?', '¿cuándo son las Fallas?', 'meee', 'yo yo', 'me!!', 'píntame', 'hola!!', 'jajaja qué crack', 'píntame a mí 🙏', 'hola desde México 🇲🇽', 'qué arte tiene el señor', 'me encanta la playa', 'buenas!'];
 document.getElementById('cmtb').onclick = () => addComment(pick(NAMES), pick(CMTS), fakeAvatar());
