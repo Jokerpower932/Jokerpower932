@@ -166,7 +166,7 @@ function startJob(item) {
   const gagPlan = forceGag || (queue.length < 3 && Math.random() < .4 ? pick(GAGS) : null); forceGag = null;
   job = { name: item.name, who: item, src, final, style, styleIdx: STYLES.indexOf(style), gagPlan, ...analyze(d, fd), phase: 'wait', t: 0, i: 0, dab: 0, k: 0 };
   a.globalAlpha = 1; a.fillStyle = '#fbf8f0'; a.fillRect(0, 0, ART, ART);
-  P.mood = 0; SFX.ding();
+  P.mood = 0; SFX.ding(); P.say = { txt: fraseCon(item.name), t: 3.2 };
 }
 
 function addRose(name) {
@@ -540,10 +540,23 @@ function addLikes(n) {
   for (let i = 0; i < Math.min(n, 12); i++) hearts.push({ x: rnd(560, 700), y: H - 120 - rnd(0, 60), vy: rnd(-170, -90), t: -i * .08, s: rnd(.7, 1.3) });
   if (LK.n >= LK.goal) { LK.n -= LK.goal; LK.shown = 0; LK.goal = Math.round(LK.goal * 1.5 / 100) * 100; party(); }
 }
+const FRASES = [
+  '¡@N, ponte guapo/a, che!', '¡Vamos, @N! Más salao que las salinas de Torrevieja', '@N, te va a quedar más bonito que la Laguna Rosa',
+  '¡Che, @N, quina calor fa hui!', '@N, te pinto mejor que una paella valenciana', '¡Ay, @N, que esto es la Playa de los Locos!',
+  '¡@N, esto vale más que un ninot de Fallas!', '¡Bon dia, @N! Luego horchata y fartons', '@N, con esa cara ganas el certamen de Habaneras',
+  '¡Nano, @N, qué foto más bonica!', '¡@N, haces más ruido que una mascletà!', '¡Xe, @N, quieto que te pinto!',
+];
+const fraseCon = n => pick(FRASES).replace('@N', '@' + short(n));
+const ME = /^\s*(m+e+|yo+(\s+yo+)*|a m[ií]+|p[ií]ntame)(\s|!|$)/i;
 function addComment(name, text, img) {
+  if (ME.test(text)) {
+    const ya = queue.some(f => f.name === name) || (job && job.name === name);
+    if (ya) P.say = { txt: `¡Tranqui, @${short(name)}, que ya estás en la cola!`, t: 2.8 };
+    else if (img) { enqueue(name, img); P.say = { txt: `¡Apuntado, @${short(name)}! A la cola, nano`, t: 2.8 }; }
+  }
   COMMENTS.push({ name, text, t: 0, thumb: img ? makeThumb(img) : null });
   if (COMMENTS.length > 4) COMMENTS.splice(1, 1);
-  if (/(^|\s)(hola|holi|hi|hello|buenas|hey)(\s|!|$)/i.test(text)) P.say = { txt: `¡Hola, @${short(name)}! 👋`, t: 2.5 };
+  else if (/(^|\s)(hola|holi|hi|hello|buenas|hey)(\s|!|$)/i.test(text)) P.say = { txt: `¡Hola, @${short(name)}! 👋`, t: 2.5 };
 }
 function updateExtras(dt) {
   LK.shown += (LK.n - LK.shown) * (1 - Math.exp(-dt * 5));
@@ -1055,10 +1068,15 @@ function drawBubble() {
   if (job && job.phase === 'roulette') txt = '¡Gira la ruleta! 🎰';
   if (P.say && dance.t <= 0) txt = P.say.txt;
   if (job && job.gag) txt = gagText();
-  rr(g, 200, 390, 290, 58, 20); fs('#fff', 4);
+  g.font = UIF(26); let lines = [txt];
+  if (g.measureText(txt).width > 262) { const w = txt.split(' '); let best = 1, bd = 1e9; for (let i = 1; i < w.length; i++) { const d = Math.abs(g.measureText(w.slice(0, i).join(' ')).width - g.measureText(w.slice(i).join(' ')).width); if (d < bd) { bd = d; best = i; } } lines = [w.slice(0, best).join(' '), w.slice(best).join(' ')]; }
+  const bh = lines.length > 1 ? 88 : 58;
+  rr(g, 200, 448 - bh, 290, bh, 20); fs('#fff', 4);
   g.beginPath(); g.moveTo(290, 446); g.lineTo(316, 446); g.lineTo(334, 482); g.closePath(); g.fillStyle = '#fff'; g.fill();
   g.beginPath(); g.moveTo(290, 446); g.lineTo(334, 482); g.lineTo(316, 446); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke();
-  g.fillStyle = '#222'; g.textAlign = 'center'; fitFont(txt, 260, 28); g.fillText(txt, 345, 428);
+  g.fillStyle = '#222'; g.textAlign = 'center';
+  if (lines.length > 1) { fitFont(lines[0], 262, 26); g.fillText(lines[0], 345, 396); fitFont(lines[1], 262, 26); g.fillText(lines[1], 345, 428); }
+  else { fitFont(txt, 262, 28); g.fillText(txt, 345, 428); }
 }
 
 
@@ -1116,7 +1134,7 @@ document.getElementById('rose').onclick = () => addRose(getName());
 document.getElementById('snd').onclick = () => setMuted(!muted);
 if (params.has('obs')) setMuted(false);
 document.getElementById('likeb').onclick = () => addLikes(100);
-const CMTS = ['hola!!', 'jajaja qué crack', 'píntame a mí 🙏', 'hola desde México 🇲🇽', 'qué arte tiene el señor', 'me encanta la playa', 'buenas!'];
+const CMTS = ['meee', 'yo yo', 'me!!', 'píntame', 'hola!!', 'jajaja qué crack', 'píntame a mí 🙏', 'hola desde México 🇲🇽', 'qué arte tiene el señor', 'me encanta la playa', 'buenas!'];
 document.getElementById('cmtb').onclick = () => addComment(pick(NAMES), pick(CMTS), fakeAvatar());
 const HOURS = [null, 12, 19.3, 23], HN = ['auto', 'día', 'atardecer', 'noche']; let hi = 0;
 document.getElementById('hour').onclick = e => { hi = (hi + 1) % 4; hourOverride = HOURS[hi]; e.target.textContent = '🕐 Hora: ' + HN[hi]; };
