@@ -548,6 +548,41 @@ const FRASES = [
 ];
 const fraseCon = n => pick(FRASES).replace('@N', '@' + short(n));
 const ME = /^\s*(m+e+|yo+(\s+yo+)*|a m[ií]+|p[ií]ntame)(\s|!|$)/i;
+// ---------- Vicente, 67 años, de Torrevieja: responde preguntas ----------
+const RESP = [
+  [/a[nñ]os|edad|viejo/i, 'Tengo 67 años, nano, ¡y pinto más rápido que a los 20!'],
+  [/llamas|nombre/i, 'Me llamo Vicente, pero en la playa me dicen el Tío Pinceles'],
+  [/salina|laguna|rosa/i, 'La Laguna Rosa es rosa por la sal y unos bichitos. ¡Trabajé en las salinas media vida!'],
+  [/habanera/i, 'El Certamen de Habaneras es en verano. ¡Cada año se me saltan las lágrimas, che!'],
+  [/falla|mascl/i, 'Las Fallas son en marzo, en Valencia: pólvora, ninots y buñuelos. ¡Una locura!'],
+  [/paella|arroz/i, 'La paella valenciana lleva pollo, conejo y garrofó. ¡Chorizo nunca, nano!'],
+  [/horchata|orxata|farton/i, 'Horchata fresquita con fartons para mojar. ¡Gloria bendita!'],
+  [/valencia/i, 'Valencia es la terreta: Fallas, paella, la Albufera y la Ciudad de las Artes'],
+  [/torrevieja/i, 'Torrevieja es lo más bonito del mundo: salinas, habaneras y la mar en calma'],
+  [/playa|mar|agua/i, 'Mi playa es la de Los Locos: agua tranquila y arena dorada. ¡Aquí pinto yo!'],
+  [/tiempo|calor|fr[ií]o|sol/i, 'Aquí hace sol casi todo el año, che. Por eso pinto en la playa'],
+  [/pint|tardas|dibuj/i, 'Pinto desde chiquito. Sígueme y en unos segundos te hago el retrato'],
+  [/nieto|hijo|mujer|casad/i, 'Tengo tres nietos que me roban los pinceles. ¡Son un terremoto!'],
+  [/f[uú]tbol|equipo|madrid|bar[cç]a|valencia cf/i, 'Del fútbol mejor no hablo, que me pongo nervioso. ¡Mejor te pinto!'],
+  [/\bia\b|robot|real/i, 'Yo soy el pintor dibujado de la playa, nano. ¡Pero pinto de verdad!'],
+];
+const RESP_OTRA = ['Uy, eso no lo sé, nano. Pregúntame de Torrevieja', '¡Qué preguntas tienes! Mejor sígueme y te pinto', 'Eso me lo apunto para luego, que ahora estoy pintando'];
+function fixedAnswer(name, text) { const r = RESP.find(([re]) => re.test(text)); return `@${short(name)}, ` + (r ? r[1] : pick(RESP_OTRA)); }
+const isQuestion = t => /[?¿]/.test(t) || /^\s*(qu[eé]|c[oó]mo|cu[aá]ndo|d[oó]nde|por qu[eé]|cu[aá]l|qui[eé]n|cu[aá]nt[oa]s?)\s/i.test(t);
+const ASK = { busy: false, q: [], last: -99 };
+async function askTick() {
+  if (ASK.busy || !ASK.q.length || T - ASK.last < 5) return;
+  const { name, text } = ASK.q.shift(); ASK.busy = true; let ans = null;
+  if (location.protocol.startsWith('http')) {
+    try {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, text }), signal: ctl.signal });
+      clearTimeout(to); if (r.status === 200) ans = (await r.json()).answer;
+    } catch (e) { }
+  }
+  if (!ans) ans = fixedAnswer(name, text);
+  P.say = { txt: ans, t: clamp(ans.length / 14, 4, 9) }; ASK.busy = false; ASK.last = T;
+}
 function addComment(name, text, img) {
   if (ME.test(text)) {
     const ya = queue.some(f => f.name === name) || (job && job.name === name);
@@ -556,6 +591,7 @@ function addComment(name, text, img) {
   }
   COMMENTS.push({ name, text, t: 0, thumb: img ? makeThumb(img) : null });
   if (COMMENTS.length > 4) COMMENTS.splice(1, 1);
+  else if (isQuestion(text)) { if (ASK.q.length < 3) ASK.q.push({ name, text }); }
   else if (/(^|\s)(hola|holi|hi|hello|buenas|hey)(\s|!|$)/i.test(text)) P.say = { txt: `¡Hola, @${short(name)}! 👋`, t: 2.5 };
 }
 function updateExtras(dt) {
@@ -564,6 +600,7 @@ function updateExtras(dt) {
   for (let i = hearts.length - 1; i >= 0; i--) if (hearts[i].t > 2.2) hearts.splice(i, 1);
   if (COMMENTS[0]) { COMMENTS[0].t += dt; if (COMMENTS[0].t > 3.5) COMMENTS.shift(); }
   if (P.say) { P.say.t -= dt; if (P.say.t <= 0) P.say = null; }
+  askTick();
 }
 function drawHearts() {
   g.textAlign = 'center';
@@ -1068,15 +1105,16 @@ function drawBubble() {
   if (job && job.phase === 'roulette') txt = '¡Gira la ruleta! 🎰';
   if (P.say && dance.t <= 0) txt = P.say.txt;
   if (job && job.gag) txt = gagText();
-  g.font = UIF(26); let lines = [txt];
-  if (g.measureText(txt).width > 262) { const w = txt.split(' '); let best = 1, bd = 1e9; for (let i = 1; i < w.length; i++) { const d = Math.abs(g.measureText(w.slice(0, i).join(' ')).width - g.measureText(w.slice(i).join(' ')).width); if (d < bd) { bd = d; best = i; } } lines = [w.slice(0, best).join(' '), w.slice(best).join(' ')]; }
-  const bh = lines.length > 1 ? 88 : 58;
-  rr(g, 200, 448 - bh, 290, bh, 20); fs('#fff', 4);
+  const fsz = txt.length > 60 ? 22 : 26; g.font = UIF(fsz);
+  const lines = []; let cur = '';
+  for (const w of txt.split(' ')) { const t2 = cur ? cur + ' ' + w : w; if (cur && g.measureText(t2).width > 300) { lines.push(cur); cur = w; } else cur = t2; }
+  if (cur) lines.push(cur);
+  const lh = fsz + 6, bx = 180, bw = 330, bh = 26 + Math.min(lines.length, 5) * lh, by = 448 - bh;
+  rr(g, bx, by, bw, bh, 20); fs('#fff', 4);
   g.beginPath(); g.moveTo(290, 446); g.lineTo(316, 446); g.lineTo(334, 482); g.closePath(); g.fillStyle = '#fff'; g.fill();
   g.beginPath(); g.moveTo(290, 446); g.lineTo(334, 482); g.lineTo(316, 446); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke();
   g.fillStyle = '#222'; g.textAlign = 'center';
-  if (lines.length > 1) { fitFont(lines[0], 262, 26); g.fillText(lines[0], 345, 396); fitFont(lines[1], 262, 26); g.fillText(lines[1], 345, 428); }
-  else { fitFont(txt, 262, 28); g.fillText(txt, 345, 428); }
+  lines.slice(0, 5).forEach((l, i) => g.fillText(l, bx + bw / 2, by + 13 + fsz * .85 + i * lh));
 }
 
 
@@ -1134,7 +1172,7 @@ document.getElementById('rose').onclick = () => addRose(getName());
 document.getElementById('snd').onclick = () => setMuted(!muted);
 if (params.has('obs')) setMuted(false);
 document.getElementById('likeb').onclick = () => addLikes(100);
-const CMTS = ['meee', 'yo yo', 'me!!', 'píntame', 'hola!!', 'jajaja qué crack', 'píntame a mí 🙏', 'hola desde México 🇲🇽', 'qué arte tiene el señor', 'me encanta la playa', 'buenas!'];
+const CMTS = ['¿cuántos años tienes?', '¿qué es lo mejor de Torrevieja?', '¿la paella lleva chorizo?', '¿cuándo son las Fallas?', 'meee', 'yo yo', 'me!!', 'píntame', 'hola!!', 'jajaja qué crack', 'píntame a mí 🙏', 'hola desde México 🇲🇽', 'qué arte tiene el señor', 'me encanta la playa', 'buenas!'];
 document.getElementById('cmtb').onclick = () => addComment(pick(NAMES), pick(CMTS), fakeAvatar());
 const HOURS = [null, 12, 19.3, 23], HN = ['auto', 'día', 'atardecer', 'noche']; let hi = 0;
 document.getElementById('hour').onclick = e => { hi = (hi + 1) % 4; hourOverride = HOURS[hi]; e.target.textContent = '🕐 Hora: ' + HN[hi]; };
