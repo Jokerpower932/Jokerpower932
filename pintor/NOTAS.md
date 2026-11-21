@@ -8,5 +8,6 @@
 - v8: QUITADA la vibración (temblor de líneas y temblor de cámara en baile).
 - v9: comentar "me/meee/yo/píntame" mete en la cola (sin repetir). Pintor dice el nombre con frases de Valencia/Torrevieja (FRASES). Bocadillo a 2 líneas.
 - v10: Vicente (67, Torrevieja) responde preguntas del chat. server.js (Node) sirve la página y llama a Claude (claude-opus-5-5, effort low, fallbacks default, tope 500). Sin clave → respuestas fijas (RESP). Instrucciones en COMO_USAR.md.
+- v11: voz con speechSynthesis (voz es-ES del PC, grave). say() = bocadillo + voz. Habla frases, respuestas, gracias, rosas y fiesta. Boca se mueve al hablar. Botón 🗣️ Probar voz.
 - Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.

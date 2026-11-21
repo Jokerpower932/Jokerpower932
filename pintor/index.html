@@ -31,6 +31,7 @@
     <button id="snd">🔇 Activar sonido</button>
     <button id="hour">🕐 Hora: auto</button>
     <button id="gagb">😂 Forzar gracia</button>
+    <button id="voz">🗣️ Probar voz</button>
     <button id="likeb">❤️ +100 likes</button>
     <button id="cmtb">💬 Comentario</button>
   </div>
@@ -166,11 +167,11 @@ function startJob(item) {
   const gagPlan = forceGag || (queue.length < 3 && Math.random() < .4 ? pick(GAGS) : null); forceGag = null;
   job = { name: item.name, who: item, src, final, style, styleIdx: STYLES.indexOf(style), gagPlan, ...analyze(d, fd), phase: 'wait', t: 0, i: 0, dab: 0, k: 0 };
   a.globalAlpha = 1; a.fillStyle = '#fbf8f0'; a.fillRect(0, 0, ART, ART);
-  P.mood = 0; SFX.ding(); P.say = { txt: fraseCon(item.name), t: 3.2 };
+  P.mood = 0; SFX.ding(); say(fraseCon(item.name), 3.2);
 }
 
 function addRose(name) {
-  dance.t = Math.min(30, dance.t + 6); dance.from = name; dance.kind = 'rose'; SFX.rose();
+  dance.t = Math.min(30, dance.t + 6); dance.from = name; dance.kind = 'rose'; SFX.rose(); speak(`¡Una rosa de @${name}! ¡A bailar todos!`);
   for (let i = 0; i < 20; i++) parts.push({ x: rnd(0, W), y: rnd(-200, -20), vx: rnd(-30, 30), vy: rnd(90, 180), r: rnd(0, 6), vr: rnd(-2, 2), e: '🌹' });
 }
 
@@ -532,7 +533,7 @@ function makeThumb(img) {
   return th;
 }
 function party() {
-  dance.t = Math.min(30, dance.t + 10); dance.kind = 'party'; SFX.win();
+  dance.t = Math.min(30, dance.t + 10); dance.kind = 'party'; SFX.win(); speak('¡Hemos llegado a la meta de likes! ¡Fiesta en la playa!');
   for (let i = 0; i < 30; i++) parts.push({ x: rnd(0, W), y: rnd(-250, -20), vx: rnd(-30, 30), vy: rnd(90, 180), r: rnd(0, 6), vr: rnd(-2, 2), e: pick(['❤️', '🎉', '💖']) });
 }
 function addLikes(n) {
@@ -548,6 +549,29 @@ const FRASES = [
 ];
 const fraseCon = n => pick(FRASES).replace('@N', '@' + short(n));
 const ME = /^\s*(m+e+|yo+(\s+yo+)*|a m[ií]+|p[ií]ntame)(\s|!|$)/i;
+// ---------- voz de Vicente (voz en español del propio ordenador, gratis) ----------
+const HAS_TTS = 'speechSynthesis' in window;
+let VOICE = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices(), es = vs.filter(v => /^es[-_]ES/i.test(v.lang));
+  const male = /pablo|jorge|[aá]lvaro|enrique|diego|carlos|juan|ra[uú]l|male|hombre/i;
+  VOICE = es.find(v => male.test(v.name)) || es.find(v => /google/i.test(v.name)) || es[0] || vs.find(v => /^es/i.test(v.lang)) || null;
+}
+if (HAS_TTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function cleanSpeech(t) {
+  return t.replace(/@([\w.]+)/g, (m, n) => n.replace(/[_.]+/g, ' ').replace(/\d+/g, ''))
+    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/…/g, '.').trim();
+}
+function speak(t) {
+  if (muted || !HAS_TTS || !t) return;
+  const u = new SpeechSynthesisUtterance(cleanSpeech(t));
+  if (VOICE) u.voice = VOICE; u.lang = VOICE ? VOICE.lang : 'es-ES';
+  u.pitch = .75; u.rate = 1.02;   // voz más grave, de señor mayor
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+const isTalking = () => HAS_TTS && !muted && speechSynthesis.speaking;
+function say(txt, t) { P.say = { txt, t }; speak(txt); }
+
 // ---------- Vicente, 67 años, de Torrevieja: responde preguntas ----------
 const RESP = [
   [/a[nñ]os|edad|viejo/i, 'Tengo 67 años, nano, ¡y pinto más rápido que a los 20!'],
@@ -581,18 +605,18 @@ async function askTick() {
     } catch (e) { }
   }
   if (!ans) ans = fixedAnswer(name, text);
-  P.say = { txt: ans, t: clamp(ans.length / 14, 4, 9) }; ASK.busy = false; ASK.last = T;
+  say(ans, clamp(ans.length / 14, 4, 9)); ASK.busy = false; ASK.last = T;
 }
 function addComment(name, text, img) {
   if (ME.test(text)) {
     const ya = queue.some(f => f.name === name) || (job && job.name === name);
-    if (ya) P.say = { txt: `¡Tranqui, @${short(name)}, que ya estás en la cola!`, t: 2.8 };
-    else if (img) { enqueue(name, img); P.say = { txt: `¡Apuntado, @${short(name)}! A la cola, nano`, t: 2.8 }; }
+    if (ya) say(`¡Tranqui, @${short(name)}, que ya estás en la cola!`, 2.8);
+    else if (img) { enqueue(name, img); say(`¡Apuntado, @${short(name)}! A la cola, nano`, 2.8); }
   }
   COMMENTS.push({ name, text, t: 0, thumb: img ? makeThumb(img) : null });
   if (COMMENTS.length > 4) COMMENTS.splice(1, 1);
   else if (isQuestion(text)) { if (ASK.q.length < 3) ASK.q.push({ name, text }); }
-  else if (/(^|\s)(hola|holi|hi|hello|buenas|hey)(\s|!|$)/i.test(text)) P.say = { txt: `¡Hola, @${short(name)}! 👋`, t: 2.5 };
+  else if (/(^|\s)(hola|holi|hi|hello|buenas|hey)(\s|!|$)/i.test(text)) say(`¡Hola, @${short(name)}! 👋`, 2.5);
 }
 function updateExtras(dt) {
   LK.shown += (LK.n - LK.shown) * (1 - Math.exp(-dt * 5));
@@ -774,7 +798,7 @@ function update(dt) {
     if (dance.t <= 0) P.mood = job && job.phase === 'show' ? 1 : 0;
   } else {
     if (!job && queue.length) startJob(queue.shift());
-    if (job && job.gag) updateGag(dt);
+    if (job && job.gag) { updateGag(dt); if (job && job.gag) { const gt = gagText(); if (gt !== job.gag.said) { job.gag.said = gt; speak(gt); } } }
     else if (job) {
       job.t += dt;
       const sp = SPEED * (queue.length >= 3 ? 1.6 : 1), dur = DUR[job.phase] / sp;
@@ -1052,7 +1076,8 @@ function drawPainter() {
   }
   circ(318, 594, 7, 'rgba(230,90,70,.35)', 0); circ(376, 594, 7, 'rgba(230,90,70,.35)', 0);
   ell(348, 584, 9, 8, 0, '#c98756', 3);
-  if (P.mood > 0) ell(346, 614, 13, 9, 0, '#9d0208', 3);
+  if (isTalking()) ell(346, 613, 11, 3 + Math.abs(Math.sin(T * 16)) * 7, 0, '#9d0208', 3);
+  else if (P.mood > 0) ell(346, 614, 13, 9, 0, '#9d0208', 3);
   else { g.beginPath(); g.moveTo(334, 610); g.quadraticCurveTo(346, P.mood === -1 ? 600 : 620, 358, 610); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke(); }
   g.beginPath(); g.moveTo(346, 597); g.quadraticCurveTo(326, 590, 312, 606); g.quadraticCurveTo(330, 610, 346, 604);
   g.quadraticCurveTo(362, 610, 380, 606); g.quadraticCurveTo(366, 590, 346, 597); fs('#2b1d14', 3);
@@ -1171,6 +1196,7 @@ document.getElementById('test3').onclick = () => { for (let i = 0; i < 3; i++) e
 document.getElementById('rose').onclick = () => addRose(getName());
 document.getElementById('snd').onclick = () => setMuted(!muted);
 if (params.has('obs')) setMuted(false);
+document.getElementById('voz').onclick = () => { setMuted(false); say('¡Bon dia! Soy Vicente, de Torrevieja. Sígueme y te pinto, nano.', 4); };
 document.getElementById('likeb').onclick = () => addLikes(100);
 const CMTS = ['¿cuántos años tienes?', '¿qué es lo mejor de Torrevieja?', '¿la paella lleva chorizo?', '¿cuándo son las Fallas?', 'meee', 'yo yo', 'me!!', 'píntame', 'hola!!', 'jajaja qué crack', 'píntame a mí 🙏', 'hola desde México 🇲🇽', 'qué arte tiene el señor', 'me encanta la playa', 'buenas!'];
 document.getElementById('cmtb').onclick = () => addComment(pick(NAMES), pick(CMTS), fakeAvatar());
