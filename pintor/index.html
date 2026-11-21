@@ -562,14 +562,34 @@ function cleanSpeech(t) {
   return t.replace(/@([\w.]+)/g, (m, n) => n.replace(/[_.]+/g, ' ').replace(/\d+/g, ''))
     .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/…/g, '.').trim();
 }
-function speak(t) {
-  if (muted || !HAS_TTS || !t) return;
-  const u = new SpeechSynthesisUtterance(cleanSpeech(t));
+let speakId = 0, voiceSrc = null, voiceUntil = 0, serverVoice = location.protocol.startsWith('http');
+async function speak(t) {
+  if (muted || !t) return;
+  const id = ++speakId, txt = cleanSpeech(t);
+  if (serverVoice && AC) {   // voz de Piper desde el programa del PC: suena como un sonido más (OBS la recoge)
+    try {
+      const r = await fetch('/tts?text=' + encodeURIComponent(txt));
+      if (r.status === 200) {
+        const buf = await AC.decodeAudioData(await r.arrayBuffer());
+        if (id !== speakId) return;
+        if (voiceSrc) try { voiceSrc.stop(); } catch (e) { }
+        if (HAS_TTS) speechSynthesis.cancel();
+        const s = AC.createBufferSource(); s.buffer = buf; s.playbackRate.value = .94;
+        const gv = AC.createGain(); gv.gain.value = 1.4; s.connect(gv).connect(master); s.start();
+        voiceSrc = s; voiceUntil = AC.currentTime + buf.duration / .94; return;
+      }
+      if (r.status === 404) serverVoice = false;
+    } catch (e) { }
+    if (id !== speakId) return;
+  }
+  if (!HAS_TTS) return;
+  const u = new SpeechSynthesisUtterance(txt); window._utt = u;
   if (VOICE) u.voice = VOICE; u.lang = VOICE ? VOICE.lang : 'es-ES';
   u.pitch = .75; u.rate = 1.02;   // voz más grave, de señor mayor
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  setTimeout(() => { speechSynthesis.resume(); speechSynthesis.speak(u); }, 60);
 }
-const isTalking = () => HAS_TTS && !muted && speechSynthesis.speaking;
+const isTalking = () => !muted && ((AC && AC.currentTime < voiceUntil) || (HAS_TTS && speechSynthesis.speaking));
 function say(txt, t) { P.say = { txt, t }; speak(txt); }
 
 // ---------- Vicente, 67 años, de Torrevieja: responde preguntas ----------

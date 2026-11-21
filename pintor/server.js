@@ -2,8 +2,18 @@
 // las preguntas del chat como "Vicente", un señor de 67 años de Torrevieja.
 // Sin clave de Anthropic sigue funcionando: la página usa respuestas fijas.
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, rm, access } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = Number(process.env.PORT || 3000);
 const MODEL = process.env.PINTOR_MODEL || 'claude-opus-5-5';
@@ -24,6 +34,51 @@ Te llegan comentarios del chat del directo. Responde como Vicente:
 - Si te preguntan si eres real o una IA, di con humor que eres el pintor dibujado del directo.`;
 
 let usadas = 0, ocupado = false;
+
+// ---------- voz de Vicente: Piper (gratis, sin cuentas, funciona sin internet una vez descargada) ----------
+const VOZ_DIR = path.join(DIR, 'voz');
+const PIPER_URL = 'https://github.com/rhasspy/piper/releases/download/2023.11.14-2/';
+const PIPER_PKG = { 'win32-x64': 'piper_windows_amd64.zip', 'linux-x64': 'piper_linux_x86_64.tar.gz', 'linux-arm64': 'piper_linux_aarch64.tar.gz', 'darwin-x64': 'piper_macos_x64.tar.gz', 'darwin-arm64': 'piper_macos_aarch64.tar.gz' }[`${process.platform}-${process.arch}`];
+const VOZ_URL = 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx';
+const PIPER_BIN = path.join(VOZ_DIR, 'piper', process.platform === 'win32' ? 'piper.exe' : 'piper');
+const VOZ_MODEL = path.join(VOZ_DIR, 'vicente.onnx');
+let vozLista = false, vozOcupada = Promise.resolve();
+const existe = p => access(p).then(() => true, () => false);
+async function bajar(url, dest) {
+  const r = await fetch(url); if (!r.ok) throw new Error(`descarga ${r.status}: ${url}`);
+  await pipeline(Readable.fromWeb(r.body), createWriteStream(dest));
+}
+async function prepararVoz() {
+  if (!PIPER_PKG) { console.log('Voz: este ordenador no es compatible, se usará la voz del navegador.'); return; }
+  await mkdir(VOZ_DIR, { recursive: true });
+  if (!await existe(PIPER_BIN)) {
+    console.log('Voz: descargando el motor de voz (una sola vez, ~25 MB)...');
+    const pkg = path.join(VOZ_DIR, PIPER_PKG);
+    await bajar(PIPER_URL + PIPER_PKG, pkg);
+    await promisify(execFile)('tar', ['-xf', pkg, '-C', VOZ_DIR]);
+    await rm(pkg, { force: true });
+  }
+  if (!await existe(VOZ_MODEL)) {
+    console.log('Voz: descargando la voz de Vicente (una sola vez, ~60 MB)...');
+    await bajar(VOZ_URL + '.json', VOZ_MODEL + '.json');
+    await bajar(VOZ_URL, VOZ_MODEL);
+  }
+  vozLista = true; console.log('Voz de Vicente lista.');
+}
+function hablar(texto) {
+  const out = path.join(os.tmpdir(), `vicente-${process.pid}-${Date.now()}.wav`);
+  const trabajo = vozOcupada.then(() => new Promise((ok, mal) => {
+    const p = spawn(PIPER_BIN, ['--model', VOZ_MODEL, '--length_scale', '1.08', '--output_file', out], { cwd: path.dirname(PIPER_BIN) });
+    p.on('error', mal);
+    p.on('close', async code => {
+      if (code !== 0) return mal(new Error('piper terminó con código ' + code));
+      try { const wav = await readFile(out); await rm(out, { force: true }); ok(wav); } catch (e) { mal(e); }
+    });
+    p.stdin.end(texto);
+  }));
+  vozOcupada = trabajo.catch(() => { });
+  return trabajo;
+}
 
 async function responder(name, text) {
   const extra = MODEL.includes('haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' };
@@ -63,6 +118,13 @@ const server = http.createServer(async (req, res) => {
       } finally { ocupado = false; }
       return;
     }
+    if (req.method === 'GET' && req.url.startsWith('/tts?')) {
+      const texto = (new URL(req.url, 'http://x').searchParams.get('text') || '').replace(/[\r\n]+/g, ' ').slice(0, 220);
+      if (!vozLista || !texto.trim()) { res.writeHead(503).end(); return; }
+      try { const wav = await hablar(texto); res.writeHead(200, { 'Content-Type': 'audio/wav' }).end(wav); }
+      catch (e) { console.error('Voz:', e.message); res.writeHead(500).end(); }
+      return;
+    }
     if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) {
       const html = await readFile(new URL('./index.html', import.meta.url));
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
@@ -71,6 +133,8 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404).end();
   } catch (e) { console.error(e); if (!res.headersSent) res.writeHead(500).end(); }
 });
+
+prepararVoz().catch(e => console.error('Voz: no se pudo preparar (' + e.message + '). Se usará la voz del navegador.'));
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Pintor listo: abre http://localhost:${PORT}  (en OBS / LIVE Studio: http://localhost:${PORT}/?obs)`);
