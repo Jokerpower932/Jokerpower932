@@ -33,7 +33,6 @@
     <button id="hour">🕐 Hora: auto</button>
     <button id="gagb">😂 Forzar gracia</button>
     <button id="voz">🗣️ Probar voz</button>
-    <label class="vol">🔉 Voz <input type="range" id="volv" min="0" max="100" value="35"></label>
     <button id="lorob">🦜 Loro</button>
     <button id="likeb">❤️ +100 likes</button>
     <button id="cmtb">💬 Comentario</button>
@@ -175,8 +174,7 @@ function startJob(item) {
 }
 
 function addRose(name) {
-  dance.t = Math.min(30, dance.t + 6); dance.from = name; dance.kind = 'rose'; SFX.rose(); speak(`¡Una rosa de @${name}! ¡A bailar todos!`);
-  for (let i = 0; i < 20; i++) parts.push({ x: rnd(0, W), y: rnd(-200, -20), vx: rnd(-30, 30), vy: rnd(90, 180), r: rnd(0, 6), vr: rnd(-2, 2), e: '🌹' });
+  dance.t = Math.min(30, dance.t + 6); dance.from = name; dance.kind = 'rose'; SFX.rose();
 }
 
 // ---------- sonido (todo generado por código, sin archivos) ----------
@@ -548,8 +546,7 @@ function makeThumb(img) {
   return th;
 }
 function party() {
-  dance.t = Math.min(30, dance.t + 10); dance.kind = 'party'; SFX.win(); speak('¡Hemos llegado a la meta de likes! ¡Fiesta en la playa!');
-  for (let i = 0; i < 30; i++) parts.push({ x: rnd(0, W), y: rnd(-250, -20), vx: rnd(-30, 30), vy: rnd(90, 180), r: rnd(0, 6), vr: rnd(-2, 2), e: pick(['❤️', '🎉', '💖']) });
+  dance.t = Math.min(30, dance.t + 10); dance.kind = 'party'; SFX.win();
 }
 function addLikes(n) {
   LK.n += n; SFX.pop();
@@ -557,52 +554,53 @@ function addLikes(n) {
   if (LK.n >= LK.goal) { LK.n -= LK.goal; LK.shown = 0; LK.goal = Math.round(LK.goal * 1.5 / 100) * 100; party(); }
 }
 const FRASES = [
-  'Vale, @N, vamos a pintarte.', 'Venga, @N, quieto ahí que empiezo.', 'A ver esa cara, @N.', 'Siéntate, @N, que esto va rápido.',
-  '@N, mira al mar y no te muevas.', 'Muy bien, @N, allá vamos.', 'Prepárate, @N, que te voy a sacar guapo.', 'Tú tranquilo, @N, que esto no duele.',
-  '@N, pon tu mejor cara.', 'Vamos allá, @N.', 'Bueno, @N, vamos a ver qué sale.', '@N, no parpadees mucho, ¿eh?',
-  'Ahí, @N, justo ahí.', 'Quieto, @N, que pinto rápido pero no tanto.', '@N, respira hondo y sonríe.', 'Venga, @N, que hay luz buena.',
-  'Ponte cómodo, @N.', 'Allá voy, @N.', 'Empezamos, @N, que el pincel tiene ganas.', '@N, tú mira a la cámara, que yo me encargo.',
-  'Vamos a ello, @N.', 'A ver qué hacemos contigo, @N.', 'Te toca, @N.', 'Ahora sí, @N, tu turno.',
-  'Sin prisa pero sin pausa, @N.', '@N, esto lo hago con los ojos cerrados. Bueno, casi.', 'Quietecito, @N.', 'Venga, @N, que te pinto en un periquete.',
-  'Hala, @N, a posar.', '@N, piensa en algo bonito.',
+  'Vale, @N, vamos a pintarte.', 'Venga, @N, empezamos.', 'A ver esa foto, @N.', 'Allá vamos, @N, que esto va rápido.',
+  '@N, no te muevas, que empiezo.', 'Muy bien, @N, al lienzo.', 'Vamos allá, @N.', 'Bueno, @N, a ver qué sale.',
+  'Te toca, @N.', 'Ahora sí, @N, tu turno.', 'Sin prisa pero sin pausa, @N.', '@N, esto lo hago con los ojos cerrados. Bueno, casi.',
+  'Venga, @N, que hay luz buena.', 'Allá voy, @N.', 'Empezamos, @N, que el pincel tiene ganas.', 'Vamos a ello, @N.',
+  'A ver qué hacemos contigo, @N.', 'Hala, @N, a pintar.', 'Prepara el marco, @N, que empiezo.', '@N, dame un momento y verás.',
+  'Interesante foto, @N. Vamos a ello.', 'A ver cómo te saco, @N.', 'Venga, @N, que te pinto en un periquete.', 'Hoy me siento inspirado, @N. Allá voy.',
+  'Esta me gusta, @N. Vamos.', 'Pincel en mano, @N.', 'Uy, @N, esta va a ser buena.', 'Atención, @N, que empieza el espectáculo.',
 ];
 const OPA = [
-  'Mira qué bien te ha quedado, @N.', 'Ay, @N, qué cara más maja.', 'Pues mira, @N, no está nada mal.', 'Uy, @N, este me ha salido de museo.',
-  'Listo, @N.', 'Ya está, @N.', 'Hala, @N, terminado.', '@N, mírate qué guapo.', 'Madre mía, @N, qué retrato.', 'Bueno, bueno, @N.',
-  'Ahí lo tienes, @N.', '@N, esto hay que enmarcarlo.', 'Fíjate, @N.', '¿Qué te parece, @N?', 'Olé, @N.', '@N, me ha salido del alma.',
+  'Mira qué bien ha quedado, @N.', 'Pues mira, @N, no está nada mal.', 'Uy, @N, este me ha salido de museo.', 'Listo, @N.',
+  'Ya está, @N.', 'Hala, @N, terminado.', 'Madre mía, @N, qué cuadro.', 'Bueno, bueno, @N.', 'Ahí lo tienes, @N.',
+  '@N, esto hay que enmarcarlo.', 'Fíjate, @N.', '¿Qué te parece, @N?', 'Olé, @N.', '@N, me ha salido del alma.',
   'A ver, @N, mira esto.', 'Pues ya está, @N, recién pintado.', '@N, no me digas que no.', 'Toma, @N, para ti.', 'Ya te tengo, @N.',
-  '@N, esto es arte del bueno.', 'Míralo, @N, todavía está fresco.', 'Uf, @N, qué bonito.', 'Mira tú, @N.', 'Terminado, @N, y sin cobrarte.',
+  '@N, esto es arte del bueno.', 'Míralo, @N, todavía está fresco.', 'Uf, @N, qué bonito.', 'Mira tú, @N.', 'Terminado, @N.',
   '@N, perfecto.', 'Ay, qué gusto pintarte, @N.', 'Pues mira lo que te digo, @N.', 'Listo y firmado, @N.', 'Aquí está tu cuadro, @N.',
-  'Vaya, @N, me he lucido.', 'Ea, @N, ya está.', '@N, de esto me acuerdo yo mañana.',
+  'Vaya, @N, me he lucido.', 'Ea, @N, ya está.', '@N, de esto me acuerdo yo mañana.', 'Recién salido del pincel, @N.', 'Cuidado, @N, que aún mancha.',
 ];
 const OPB = [
-  'Tienes mirada de buena persona.', 'Hace años que no pintaba una sonrisa así.', 'Este lo cuelgo yo en mi salón.', 'Con esta cara, hasta el pincel se ha puesto contento.',
-  'Te he sacado hasta el brillo de los ojos.', 'Hay caras que se pintan solas, y la tuya es una.', 'Me recuerdas a un amigo de la mili.', 'Tienes cara de llevarte bien con tu abuela.',
-  'Se te ve buena gente, y eso no se pinta, se nota.', 'Esto en una galería valdría un dineral.', 'Si Sorolla levantara la cabeza, me pedía el pincel.', 'Te he puesto un poquito más de luz, que la vida ya es bastante gris.',
-  'He pintado a mucha gente, pero tú tienes algo especial.', 'Pareces de aquí, de Torrevieja, de toda la vida.', 'Con esa cara te dejan entrar gratis en las fiestas del pueblo.', 'Te he dejado igualito, ni un retoque.',
-  'El pincel ha ido solo, te lo juro.', 'Esto es lo que más me gusta de la vida: pintar caras nuevas.', 'Mi mujer dice que pinto mejor a los desconocidos que a ella.', 'Tienes una cara muy de verano.',
-  'Se te ve con ganas de vivir, y eso se contagia.', 'Ojalá todos los días fueran como este retrato.', 'Tienes cara de pedir siempre postre.', 'Con esta sonrisa te fían en cualquier bar.',
-  'Parece que te ha dado el sol de la Playa de los Locos.', 'Te he pintado con el mismo cariño que pinto el mar.', 'Cincuenta años pintando y aún me sorprendo.', 'Tienes cara de buena paella de domingo.',
-  'Me ha salido tan bien que me da pena dártelo.', 'Este retrato tiene alma, y no lo digo por decir.', 'Tienes cara de saber escuchar.', 'Se nota que tienes buen corazón.',
-  'Si lo ve mi nieta, me pide que la pinte igual.', 'Lo he pintado con la brisa del mar, que todo lo pone bonito.', 'Te he sacado más favorecido que en el carnet de identidad.', 'Pareces de película antigua, de las buenas.',
-  'Tienes una cara muy de habaneras al atardecer.', 'Cuando yo tenía tu edad, no tenía esa cara tan fresca.', 'La vida pasa rápido, pero los retratos se quedan.', 'Esto es para que te acuerdes de lo guapo que eres, por si se te olvida.',
-  'Pintar caras así me quita diez años de encima.', 'Te he pintado tal cual eres, que es como mejor se está.', 'Tienes cara de no haber roto un plato. O de haber roto pocos.', 'Este cuadro huele a mar y a sal.',
-  'A este retrato solo le falta hablar.', 'Más bonito que la Laguna Rosa al atardecer.', 'Si lo llevas a las Fallas, no lo queman, que es demasiado bonito.', 'Tienes cara de ser el alma de la fiesta.',
-  'Con esa mirada podrías vender helados en invierno.', 'Te he dejado tan bien que vas a tener que cambiar la foto de perfil.', 'Esto es arte de verdad, no lo que cuelgan en algunos museos.', 'Hay días que pinto por costumbre, pero hoy he pintado con ganas.',
-  'Me has recordado a cuando empecé a pintar, con doce años.', 'Tú y yo nos habríamos llevado bien en la salina.', 'Este retrato es más alegre que un domingo de sol.', 'El loro dice que eres de lo más guapo que ha visto hoy.',
-  'Te he sacado ese gesto de pillo que tienes.', 'Tienes cara de contar buenos chistes.', 'Con esta cara, en mis tiempos te casabas en dos semanas.', 'Esto lo firmo con orgullo.',
-  'Y gratis, que no todo en esta vida tiene que pasar por el banco.', 'Ni con la pensión entera me compraba yo una cara así.',
+  'Este lo cuelgo yo en mi salón.', 'Hace años que no disfrutaba tanto pintando.', 'Esto en una galería valdría un dineral.', 'Si Sorolla levantara la cabeza, me pedía el pincel.',
+  'Le he puesto un poquito más de luz, que la vida ya es bastante gris.', 'He pintado muchas cosas, pero esta foto tiene algo especial.', 'El pincel ha ido solo, te lo juro.', 'Esto es lo que más me gusta de la vida: pintar cosas nuevas.',
+  'Mi mujer dice que pinto mejor lo de los demás que a ella.', 'Ojalá todos los días fueran como este cuadro.', 'Lo he pintado con el mismo cariño que pinto el mar.', 'Cincuenta años pintando y aún me sorprendo.',
+  'Me ha salido tan bien que me da pena dártelo.', 'Este cuadro tiene alma, y no lo digo por decir.', 'Si lo ve mi nieta, me pide uno igual.', 'Lo he pintado con la brisa del mar, que todo lo pone bonito.',
+  'Parece de película antigua, de las buenas.', 'Tiene un aire de habaneras al atardecer.', 'La vida pasa rápido, pero los cuadros se quedan.', 'Pintar cosas así me quita diez años de encima.',
+  'Lo he dejado tal cual, que es como mejor está.', 'Este cuadro huele a mar y a sal.', 'A este cuadro solo le falta hablar.', 'Más bonito que la Laguna Rosa al atardecer.',
+  'Si lo llevas a las Fallas, no lo queman, que es demasiado bonito.', 'Ha quedado tan bien que vas a tener que cambiar la foto de perfil.', 'Esto es arte de verdad, no lo que cuelgan en algunos museos.', 'Hay días que pinto por costumbre, pero hoy he pintado con ganas.',
+  'Me has recordado a cuando empecé a pintar, con doce años.', 'Este cuadro es más alegre que un domingo de sol.', 'El loro dice que es lo más bonito que ha visto hoy.', 'Esto lo firmo con orgullo.',
+  'No sé muy bien qué es, pero me ha encantado pintarlo.', 'Con esta foto me has puesto a prueba, y he aprobado.', 'Lo pongo al lado de mis mejores cuadros, que son tres.', 'Pintarlo ha sido como dar un paseo por el puerto.',
+  'Esto en mi época lo vendíamos en la feria.', 'Tiene más arte que una mascletà en plenas Fallas.', 'Me lo llevaba a casa, pero mi mujer ya no me deja colgar más cuadros.', 'Hay fotos que se pintan solas, y esta es una.',
+  'Se nota que la elegiste con cariño.', 'Hasta las gaviotas se han parado a mirar.', 'Ni con la pensión entera me compraba yo un cuadro así.', 'Me ha costado lo justo, como los buenos arroces.',
+  'Lo he pintado despacito, como se hacen las cosas bien.', 'Con un cuadro así, la pared de casa ya tiene sentido.', 'Es de esos que miras y te dan ganas de ir a la playa.', 'Que conste que esto no lo hace cualquiera.',
+  'Si lo cuelgas en el salón, la visita no va a hablar de otra cosa.', 'Lo he pintado a la primera, sin borrones.', 'Me ha quedado mejor que muchos que me pagaron.', 'Para mí que esto tiene futuro.',
+  'Ha sido un placer pintarlo, de verdad.', 'Cuando lo veas dentro de veinte años, te acordarás de este viejo.', 'Esto, enmarcado, queda de lujo.', 'Y gratis, que no todo en esta vida tiene que pasar por el banco.',
 ];
-const OPB_COLOR = ['Ese [c] de tu foto te sienta de maravilla.', 'Me ha encantado pintar ese [c].', 'Con tanto [c] me has gastado medio bote de pintura.'];
+const OPB_COLOR = ['Ese [c] de tu foto queda de maravilla en el lienzo.', 'Me ha encantado pintar ese [c].', 'Con tanto [c] me has gastado medio bote de pintura.'];
 const COLORS = ['rojo', 'naranja', 'amarillo', 'verde', 'azul', 'morado', 'rosa', 'gris', 'negro', 'blanco', 'marrón'];
 const OPP = {
-  dark: 'Tu foto está más oscura que mi cartera a final de mes, pero te he sacado la luz.',
+  dark: 'Tu foto está más oscura que mi cartera a final de mes, pero le he sacado la luz.',
   bright: 'Qué foto más luminosa, casi me tengo que poner las gafas de sol.',
-  digits: 'Con tantos números en el nombre pareces una contraseña, pero eres más guapo.',
+  digits: 'Con tantos números en el nombre pareces una contraseña, pero de las buenas.',
   long: 'Tienes un nombre tan largo que casi no me cabe en la firma.',
   night: 'Pintar a estas horas ya es vicio, pero por ti lo que haga falta.',
-  queue: 'Y date prisa en mirarlo, que tengo más cola que el centro de salud.',
-  again: 'Otra vez tú por aquí. Ya eres de la familia.',
+  queue: 'Y ahora rapidito, que tengo más cola que el centro de salud.',
+  again: 'Otra vez por aquí. Ya eres de la familia.',
+  busy: 'Esta foto tiene más detalles que un ninot de Fallas. Me ha costado, ¿eh?',
+  simple: 'Foto sencilla y limpia. Lo sencillo es lo más difícil de pintar.',
+  colorful: 'Qué de colores, parece la feria de Torrevieja.',
+  gray: 'Casi en blanco y negro, como las fotos de mi boda.',
 };
 const OPC = [
   'Palabra de Vicente.', 'Che, qué arte.', 'Ya me pagarás con un like.', 'Cuídate mucho, ¿eh?', 'Y ahora, al siguiente.', 'No se lo digas a nadie.',
@@ -648,7 +646,7 @@ function colorName([r, gg, b]) {
 const seenNames = new Set();
 function opinion() {
   const f = job.who, n = '@' + short(job.name), pers = [];
-  if (f.avg) { pers.push(pickFresh(OPB_COLOR, 'pc', 1).replace('[c]', colorName(f.avg))); if (f.lum < 70) pers.push(OPP.dark); if (f.lum > 190) pers.push(OPP.bright); }
+  if (f.avg) { pers.push(pickFresh(OPB_COLOR, 'pc', 1).replace('[c]', colorName(f.avg))); if (f.lum < 70) pers.push(OPP.dark); if (f.lum > 190) pers.push(OPP.bright); if (f.edge > 20) pers.push(OPP.busy); if (f.edge < 5) pers.push(OPP.simple); if (f.sat > .45) pers.push(OPP.colorful); if (f.sat < .07) pers.push(OPP.gray); }
   if (/\d{2,}/.test(job.name)) pers.push(OPP.digits);
   if (job.name.length > 14) pers.push(OPP.long);
   if (tod().n > .5) pers.push(OPP.night);
@@ -676,15 +674,18 @@ function cleanSpeech(t) {
 }
 let speakId = 0, voiceSrc = null, voiceUntil = 0, parrotUntil = 0, serverVoice = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // clave de una frase sin nombres ni acentos (para buscar su audio ya grabado)
-const VOL = { voz: .35 };
-try { const v = localStorage.getItem('pintorVolVoz'); if (v !== null) VOL.voz = +v; } catch (e) { }
+const VOL = { voz: .3 };   // volumen fijo y suave para el directo
 const voiceKey = t => t.replace(/@[\w.]+[,!]?/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
-let voiceSrcs = [];
+let voiceSrcs = [], voiceBus = null;
+function getVoiceBus() {   // limitador: la voz nunca pega picos
+  if (!voiceBus) { const c = AC.createDynamicsCompressor(); c.threshold.value = -26; c.knee.value = 6; c.ratio.value = 8; c.attack.value = .003; c.release.value = .25; c.connect(master); voiceBus = c; }
+  return voiceBus;
+}
 function stopVoice() { for (const v of voiceSrcs) try { v.stop(); } catch (e) { } voiceSrcs = []; voiceUntil = 0; if (HAS_TTS) speechSynthesis.cancel(); }
 function playBuf(buf, par, when) {
   const rate = par ? 1.25 : .94, s = AC.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate;
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = par ? 3000 : 3600;   // voz más suave, sin chirriar
-  const gv = AC.createGain(); gv.gain.value = VOL.voz * (par ? .6 : 1); s.connect(lp).connect(gv).connect(master); s.start(when);
+  const gv = AC.createGain(); gv.gain.value = VOL.voz * (par ? .6 : 1); s.connect(lp).connect(gv).connect(getVoiceBus()); s.start(when);
   const end = when + buf.duration / rate;
   if (par) parrotUntil = Math.max(parrotUntil, end); else { voiceSrcs.push(s); voiceUntil = Math.max(voiceUntil, end); }
   return end;
@@ -789,12 +790,37 @@ function addComment(name, text, img) {
   else if (/(^|\s)(hola|holi|hi|hello|buenas|hey)(\s|!|$)/i.test(text)) say(`¡Hola, @${short(name)}! 👋`, 2.5);
 }
 function updateExtras(dt) {
+  disco.k += ((dance.t > 0 ? 1 : 0) - disco.k) * (1 - Math.exp(-dt * 4));
   LK.shown += (LK.n - LK.shown) * (1 - Math.exp(-dt * 5));
   for (const h of hearts) { h.t += dt; if (h.t > 0) h.y += h.vy * dt; }
   for (let i = hearts.length - 1; i >= 0; i--) if (hearts[i].t > 2.2) hearts.splice(i, 1);
   if (COMMENTS[0]) { COMMENTS[0].t += dt; if (COMMENTS[0].t > 3.5) COMMENTS.shift(); }
   if (P.say) { P.say.t -= dt; if (P.say.t <= 0) P.say = null; }
   askTick(); updateLoro(dt);
+}
+const disco = { k: 0 };
+function drawDisco() {   // bola de discoteca y luces de colores mientras bailan
+  if (disco.k < .01) return;
+  const k = disco.k, bx = 360, by = -90 + k * 420, cols = ['255,60,120', '60,160,255', '255,220,60', '80,255,140', '200,80,255'];
+  g.save(); g.globalAlpha = .45 * k; g.globalCompositeOperation = 'multiply'; g.fillStyle = '#1a1033'; g.fillRect(0, 0, W, H); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 10; i++) {
+    const an = T * 1.3 + i * Math.PI / 5, c = cols[i % 5], gr = g.createRadialGradient(bx, by, 10, bx, by, 950);
+    gr.addColorStop(0, `rgba(${c},${.32 * k})`); gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(bx, by); g.arc(bx, by, 950, an - .09, an + .09); g.closePath(); g.fill();
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = (Math.sin(T * .7 + i * 2.1) * .5 + .5) * W, y = 420 + (Math.cos(T * .5 + i * 1.7) * .5 + .5) * 650;
+    g.fillStyle = `rgba(${cols[i % 5]},${.5 * k})`; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
+  }
+  g.restore();
+  g.strokeStyle = '#888'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, by - 46); g.stroke();
+  g.save(); g.beginPath(); g.arc(bx, by, 46, 0, 7); g.clip(); g.fillStyle = '#7d8790'; g.fillRect(bx - 46, by - 46, 92, 92);
+  for (let yy = -46; yy < 46; yy += 9) for (let xx = -46; xx < 46; xx += 9) {
+    const v = Math.sin((xx + T * 60) * .2 + yy * .3) * .5 + .5;
+    g.fillStyle = `rgb(${150 + v * 105 | 0},${160 + v * 95 | 0},${175 + v * 80 | 0})`; g.fillRect(bx + xx + 1, by + yy + 1, 7, 7);
+  }
+  g.restore(); g.beginPath(); g.arc(bx, by, 46, 0, 7); g.lineWidth = 3; g.strokeStyle = OUT; g.stroke();
 }
 function drawHearts() {
   g.textAlign = 'center';
@@ -888,7 +914,7 @@ function enqueue(name, img) {
   const th = document.createElement('canvas'); th.width = th.height = 64; const t = th.getContext('2d');
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.max(64 / iw, 64 / ih);
   t.drawImage(img, (64 - iw * k) / 2, (64 - ih * k) / 2, iw * k, ih * k);
-  let col = `hsl(${rnd(0, 360) | 0},65%,55%)`, avg = null, lum = 128;
+  let col = `hsl(${rnd(0, 360) | 0},65%,55%)`, avg = null, lum = 128, sat = .3, edge = 10;
   try {
     const d = t.getImageData(16, 44, 32, 20).data; let r = 0, gg = 0, b = 0; const n = d.length / 4;
     for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
@@ -896,8 +922,13 @@ function enqueue(name, img) {
     const ad = t.getImageData(0, 0, 64, 64).data; let ar = 0, ag = 0, ab = 0;
     for (let i = 0; i < ad.length; i += 4) { ar += ad[i]; ag += ad[i + 1]; ab += ad[i + 2]; }
     const an = ad.length / 4; avg = [ar / an, ag / an, ab / an]; lum = .299 * avg[0] + .587 * avg[1] + .114 * avg[2];
+    sat = 0; edge = 0;
+    for (let i = 0; i < ad.length; i += 4) sat += (Math.max(ad[i], ad[i + 1], ad[i + 2]) - Math.min(ad[i], ad[i + 1], ad[i + 2])) / 255;
+    sat /= an;
+    for (let y = 0; y < 63; y++) for (let x = 0; x < 63; x++) { const i = (y * 64 + x) * 4, L0 = ad[i] + ad[i + 1] + ad[i + 2]; edge += (Math.abs(ad[i + 4] + ad[i + 5] + ad[i + 6] - L0) + Math.abs(ad[i + 256] + ad[i + 257] + ad[i + 258] - L0)) / 3; }
+    edge /= 63 * 63;
   } catch (e) { }
-  queue.push({ name, img, thumb: th, col, avg, lum, x: -60, y: 790, ph: rnd(0, 6), moving: true });
+  queue.push({ name, img, thumb: th, col, avg, lum, sat, edge, x: -60, y: 790, ph: rnd(0, 6), moving: true });
   SFX.pop();
 }
 function walkTo(f, x, y, dt) {
@@ -961,7 +992,6 @@ function update(dt) {
   T += dt; audioTick(dt); updateCrowd(dt); updateCam(dt); updateExtras(dt);
   P.blinkT -= dt; if (P.blinkT < 0) { P.blink = 0.13; P.blinkT = rnd(2, 5); } P.blink = Math.max(0, P.blink - dt);
   for (const q of gulls) { q.x += q.v * dt; if (q.x > W + 40) q.x = -40; }
-  if (dance.t > 0 && Math.random() < dt * 10) parts.push({ x: rnd(0, W), y: -30, vx: rnd(-30, 30), vy: rnd(90, 170), r: rnd(0, 6), vr: rnd(-2, 2), e: pick(['🌹', '🎵', '🌹', '🎶']) });
   for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; }
   for (let i = parts.length - 1; i >= 0; i--) if (parts[i].y > H + 40) parts.splice(i, 1);
 
@@ -1304,7 +1334,7 @@ function drawEasel() {
 function drawBubble() {
   let txt = '¡Sígueme y te pinto!';
   if (dance.t > 0) txt = '¡A bailar! 💃';
-  else if (job) txt = { wait: '¡Ven, ponte aquí!', swap: '¡El siguiente!', sketch: 'Un boceto rapidito…', color: '¡Ahora los colores!', reveal: 'Último toque…', show: '¡Listo, guapo/a! 💛' }[job.phase];
+  else if (job) txt = { wait: '¡Ven, ponte aquí!', swap: '¡El siguiente!', sketch: 'Un boceto rapidito…', color: '¡Ahora los colores!', reveal: 'Último toque…', show: '¡Listo! 💛' }[job.phase];
   if (job && job.phase === 'roulette') txt = '¡Gira la ruleta! 🎰';
   if (P.say && dance.t <= 0) txt = P.say.txt;
   if (job && job.gag) txt = gagText();
@@ -1338,7 +1368,7 @@ function draw() {
   drawLight(L);
   drawStyleTag(); drawBubble(); drawLoroBubble(); drawLift();
   g.restore();
-  drawTopUI(); drawHearts(); drawParts();
+  drawDisco(); drawTopUI(); drawHearts(); drawParts();
   g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(paper, 0, 0); g.restore();
 }
 
@@ -1375,8 +1405,6 @@ document.getElementById('rose').onclick = () => addRose(getName());
 document.getElementById('snd').onclick = () => setMuted(!muted);
 if (params.has('obs')) setMuted(false);
 document.getElementById('voz').onclick = () => { setMuted(false); say('¡Bon dia! Soy Vicente, de Torrevieja. Sígueme y te pinto, nano.', 4); };
-const volv = document.getElementById('volv'); volv.value = Math.round(VOL.voz * 100);
-volv.oninput = () => { VOL.voz = volv.value / 100; try { localStorage.setItem('pintorVolVoz', VOL.voz); } catch (e) { } };
 document.getElementById('lorob').onclick = () => loroHabla(pick(LORO_FRASES));
 document.getElementById('likeb').onclick = () => addLikes(100);
 const CMTS = ['¿cuántos años tienes?', '¿qué es lo mejor de Torrevieja?', '¿la paella lleva chorizo?', '¿cuándo son las Fallas?', 'meee', 'yo yo', 'me!!', 'píntame', 'hola!!', 'jajaja qué crack', 'píntame a mí 🙏', 'hola desde México 🇲🇽', 'qué arte tiene el señor', 'me encanta la playa', 'buenas!'];
