@@ -13,5 +13,6 @@
 - v13: loro Pepito en el hombro izquierdo; cada 40-70 s dice "síguenos" (LORO_FRASES) con voz aguda (Piper x1.6) + graznido. Botón 🦜.
 - v14: 49 frases fijas grabadas con Piper DENTRO de index.html (window.VOCES, ~1 MB) para que suene sin el programa del PC. Regenerar: herramientas/grabar_voces.py frases.json. Orden voz: /tts (localhost) → VOCES → voz navegador.
 - v15: personalidad nueva (pintor de toda la vida, harto de política/bancos/dinero, humor de abuelo, sin partidos ni palabrotas fuertes). Estornudo = efecto + "Perdón, el salitre". Bigote con frases con sentido. 52 clips regrabados.
+- v16: voces más bajas (VOL.voz 0.35, slider 🔉 Voz guardado en localStorage), filtro suave, loro menos agudo (x1.25), más lentas (length_scale 1.18), graznido suave.
 - Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.

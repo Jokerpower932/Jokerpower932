@@ -68,7 +68,7 @@ async function prepararVoz() {
 function hablar(texto) {
   const out = path.join(os.tmpdir(), `vicente-${process.pid}-${Date.now()}.wav`);
   const trabajo = vozOcupada.then(() => new Promise((ok, mal) => {
-    const p = spawn(PIPER_BIN, ['--model', VOZ_MODEL, '--length_scale', '1.08', '--output_file', out], { cwd: path.dirname(PIPER_BIN) });
+    const p = spawn(PIPER_BIN, ['--model', VOZ_MODEL, '--length_scale', '1.18', '--output_file', out], { cwd: path.dirname(PIPER_BIN) });
     p.on('error', mal);
     p.on('close', async code => {
       if (code !== 0) return mal(new Error('piper terminó con código ' + code));
