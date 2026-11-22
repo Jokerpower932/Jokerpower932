@@ -14,5 +14,6 @@
 - v14: 49 frases fijas grabadas con Piper DENTRO de index.html (window.VOCES, ~1 MB) para que suene sin el programa del PC. Regenerar: herramientas/grabar_voces.py frases.json. Orden voz: /tts (localhost) → VOCES → voz navegador.
 - v15: personalidad nueva (pintor de toda la vida, harto de política/bancos/dinero, humor de abuelo, sin partidos ni palabrotas fuertes). Estornudo = efecto + "Perdón, el salitre". Bigote con frases con sentido. 52 clips regrabados.
 - v16: voces más bajas (VOL.voz 0.35, slider 🔉 Voz guardado en localStorage), filtro suave, loro menos agudo (x1.25), más lentas (length_scale 1.18), graznido suave.
+- v17: NO habla pintando (say() solo bocadillo en sketch/color/reveal; loro tampoco). Inicio corto (FRASES) + opinión al acabar (OPA+OPB/personalizada+OPC = 107.508 combinaciones, pickFresh evita repetir). Preguntas se contestan tras la opinión o en reposo. Gracias 16% sin repetir, nueva "wind" (sombrero). 258 clips 24k (~2.8 MB).
 - Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.
