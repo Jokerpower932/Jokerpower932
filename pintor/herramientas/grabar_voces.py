@@ -23,9 +23,9 @@ voces = {}
 with tempfile.TemporaryDirectory() as d:
     for i, (t, g) in enumerate(items):
         txt = (g or gen_text(t)).replace('EH', 'Eh').replace('MI PINCEL', 'mi pincel')
-        wav, mp3 = f'{d}/{i}.wav', f'{d}/{i}.mp3'
+        wav, mp3 = f'{d}/{i}.wav', f'{d}/{i}.ogg'
         subprocess.run([PIPER, '--model', MODEL, '--length_scale', '1.18', '--output_file', wav], input=txt.encode(), capture_output=True, check=True, cwd=os.path.dirname(PIPER))
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-ac', '1', '-b:a', '24k', mp3], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-ac', '1', '-c:a', 'libopus', '-b:a', '12k', '-application', 'voip', mp3], check=True)
         voces[key(t)] = base64.b64encode(open(mp3, 'rb').read()).decode()
 s = open(HTML, encoding='utf-8').read()
 s = re.sub(r'window\.VOCES = \{.*?\}; /\*VOCES\*/', lambda m: 'window.VOCES = ' + json.dumps(voces) + '; /*VOCES*/', s, count=1, flags=re.S)
