@@ -15,5 +15,6 @@
 - v15: personalidad nueva (pintor de toda la vida, harto de política/bancos/dinero, humor de abuelo, sin partidos ni palabrotas fuertes). Estornudo = efecto + "Perdón, el salitre". Bigote con frases con sentido. 52 clips regrabados.
 - v16: voces más bajas (VOL.voz 0.35, slider 🔉 Voz guardado en localStorage), filtro suave, loro menos agudo (x1.25), más lentas (length_scale 1.18), graznido suave.
 - v17: NO habla pintando (say() solo bocadillo en sketch/color/reveal; loro tampoco). Inicio corto (FRASES) + opinión al acabar (OPA+OPB/personalizada+OPC = 107.508 combinaciones, pickFresh evita repetir). Preguntas se contestan tras la opinión o en reposo. Gracias 16% sin repetir, nueva "wind" (sombrero). 258 clips 24k (~2.8 MB).
+- v18: clips en Opus 12k (ogg) para que la página pese ~1,45 MB (con 4 MB la vista previa no cargaba).
 - Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.
