@@ -508,6 +508,18 @@ function drawGagFx() {
 Object.assign(SFX, {
   tick() { if (live()) tone(AC.currentTime, 1500, .04, { type: 'square', vol: .05 }); },
   win() { if (!live()) return; const t = AC.currentTime; [784, 988, 1175, 1568].forEach((f, i) => tone(t + i * .07, f, .4, { vol: .14 })); },
+  parrot() {   // graznido de loro: voz rasposa que sube y baja rápido
+    if (!live()) return; const t = AC.currentTime;
+    for (const [d, dur, f0] of [[0, .2, 1250], [.26, .16, 1500]]) {
+      const o = AC.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f0, t + d); o.frequency.linearRampToValueAtTime(f0 * 1.8, t + d + dur * .3); o.frequency.linearRampToValueAtTime(f0 * 1.15, t + d + dur);
+      const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 42; lg.gain.value = 220; lfo.connect(lg).connect(o.frequency);
+      const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2300; bp.Q.value = 1.4;
+      const gn = AC.createGain(); env(gn, t + d, .045, .012, dur);
+      o.connect(bp).connect(gn).connect(master); o.start(t + d); lfo.start(t + d); o.stop(t + d + dur + .05); lfo.stop(t + d + dur + .05);
+      noise(t + d, dur * .8, { f: 2600, q: 2, vol: .02, attack: .01 });
+    }
+  },
   squawk() { if (!live()) return; const t = AC.currentTime; [0, .22].forEach(d => tone(t + d, 900, .16, { type: 'triangle', vol: .03, slide: 650 })); },
   plonk() { if (live()) tone(AC.currentTime, 320, .25, { type: 'sine', vol: .25, slide: 110 }); },
   sneeze() { if (!live()) return; const t = AC.currentTime; noise(t, .45, { f: 1800, q: .6, vol: .4, attack: .01 }); noise(t, .3, { type: 'highpass', f: 5000, vol: .15 }); },
@@ -729,8 +741,8 @@ const speakingSoon = () => T < holdUntil || isTalking();
 
 // ---------- loro acompañante (Pepito): pide que sigan la cuenta ----------
 const LORO = { next: 25, say: null, sayT: 0 };
-const LORO_FRASES = ['¡Síguenos! ¡Síguenos! ¡Cuac!', '¡Dale a seguir y te pinta! ¡Rrrr!', '¡Síguenos y sales en el cuadro!', '¡Seguid la cuenta, seguid la cuenta!', '¡Rrrr! ¡Pepito quiere seguidores!'];
-function loroHabla(txt) { LORO.say = txt; LORO.sayT = 3.8; SFX.squawk(); setTimeout(() => speak(txt, { parrot: true }), 350); }
+const LORO_FRASES = ['¡Síguenos! ¡Síguenos!', '¡Dale a seguir y te pinta!', '¡Síguenos y sales en el cuadro!', '¡Seguid la cuenta, seguid la cuenta!', '¡Pepito quiere seguidores!', '¡Dale al corazón, dale al corazón!', '¡Escribe me en el chat y te pinta!'];
+function loroHabla(txt) { LORO.say = txt; LORO.sayT = 4.2; SFX.parrot(); setTimeout(() => speak(txt, { parrot: true }), 550); setTimeout(() => { if (LORO.say === txt) SFX.parrot(); }, 3000); }
 function updateLoro(dt) {
   if (LORO.sayT > 0) { LORO.sayT -= dt; if (LORO.sayT <= 0) LORO.say = null; }
   LORO.next -= dt;
@@ -989,6 +1001,8 @@ const gulls = [{ x: 80, y: 200, v: 40 }, { x: 420, y: 390, v: 28 }, { x: 600, y:
 function aim(x, y) { P.target.x = AX + x; P.target.y = AY + y; }
 function rest() { P.target.x = 470; P.target.y = 800; }
 function update(dt) {
+  const ls = job && !job.who.leaving && (job.phase === 'sketch' || job.phase === 'color') && !job.gag && Math.sin(T * 2.4) > .55;
+  P.turn = (P.turn || 0) + ((ls ? 1 : 0) - (P.turn || 0)) * (1 - Math.exp(-dt * 10));
   T += dt; audioTick(dt); updateCrowd(dt); updateCam(dt); updateExtras(dt);
   P.blinkT -= dt; if (P.blinkT < 0) { P.blink = 0.13; P.blinkT = rnd(2, 5); } P.blink = Math.max(0, P.blink - dt);
   for (const q of gulls) { q.x += q.v * dt; if (q.x > W + 40) q.x = -40; }
@@ -1266,14 +1280,15 @@ function drawPainter() {
   for (const y of [720, 755, 790]) circ(346, y, 3, '#ddd', 1.5);
   for (const [x, y, r, col] of [[316, 760, 6, '#e63946'], [380, 700, 5, '#1982c4'], [372, 800, 6, '#ffca3a']]) circ(x, y, r, col, 2);
   g.beginPath(); g.rect(294, 830, 104, 16); fs('#1d3557', 3);
-  // cabeza
+  // cabeza (se gira de vez en cuando para mirar al modelo)
+  const sx = 1 - 2 * P.turn; g.save(); g.translate(346, 0); g.scale(Math.abs(sx) < .08 ? .08 * Math.sign(sx || 1) : sx, 1); g.translate(-346, 0);
   g.beginPath(); g.rect(334, 606, 24, 30); fs(SKIN, 3);
   circ(298, 572, 11, SKIN, 3); circ(394, 572, 11, SKIN, 3);
   circ(346, 568, 50, SKIN, 4);
   g.fillStyle = '#2b1d14'; g.fillRect(300, 546, 9, 30); g.fillRect(383, 546, 9, 30);
   const lookSit = job && !job.who.leaving && (job.phase === 'sketch' || job.phase === 'color') && Math.sin(T * 2.4) > .55;
   const lx = lookSit ? job.who.x - ox : P.tip.x, ly = lookSit ? job.who.y - 134 : P.tip.y;
-  const ax = lx - (346 + ox), ay = ly - (566 + oy), am = Math.hypot(ax, ay) || 1, ex = ax / am * 4, ey = ay / am * 3;
+  const ax = lx - (346 + ox), ay = ly - (566 + oy), am = Math.hypot(ax, ay) || 1, ex = ax / am * 4 * (sx < 0 ? -1 : 1), ey = ay / am * 3;
   for (const x of [328, 366]) {
     if (P.blink > 0 || P.mood === 2) { g.beginPath(); g.moveTo(x - 10, 566); g.lineTo(x + 10, 566); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke(); }
     else { ell(x, 566, 11, 13, 0, '#fff', 3); circ(x + ex, 568 + ey, 5, '#222', 0); }
@@ -1293,6 +1308,7 @@ function drawPainter() {
   g.beginPath(); g.rect(310, 518, 72, 12); fs('#c1121f', 3);
   g.strokeStyle = 'rgba(140,100,30,.5)'; g.lineWidth = 1.5;
   for (let x = 318; x < 380; x += 8) { g.beginPath(); g.moveTo(x, 500); g.lineTo(x, 516); g.stroke(); }
+  g.restore();
   g.restore();
   // brazo izquierdo con paleta
   const LS = { x: 304, y: 652 };
