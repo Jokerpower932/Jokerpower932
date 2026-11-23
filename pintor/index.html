@@ -262,7 +262,7 @@ function audioTick(dt) {
   gullT -= dt; if (gullT < 0) { SFX.gull(); gullT = rnd(9, 18); }
   if (job && ['sketch', 'color', 'reveal'].includes(job.phase)) {
     sndT -= dt;
-    if (sndT < 0) { if (job.phase === 'sketch') { SFX.pencil(); sndT = .07; } else { SFX.swish(); sndT = .11; } }
+    if (sndT < 0) { if (P.laser) { SFX.zap(); sndT = .09; } else if (job.phase === 'sketch') { SFX.pencil(); sndT = .07; } else { SFX.swish(); sndT = .11; } }
   }
 }
 
@@ -541,7 +541,7 @@ Object.assign(SFX, {
 // ---------- cámara que se mueve ----------
 const CAM = { x: 360, y: 640, z: 1 };
 function camTarget() {
-  if (dance.t > 0 || !job || (SC && ['mural', 'donut', 'universo'].includes(SC.type))) return [360, 640, 1];
+  if (dance.t > 0 || !job || (SC && (['mural', 'donut', 'universo'].includes(SC.type) || (SC.type === 'luna' && !SC.laser)))) return [360, 640, 1];
   const ph = job.phase;
   if (job.gag && job.gag.type === 'gull') return [430, 600, 1.15];
   if (ph === 'roulette') return [520, 620, 1.35];
@@ -1032,11 +1032,11 @@ async function startScene(s) {
   const n = '@' + short(s.name), ini = k => ESC[k].replace('@N', n);
   if (s.type === 'donut') { SC.freeze = true; SC.dur = 180 * RAPIDO; SC.next = 30 * RAPIDO; P.noBrush = true; say(ini('donutIni'), 5); }
   else if (s.type === 'mural') { startSpecialJob(40 * RAPIDO + (1 - RAPIDO)); SC.next = 60 * RAPIDO; say(ini('muralIni'), 5, null, true); }
-  else if (s.type === 'luna') { startSpecialJob(15 * RAPIDO + (1 - RAPIDO)); say(ini('lunaIni'), 5, null, true); }
+  else if (s.type === 'luna') { SC.freeze = true; SC.stage = ''; say(ini('lunaIni'), 5, null, true); SFX.siren(); }
   else if (s.type === 'leon') { SC.dur = 600 * RAPIDO; SC.loc = 0; SC.locT = 0; startSpecialJob(1.3); say(ini('leonIni'), 5, null, true); }
   else if (s.type === 'universo') { SC.freeze = true; SFX.bigbang(); }
 }
-function endScene() { SC = null; P.noBrush = false; }
+function endScene() { SC = null; P.noBrush = false; P.laser = false; smoke.length = 0; }
 function resetUniverse() {
   gallery.length = 0; seenNames.clear(); MOONGAL.length = 0; LK.n = 0; LK.shown = 0; LK.goal = 300;
   if (SC.config) applyConfig(SC.config);
@@ -1052,7 +1052,8 @@ function updateScene(dt) {
     if (!toMouth) SC.bit = false;
     SC.next -= dt; if (SC.next <= 0 && SC.t < SC.dur - 8 * RAPIDO) { SC.next = rnd(25, 40) * RAPIDO; say(pick(ESC.donutMid), 4); }
     if (SC.t >= SC.dur) { say(ESC.donutFin, 4); endScene(); }
-  } else if (SC.type === 'mural' || SC.type === 'luna') {
+  } else if (SC.type === 'luna') { updateLuna(dt);
+  } else if (SC.type === 'mural') {
     if (SC.type === 'mural') { SC.next -= dt; if (SC.next <= 0) { SC.next = 60 * RAPIDO; say(pick(ESC.muralMid), 4); } }
     if (!job) {
       if (SC.type === 'luna' && gallery[0]) MOONGAL.push(gallery[0]);
@@ -1075,10 +1076,10 @@ function updateScene(dt) {
 // ---------- dibujo de cada escena ----------
 function drawBeach(L, o = {}) {
   if (univ()) { g.save(); g.filter = `hue-rotate(${WORLD.hue}deg)`; drawSky(L); g.restore(); } else drawSky(L);
-  g.drawImage(bgAlt || bg, 0, 0); drawSea();
+  g.drawImage(bgAlt || bg, 0, 0); drawSea(); drawPaseantes();
   for (const p of PEOPLE) person(p);
   if (!o.solo) { drawClothesline(); drawCrowd(); }
-  drawEasel(); if (!o.solo) drawSign(); drawHelper(); drawPainter(); drawRightArm(); drawGagFx();
+  drawEasel(); if (!o.solo) drawSign(); drawHelper(); if (!o.noPainter) { drawPainter(); drawRightArm(); } drawGagFx();
   drawLight(L); drawFireworks();
   drawBubble(); drawLoroBubble(); drawLift();
 }
@@ -1175,6 +1176,234 @@ Object.assign(SFX, {
     const fl = noise(t, 3.2, { type: 'lowpass', f: 120, vol: .14, attack: 2.6 }); fl.frequency.exponentialRampToValueAtTime(1500, t + 3);
     noise(t + 3, 1.6, { type: 'lowpass', f: 400, vol: .18, attack: .01 });
   },
+});
+
+// ---------- más vida: figuras y detalles para todas las escenas ----------
+function walkX(o, x0, x1, sp) { const L = x1 - x0, d = (T * sp + o.ph * 97) % (2 * L); return d < L ? x0 + d : x1 - (d - L); }   // va y vuelve
+function drawDog(x, y, s, run) {
+  const k = run ? Math.sin(T * 16) * 8 : 0;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  for (const lx of [-18, -8, 10, 20]) poly([[lx, -18], [lx + (lx < 0 ? k : -k), 0]], 5, '#a0612f', g, 4);
+  ell(0, -24, 28, 13, 0, '#c98a4b', 3); circ(30, -36, 12, '#c98a4b', 3); ell(37, -48, 5, 9, .4, '#8a5228', 2); circ(34, -38, 2, '#111', 0);
+  poly([[-26, -28], [-40, -40 + Math.sin(T * 14) * 6]], 4, '#c98a4b', g, 4);
+  g.restore();
+}
+function drawCar(x, y, col, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  rr(g, -70, -46, 140, 34, 10); fs(col, 3); rr(g, -40, -72, 80, 30, 10); fs(col, 3);
+  g.fillStyle = '#bfe3ff'; g.fillRect(-34, -66, 30, 20); g.fillRect(4, -66, 30, 20);
+  for (const wx of [-42, 42]) { circ(wx, -10, 14, '#222', 3); circ(wx, -10, 5, '#aaa', 0); }
+  g.restore();
+}
+function drawCamel(x, y, s) {
+  const k = Math.sin(T * 6) * 8;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  for (const lx of [-30, -14, 16, 32]) poly([[lx, -60], [lx + (lx % 2 ? k : -k), 0]], 7, '#c79a5b', g, 4);
+  ell(0, -76, 46, 24, 0, '#d9ad6c', 3); ell(-12, -100, 16, 14, 0, '#d9ad6c', 3); ell(14, -100, 14, 12, 0, '#d9ad6c', 3);
+  poly([[40, -80], [58, -120]], 12, '#d9ad6c'); ell(66, -126, 16, 10, 0, '#d9ad6c', 3); circ(70, -130, 2, '#111', 0);
+  g.restore();
+}
+function drawAlien(x, y) {
+  const w = Math.sin(T * 8), clap = job && job.phase === 'show';
+  g.save(); g.translate(x, y);
+  poly([[-8, -40], [-10, 0]], 6, '#7bd389', g, 4); poly([[8, -40], [10, 0]], 6, '#7bd389', g, 4);
+  ell(0, -56, 18, 22, 0, '#7bd389', 3);
+  poly([[-14, -66], [clap ? -4 : -34, clap ? -84 : -90 + w * 10]], 5, '#7bd389', g, 4); poly([[14, -66], [clap ? 4 : 30, -84]], 5, '#7bd389', g, 4);
+  ell(0, -98, 26, 22, 0, '#7bd389', 3); ell(-10, -100, 7, 10, -.3, '#111', 0); ell(10, -100, 7, 10, .3, '#111', 0);
+  for (const sd of [-1, 1]) { poly([[sd * 8, -118], [sd * 18, -140]], 2, '#5cb86a', g, 3); circ(sd * 18, -142, 5, '#ff6bd5', 2); }
+  g.restore();
+}
+function drawRocket(x, y, s, flame, face) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  if (flame > 0) {
+    const f = flame * (1 + Math.sin(T * 40) * .15);
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgba(255,140,40,.9)'; g.beginPath(); g.moveTo(-26, -40); g.lineTo(0, -40 + 130 * f); g.lineTo(26, -40); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,240,120,.95)'; g.beginPath(); g.moveTo(-14, -40); g.lineTo(0, -40 + 80 * f); g.lineTo(14, -40); g.closePath(); g.fill();
+    g.globalCompositeOperation = 'source-over';
+  }
+  for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 30, -110); g.lineTo(sd * 62, -30); g.lineTo(sd * 30, -50); g.closePath(); fs('#e63946', 3); }
+  rr(g, -34, -230, 68, 190, 18); fs('#f5f5f5', 4);
+  g.beginPath(); g.moveTo(-34, -214); g.quadraticCurveTo(0, -320, 34, -214); g.closePath(); fs('#e63946', 4);
+  circ(0, -170, 20, '#7fd1ff', 4);
+  if (face) { circ(0, -166, 11, SKIN, 2); g.beginPath(); g.arc(0, -172, 12, Math.PI, 0); fs(LOOK.colorSombrero, 2); }
+  g.beginPath(); g.rect(-34, -90, 68, 10); fs('#1982c4', 2);
+  g.fillStyle = '#222'; g.textAlign = 'center'; g.font = 'bold 16px sans-serif'; g.fillText('VICENTE-1', 0, -110);
+  g.restore();
+}
+const smoke = [];
+function puff(x, y, big) { smoke.push({ x: x + rnd(-20, 20), y, r: rnd(14, 26) * (big ? 1.6 : 1), vx: rnd(-60, 60), vy: rnd(-10, 30), life: 1 }); }
+function drawSmoke(dt) {
+  for (const p of smoke) { p.x += p.vx * dt; p.y += p.vy * dt; p.r += 26 * dt; p.life -= dt * .5; }
+  for (let i = smoke.length - 1; i >= 0; i--) if (smoke[i].life <= 0) smoke.splice(i, 1);
+  for (const p of smoke) { g.fillStyle = `rgba(230,230,235,${p.life * .7})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+}
+let lastSmokeT = 0;
+const smokeDt = () => { const d = clamp(T - lastSmokeT, 0, .05); lastSmokeT = T; return d; };
+
+// gente que pasea por la orilla de la playa
+const PASEANTES = [
+  { s: .42, skin: '#e8b48a', top: '#3a86ff', bottom: '#1d3557', hair: '#4a2c1a', hat: 'gorra', ph: 0, walk: true },
+  { s: .4, skin: '#c68642', top: '#ff9f1c', bottom: '#ff9f1c', hair: '#111', hat: 'pamela', ph: 2.5, walk: true },
+];
+function drawPaseantes() {
+  PASEANTES.forEach((o, i) => { o.x = walkX(o, -30, 750, 22 + i * 6); o.y = 648; person(o); });
+  drawDog(walkX({ ph: 5 }, -40, 760, 60), 660, .55, true);
+}
+
+// ---------- GALAXIA: cohete, viaje y retrato con láser en una roca lunar ----------
+const LK2 = () => RAPIDO < 1 ? .3 : 1;
+const ease = p => p * p * (3 - 2 * p);
+function updateLuna(dt) {
+  const k = LK2(), t = SC.t / k;
+  const st = t < 3 ? 'alerta' : t < 6 ? 'cohete' : t < 8 ? 'sube' : t < 11 ? 'despegue' : t < 14 ? 'viaje' : t < 17 ? 'aterriza' : t < 19.5 ? 'montaje' : 'laser';
+  if (st !== SC.stage) {
+    SC.stage = st;
+    if (st === 'cohete' || st === 'aterriza') SFX.rocket(2.6 * k); if (st === 'despegue') SFX.rocket(3.4 * k); if (st === 'montaje') SFX.clank();
+    if (st === 'laser') { SC.freeze = false; SC.laser = true; P.laser = true; startSpecialJob(12 * RAPIDO + (1 - RAPIDO)); }
+  }
+  if (st === 'laser') {
+    if (job) { SC.started = true; if (job.phase === 'swap' && job.lift) SC.rockArt = job.lift; }
+    else if (SC.started && !SC.done) { SC.done = true; SC.doneT = SC.t; P.laser = false; if (gallery[0]) MOONGAL.push(gallery[0]); say(ESC.lunaFin, 5); }
+    if (SC.done && SC.t - SC.doneT > 5 * k) endScene();
+  } else rest();
+  P.mood = st === 'alerta' ? 1 : P.mood;
+}
+function drawRock(frameK) {
+  const pts = [[380, 470], [430, 432], [560, 420], [690, 440], [722, 560], [712, 720], [640, 790], [470, 796], [384, 742], [366, 600]];
+  g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); fs('#8e8e99', 4);
+  for (const [x, y, r] of [[420, 480, 10], [690, 500, 14], [700, 700, 9], [430, 760, 12]]) ell(x, y, r, r * .6, 0, '#77777f', 2);
+  const src = SC.rockArt && (!job || job.phase === 'swap') ? SC.rockArt : art;
+  g.save(); g.globalAlpha = .95; g.drawImage(src, AX, AY); g.globalAlpha = .25; g.globalCompositeOperation = 'multiply'; g.fillStyle = '#9a9aa4'; g.fillRect(AX, AY, ART, ART); g.restore();
+  if (frameK > 0) {   // el marco se monta pieza a pieza
+    const x0 = AX - 10, y0 = AY - 10, w = ART + 20, sides = [[x0, y0, x0 + w, y0], [x0 + w, y0, x0 + w, y0 + w], [x0 + w, y0 + w, x0, y0 + w], [x0, y0 + w, x0, y0]];
+    g.lineCap = 'round';
+    sides.forEach(([a, b, c, d], i) => { const p = clamp(frameK * 4 - i, 0, 1); if (p <= 0) return; g.strokeStyle = OUT; g.lineWidth = 12; g.beginPath(); g.moveTo(a, b); g.lineTo(a + (c - a) * p, b + (d - b) * p); g.stroke(); g.strokeStyle = '#c0c6cf'; g.lineWidth = 7; g.stroke(); });
+  }
+}
+function drawFlag(x, y, name) {
+  poly([[x, y], [x, y - 120]], 4, '#ddd', g, 3);
+  g.beginPath(); g.moveTo(x, y - 120); g.lineTo(x + 86 + Math.sin(T * 3) * 3, y - 108); g.lineTo(x, y - 92); g.closePath(); fs('#ffca3a', 3);
+  g.fillStyle = '#222'; g.textAlign = 'left'; fitFont('@' + short(name), 70, 14); g.fillText('@' + short(name), x + 6, y - 103);
+}
+SCENES.luna.draw = function (L) {
+  const k = LK2(), t = SC.t / k, st = SC.stage || 'alerta', sd = smokeDt();
+  if (['alerta', 'cohete', 'sube', 'despegue'].includes(st)) {
+    const p = st === 'despegue' ? clamp((t - 8) / 3, 0, 1) : 0, worldDown = 760 * p * p;
+    g.save(); g.translate(0, worldDown); drawBeach(L, { noPainter: st !== 'alerta' });
+    if (st === 'cohete' || st === 'sube') { const w = st === 'sube' ? clamp((t - 6) / 2, 0, 1) : 0; g.save(); g.globalAlpha = 1 - clamp((w - .85) / .15, 0, 1); g.translate(-196 * w, w > 0 && w < 1 ? -Math.abs(Math.sin(t * 9)) * 6 : 0); drawPainter(); drawRightArm(); g.restore(); }
+    g.restore();
+    let ry = 820, fl = 0;
+    if (st === 'cohete') { const q = clamp((t - 3) / 3, 0, 1); ry = -300 + 1120 * (1 - Math.pow(1 - q, 3)); fl = q < 1 ? 1 : 0; if (q > .85 && q < 1) puff(150, 820, false); }
+    if (st === 'despegue') { ry = 820 - 560 * p * p; fl = 1.6; puff(150, ry + 40, true); }
+    if (st !== 'alerta') { drawSmoke(sd); drawRocket(150, ry, .9, fl, st === 'despegue'); }
+    if (st === 'despegue') { g.globalAlpha = clamp((p - .45) / .55, 0, 1); spaceBg(); drawRocket(150, ry, .9, fl, true); g.globalAlpha = 1; }
+    if (st === 'alerta') {
+      g.fillStyle = `rgba(255,30,60,${.18 + .18 * Math.sin(T * 14)})`; g.fillRect(0, 0, W, H);
+      const sc = 1 + Math.sin(T * 10) * .06; g.save(); g.translate(360, 600); g.scale(sc, sc); g.textAlign = 'center';
+      g.lineWidth = 10; g.strokeStyle = '#2b1240'; fitFont('¡¡¡GALAXIA!!!', 640, 86); g.strokeText('¡¡¡GALAXIA!!!', 0, 0); g.fillStyle = '#ffd23f'; g.fillText('¡¡¡GALAXIA!!!', 0, 0);
+      fitFont('@' + SC.name, 560, 46); g.strokeText('@' + SC.name, 0, 70); g.fillStyle = '#fff'; g.fillText('@' + SC.name, 0, 70); g.restore();
+    }
+  } else if (st === 'viaje') {
+    const q = clamp((t - 11) / 3, 0, 1);
+    spaceBg();
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2;
+    for (let i = 0; i < 26; i++) { const y = (i * 137 + T * 900) % H, x = (i * 263) % W; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 10, y - 60); g.stroke(); }
+    circ(140, 1080, 300 - 240 * q, '#2a7fd4', 4);
+    circ(560, 360, 50 + 200 * q, '#c9c9d1', 4); ell(520, 330, 20 + 50 * q, 12 + 30 * q, 0, '#a9a9b3', 0);
+    g.save(); g.translate(360 + Math.sin(T * 2) * 20, 760 - 200 * q); g.rotate(.5); drawRocket(0, 0, .8, 1.3, true); g.restore();
+  } else {
+    spaceBg(); moonGround();
+    let ry = 820, fl = 0;
+    if (st === 'aterriza') { const q = clamp((t - 14) / 3, 0, 1); ry = -200 + 1020 * (1 - Math.pow(1 - q, 3)); fl = q < 1 ? 1 : 0; if (q > .8 && q < 1) puff(150, 830, true); }
+    drawSmoke(sd);
+    drawRock(st === 'montaje' ? clamp((t - 17) / 2.2, 0, 1) : st === 'laser' ? 1 : 0);
+    drawRocket(150, ry, .9, fl, st === 'aterriza');
+    drawAlien(640, 990);
+    if (st === 'montaje' || st === 'laser') {
+      const w = st === 'montaje' ? clamp((t - 17) / 1.5, 0, 1) : 1;
+      g.save(); g.globalAlpha = w; g.translate(-196 * (1 - w), 0); drawPainter(); drawRightArm(); helmet(); g.restore();
+    }
+    if (SC.done) drawFlag(372, 905, SC.name);
+    drawBubble(); drawLoroBubble();
+  }
+};
+SCENES.luna.ui = () => SC.stage === 'laser' ? ['🌌 Pintando en la Luna', `Retrato láser de @${short(SC.name)}`] : ['🚀 ¡Rumbo a la Luna!', `Galaxia de @${short(SC.name)}`];
+
+// ---------- DONUT: bar con más vida ----------
+const BAR_GENTE = [
+  { x: 92, y: 900, s: .62, skin: '#e8b48a', top: '#6a4c93', bottom: '#6a4c93', hair: '#a0522d', ph: 1 },
+  { x: 170, y: 900, s: .58, skin: '#8d5524', top: '#2a9d8f', bottom: '#264653', hair: '#111', hat: 'gorra', ph: 3 },
+];
+const CAMARERO = { s: .72, skin: '#f1c27d', top: '#fbf7ee', bottom: '#222', hair: '#222', ph: 0, walk: true };
+SCENES.donut.draw = function (L) {
+  g.fillStyle = '#f3dfc1'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#e8cfa6'; for (let x = 0; x < W; x += 36) g.fillRect(x, 0, 18, 700);
+  g.fillStyle = '#8b5a2b'; g.fillRect(0, 700, W, 18); g.fillStyle = '#c99a6b'; g.fillRect(0, 718, W, 182);
+  for (let y = 900; y < H; y += 60) for (let x = (y / 60) % 2 ? 0 : 60; x < W; x += 120) { g.fillStyle = '#fff'; g.fillRect(x, y, 60, 60); g.fillStyle = '#2b2d42'; g.fillRect(x + 60, y, 60, 60); }
+  g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 222); g.quadraticCurveTo(360, 262, W, 222); g.stroke();
+  for (let i = 0; i < 12; i++) { const x = 30 + i * 60, y = 224 + 34 * Math.sin(Math.PI * x / W) * .55; circ(x, y + 6, 6, i % 2 ? '#ffe066' : '#ff8fab', 0); }
+  rr(g, 420, 300, 260, 200, 10); fs('#8fd3ff', 5); g.fillStyle = '#2bb3c9'; g.fillRect(424, 420, 252, 76);
+  const bx = 430 + ((T * 25) % 300); g.beginPath(); g.moveTo(bx - 18, 430); g.lineTo(bx + 18, 430); g.lineTo(bx + 12, 438); g.lineTo(bx - 12, 438); g.closePath(); fs('#fff', 2); g.beginPath(); g.moveTo(bx, 428); g.lineTo(bx, 398); g.lineTo(bx + 14, 426); g.closePath(); fs('#fff', 2);
+  poly([[550, 300], [550, 500]], 3, '#fff', g, 4); poly([[420, 400], [680, 400]], 3, '#fff', g, 4);
+  rr(g, 140, 238, 270, 52, 12); fs('#2b2d42', 4); g.fillStyle = '#ffd23f'; g.textAlign = 'center'; fitFont('☕ Bar El Puerto', 250, 32); g.fillText(univ() ? '☕ Bar Cósmico' : '☕ Bar El Puerto', 275, 274);
+  rr(g, 30, 320, 150, 190, 8); fs('#2f3e46', 5); g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = UIF(24); g.fillText('MENÚ', 70, 352);
+  g.font = UIF(19); ['🍩 Donut 1,50€', '☕ Café 1,20€', '🥤 Horchata 2€', '🥐 Croissant 1€', '🍦 Helado 2,50€'].forEach((tx, i) => g.fillText(tx, 42, 384 + i * 26));
+  for (const [x, c] of [[250, '#ffd6a5'], [600, '#caffbf']]) { const sw = Math.sin(T * 1.5 + x) * .12; g.save(); g.translate(x, 160); g.rotate(sw); poly([[0, 0], [0, 150]], 2, '#444', g, 2); g.beginPath(); g.moveTo(-26, 176); g.lineTo(26, 176); g.lineTo(14, 150); g.lineTo(-14, 150); g.closePath(); fs(c, 3); g.restore(); const gr = g.createRadialGradient(x, 330, 10, x, 330, 160); gr.addColorStop(0, 'rgba(255,220,150,.25)'); gr.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gr; g.fillRect(x - 160, 170, 320, 320); }
+  g.beginPath(); g.moveTo(668, 560); g.lineTo(700, 560); g.lineTo(694, 610); g.lineTo(674, 610); g.closePath(); fs('#c1693c', 3);
+  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * .45 + Math.sin(T + i) * .05; g.beginPath(); g.ellipse(684 + Math.cos(a) * 24, 552 + Math.sin(a) * 24, 18, 7, a, 0, 7); fs('#3a9d23', 2); }
+  for (const o of BAR_GENTE) person(o);
+  rr(g, 40, 820, 200, 22, 6); fs('#fffdf6', 3); poly([[140, 842], [140, 960]], 6, '#8b5a2b', g, 4);
+  circ(80, 812, 8, '#fff', 2); circ(200, 812, 8, '#fff', 2);
+  CAMARERO.x = walkX(CAMARERO, 60, 680, 40); CAMARERO.y = 1040; person(CAMARERO);
+  const tx = CAMARERO.x + 30, ty = 1040 - 150 * CAMARERO.s; ell(tx, ty, 26, 6, 0, '#bbb', 2); rr(g, tx - 8, ty - 22, 16, 18, 4); fs('#fff', 2);
+  drawPainter(); drawRightArm();
+  if (P.hand) { const b = SC.bites || 0; g.save(); g.translate(P.hand.x + 6, P.hand.y - 8); circ(0, 0, 22, '#d9a066', 3); circ(0, 0, 18, '#ff8fab', 0); for (let i = 0; i < 8; i++) { g.fillStyle = ['#fff', '#ffd23f', '#7bd3ff'][i % 3]; g.fillRect(Math.cos(i) * 12 - 1, Math.sin(i * 1.7) * 12 - 3, 3, 6); } circ(0, 0, 7, '#f3dfc1', 3); for (let i = 0; i < b; i++) circ(16 * Math.cos(-.6 + i * .5), 16 * Math.sin(-.6 + i * .5) - 6, 7, '#f3dfc1', 0); g.restore(); }
+  rr(g, 260, 770, 440, 30, 6); fs('#fffdf6', 4); g.fillStyle = '#e63946'; for (let x = 270; x < 690; x += 40) g.fillRect(x, 800, 20, 200); rr(g, 260, 798, 440, 210, 4); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke();
+  rr(g, 560, 720, 46, 50, 8); fs('#fff', 3); g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(575 + i * 8, 700 - ((T * 30 + i * 12) % 40), 4, 0, 7); g.fill(); }
+  ell(470, 768, 44, 8, 0, '#fff', 3); circ(470, 758, 14, '#d9a066', 2); circ(470, 758, 5, '#fffdf6', 2);
+  drawBubble(); drawLoroBubble();
+};
+
+// ---------- MURAL: calle con gente mirando ----------
+const MIRONES = [
+  { x: 80, y: 1150, s: .55, skin: '#e8b48a', top: '#ff595e', bottom: '#1d3557', hair: '#4a2c1a', ph: 0, cheer: true },
+  { x: 180, y: 1160, s: .5, skin: '#c68642', top: '#ffca3a', bottom: '#264653', hair: '#111', hat: 'gorra', ph: 1.7, cheer: true },
+  { x: 560, y: 1150, s: .55, skin: '#f1c27d', top: '#8ac926', bottom: '#2b2d42', hair: '#e6c35c', hat: 'pamela', ph: 3, cheer: true },
+];
+const TRANSEUNTE = { s: .5, skin: '#8d5524', top: '#1982c4', bottom: '#222', hair: '#111', ph: 2, walk: true };
+const muralDraw = SCENES.mural.draw;
+SCENES.mural.draw = function (L) {
+  muralDraw(L);
+  for (const x of [30, 690]) { poly([[x, 1150], [x, 900]], 6, '#555', g, 4); circ(x, 896, 14, '#ffe066', 3); }
+  drawCar(((T * 120) % 1100) - 200, 1210, '#e63946', .9);
+  TRANSEUNTE.x = walkX(TRANSEUNTE, 40, 680, 35); TRANSEUNTE.y = 1175; person(TRANSEUNTE);
+  for (const o of MIRONES) person(o);
+  drawDog(walkX({ ph: 2 }, 250, 480, 30), 1180, .5, true);
+};
+
+// ---------- LEÓN: turistas, taxis y camellos en cada sitio ----------
+const TURISTAS = [
+  { x: 70, y: 1010, s: .55, skin: '#ffdbac', top: '#f72585', bottom: '#3a0ca3', hair: '#e6c35c', hat: 'gorra', ph: 0, cheer: true },
+  { x: 250, y: 1020, s: .5, skin: '#c68642', top: '#4cc9f0', bottom: '#222', hair: '#111', ph: 2, cheer: true },
+];
+const landmarkBase = landmark;
+landmark = function (k, L) {
+  landmarkBase(k, L);
+  if (k === 'paris' || k === 'nyc' || k === 'egipto') {
+    for (const o of TURISTAS) person(o);
+    if (Math.sin(T * 3) > .97) { g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(270, 870, 30, 0, 7); g.fill(); }
+  }
+  if (k === 'nyc') drawCar(((T * 160) % 1100) - 200, 960, '#ffca3a', .9);
+  if (k === 'egipto') drawCamel(walkX({ ph: 1 }, 60, 330, 25), 800, .9);
+  if (k === 'paris') drawDog(walkX({ ph: 4 }, 40, 330, 40), 960, .5, true);
+};
+
+Object.assign(SFX, {
+  siren() { if (!live()) return; const t = AC.currentTime; for (let i = 0; i < 4; i++) tone(t + i * .5, 700, .45, { type: 'square', vol: .025, slide: 1000 }); },
+  rocket(d = 3) { if (!live()) return; const t = AC.currentTime; noise(t, d, { type: 'lowpass', f: 300, vol: .12, attack: .4 }); noise(t, d, { type: 'bandpass', f: 1200, q: .5, vol: .03, attack: .4 }); },
+  clank() { if (!live()) return; const t = AC.currentTime; [0, .35, .7, 1.05].forEach(d => tone(t + d, 520, .12, { type: 'square', vol: .03, slide: 300 })); },
+  zap() { if (live()) tone(AC.currentTime, rnd(1400, 1900), .07, { type: 'sawtooth', vol: .012, slide: 900 }); },
 });
 
 // ---------- cola de seguidores (muñequitos con su foto de perfil como cabeza) ----------
@@ -1505,7 +1734,7 @@ function drawSea() {
 
 function person(o) {
   const D = dance.t > 0, ph = T * 9 + o.ph;
-  const bob = D ? -Math.abs(Math.sin(ph)) * 16 : 0, lk = D ? Math.sin(ph) * 14 : 0;
+  const Wk = o.walk && !D, bob = D ? -Math.abs(Math.sin(ph)) * 16 : Wk ? -Math.abs(Math.sin(T * 10 + o.ph)) * 4 : 0, lk = D ? Math.sin(ph) * 14 : Wk ? Math.sin(T * 10 + o.ph) * 12 : 0;
   g.save(); g.translate(o.x, o.y); g.scale(o.s, o.s);
   poly([[-12, -88 + bob], [-14 - lk, 0]], 13, o.skin, g, 6); poly([[12, -88 + bob], [14 + lk, 0]], 13, o.skin, g, 6);
   g.translate(0, bob); g.rotate(D ? Math.sin(ph) * .12 : 0);
@@ -1513,7 +1742,7 @@ function person(o) {
   rr(g, -26, -100, 52, 22, 8); fs(o.bottom, 3);
   for (const sd of [-1, 1]) {
     const sx = sd * 24, sy = -160;
-    const hx = D ? sx + sd * (34 + Math.sin(ph + sd) * 10) : sx + sd * 10, hy = D ? sy - 70 - Math.sin(ph * .5 + sd) * 12 : sy + 75;
+    const hx = (D || o.cheer) ? sx + sd * (34 + Math.sin(ph + sd) * 10) : sx + sd * 10, hy = (D || o.cheer) ? sy - 70 - Math.sin(ph * .5 + sd) * 12 : sy + 75;
     const mx = (sx + hx) / 2 + sd * 14, my = (sy + hy) / 2;
     poly([[sx, sy], [mx, my], [hx, hy]], 11, o.skin, g, 6);
     if (o.rod && sd === 1 && !D) {
@@ -1614,10 +1843,18 @@ function drawPainter() {
 function drawRightArm() {
   const { ox, oy } = pose(), S = { x: 390 + ox, y: 652 + oy };
   const dx = P.tip.x - S.x, dy = P.tip.y - S.y, m = Math.hypot(dx, dy) || 1, ux = dx / m, uy = dy / m;
-  const br = P.noBrush ? 0 : BR, r = ik(S, { x: P.tip.x - ux * br, y: P.tip.y - uy * br }, L1, L2, e => e.y + .3 * e.x);
+  const br = P.noBrush ? 0 : P.laser ? 120 : BR, r = ik(S, { x: P.tip.x - ux * br, y: P.tip.y - uy * br }, L1, L2, e => e.y + .3 * e.x);
   const Hd = r.H; P.hand = Hd;
   const seg = (t0, t1, w, col) => { g.beginPath(); g.moveTo(Hd.x + ux * t0, Hd.y + uy * t0); g.lineTo(Hd.x + ux * t1, Hd.y + uy * t1); g.lineCap = 'round'; g.lineWidth = w + 6; g.strokeStyle = OUT; g.stroke(); g.lineWidth = w; g.strokeStyle = col; g.stroke(); };
-  if (!P.noBrush) { seg(-18, 34, 6, '#8b5a2b'); seg(34, 44, 7, '#ced4da'); seg(44, BR, 8, P.brush); }
+  if (P.laser) {   // pistola láser para pintar en la roca lunar
+    seg(-14, 30, 10, '#9aa3ad'); seg(30, 38, 6, '#e63946');
+    if (job && ['sketch', 'color', 'reveal'].includes(job.phase)) {
+      const gx = Hd.x + ux * 38, gy = Hd.y + uy * 38; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      g.strokeStyle = 'rgba(255,40,60,.45)'; g.lineWidth = 9; g.beginPath(); g.moveTo(gx, gy); g.lineTo(P.tip.x, P.tip.y); g.stroke(); g.strokeStyle = 'rgba(255,220,220,.95)'; g.lineWidth = 2.5; g.stroke();
+      for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(255,200,120,.9)'; g.beginPath(); g.arc(P.tip.x + rnd(-10, 10), P.tip.y + rnd(-10, 10), rnd(1, 3), 0, 7); g.fill(); }
+      g.restore();
+    }
+  } else if (!P.noBrush) { seg(-18, 34, 6, '#8b5a2b'); seg(34, 44, 7, '#ced4da'); seg(44, BR, 8, P.brush); }
   drawArm(S, r.E, Hd);
 }
 
