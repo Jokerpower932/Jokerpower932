@@ -2,7 +2,7 @@
 // las preguntas del chat como "Vicente", un señor de 67 años de Torrevieja.
 // Sin clave de Anthropic sigue funcionando: la página usa respuestas fijas.
 import http from 'node:http';
-import { readFile, mkdir, rm, access } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm, access } from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -36,6 +36,28 @@ Te llegan comentarios del chat del directo. Responde como Vicente:
 
 let usadas = 0, ocupado = false;
 
+// ---------- cómo es el pintor y en qué universo estamos (se guarda en config.json) ----------
+const CFG_FILE = path.join(DIR, 'config.json');
+let CFG = { look: null, world: { n: 1, hue: 0 } };
+try { CFG = { ...CFG, ...JSON.parse(await readFile(CFG_FILE, 'utf-8')) }; } catch { }
+const guardarCfg = () => writeFile(CFG_FILE, JSON.stringify(CFG, null, 2)).catch(() => { });
+const elige = a => a[Math.floor(Math.random() * a.length)];
+function nuevoUniverso() {
+  const n = (CFG.world?.n || 1) + 1;
+  CFG.world = { n, hue: Math.round(60 + Math.random() * 240) };
+  CFG.look = { nombre: 'Pintor del universo ' + n, origen: 'un universo nuevo', personalidad: '',
+    piel: elige(['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#9ad18b', '#a3b8ff']), camisa: elige(['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#fbf7ee', '#333333']),
+    pantalon: elige(['#1d3557', '#3a0ca3', '#2b2d42', '#6d597a', '#264653']), sombrero: elige(['paja', 'boina', 'gorra', 'ninguno']),
+    colorSombrero: elige(['#e9c46a', '#e63946', '#222222', '#2ec4b6', '#f72585']), bigote: Math.random() < .5 };
+  guardarCfg(); return CFG;
+}
+function sistema() {
+  const l = CFG.look;
+  if (!l || (l.nombre === 'Vicente' && (CFG.world?.n || 1) === 1)) return SYSTEM;
+  const reglas = SYSTEM.split('Responde como Vicente:\n')[1] || '';
+  return `Eres ${l.nombre}, un pintor de ${l.origen || 'un universo nuevo'}. ${l.personalidad || 'Acabas de nacer en un universo recién creado y lo descubres todo con humor y curiosidad.'} Pintas retratos de la gente en un directo de TikTok. No eres de Torrevieja ni hablas de ella.\n\nTe llegan comentarios del chat del directo. Responde como ${l.nombre}:\n${reglas}`;
+}
+
 // ---------- conexión con tu directo de TikTok ----------
 const clientes = new Set();   // páginas abiertas (navegador / LIVE Studio) que reciben los avisos
 function avisar(tipo, datos) { const msg = `event: ${tipo}\ndata: ${JSON.stringify(datos)}\n\n`; for (const c of clientes) c.write(msg); }
@@ -61,7 +83,11 @@ async function conectarTikTok() {
   conn.on(WebcastEvent.GIFT, d => {
     if (d.giftDetails?.giftType === 1 && !d.repeatEnd) return;   // racha de regalos sin terminar
     const nombre = d.giftDetails?.giftName || '';
-    avisar('gift', { ...quien(d), rosa: d.giftId === 5655 || /rose|rosa/i.test(nombre), regalo: nombre, veces: d.repeatCount || 1 });
+    const coins = d.giftDetails?.diamondCount || 0;
+    const datos = { ...quien(d), rosa: d.giftId === 5655 || /^(rose|rosa)$/i.test(nombre), regalo: nombre, veces: d.repeatCount || 1, coins };
+    if (coins >= 34999 || /universe|universo/i.test(nombre)) { datos.config = nuevoUniverso(); console.log('¡UNIVERSO! Nuevo universo nº', CFG.world.n); }
+    console.log('Regalo:', nombre || d.giftId, 'de', datos.name, `(${coins} monedas x${datos.veces})`);
+    avisar('gift', datos);
   });
   conn.on(WebcastEvent.LIKE, d => avisar('like', { n: d.likeCount || 1 }));
   conn.on(WebcastEvent.CHAT, d => { if (d.comment) avisar('chat', { ...quien(d), text: String(d.comment).slice(0, 200) }); });
@@ -127,7 +153,7 @@ async function responder(name, text) {
     max_tokens: 1024,
     output_config: { effort: 'low' },
     ...extra,
-    system: SYSTEM,
+    system: sistema(),
     messages: [{ role: 'user', content: `Comentario del chat de @${name}: ${text}` }],
   });
   if (res.stop_reason === 'refusal') return null;
@@ -162,6 +188,19 @@ const server = http.createServer(async (req, res) => {
       let body = ''; for await (const ch of req) body += ch;
       try { const { tipo, datos } = JSON.parse(body); avisar(tipo, datos); res.writeHead(204).end(); } catch { res.writeHead(400).end(); }
       return;
+    }
+    if (req.url === '/config') {
+      if (req.method === 'GET') { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(CFG)); return; }
+      if (req.method === 'POST') {
+        let body = ''; for await (const ch of req) { body += ch; if (body.length > 5000) break; }
+        try {
+          const c = JSON.parse(body), look = {};
+          for (const [k, v] of Object.entries(c.look || {})) look[k] = typeof v === 'string' ? v.slice(0, 300) : !!v;
+          CFG.look = { ...(CFG.look || {}), ...look }; guardarCfg(); avisar('config', CFG); console.log('Pintor cambiado:', CFG.look.nombre);
+          res.writeHead(204).end();
+        } catch { res.writeHead(400).end(); }
+        return;
+      }
     }
     if (req.method === 'GET' && req.url === '/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });

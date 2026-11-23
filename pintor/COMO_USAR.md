@@ -15,3 +15,19 @@
 
 ## Si el PC va lento
 - Se pone solo en **modo ligero** si va a tirones. Para forzarlo usa: `http://localhost:3000/?obs&lite`
+
+## Regalos y lo que pasa
+| Regalo | Qué hace |
+|---|---|
+| 🌹 Rosa | Bola de discoteca y todos bailan |
+| Regalos pequeños (corazón con dedos…) | "Gracias" y un fuego artificial |
+| 🍩 Donut (30) | Vicente se va 3 minutos al bar a comerse un donut |
+| 🫶 Corazón con manos (100) | Pinta al que lo regala en un edificio entero (5 minutos) |
+| 🌌 Galaxia (1.000) | Se va a la Luna a pintarlo y deja el cuadro pegado allí |
+| 🦁 León (29.999) | 10 minutos pintando solo a esa persona: Torrevieja, Luna, París, Nueva York y Egipto |
+| 🪐 Universo (34.999+) | Explota todo y nace un universo nuevo con otro pintor |
+
+## Cambiar el pintor (después de un Universo)
+- Abre `http://localhost:3000/?editor`, cambia nombre, personalidad, colores y sombrero, y pulsa **Guardar pintor**.
+- Se cambia también en LIVE Studio al momento.
+- Para volver a Vicente: borra el archivo `config.json` y vuelve a arrancar.

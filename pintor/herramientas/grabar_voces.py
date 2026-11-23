@@ -13,7 +13,7 @@ def gen_text(t):
     t = re.sub(r'([¡¿])\s*,\s*', r'\1', t); t = re.sub(r'\s*,\s*([!?])', r'\1', t); t = re.sub(r',\s*,', ',', t)
     return t.replace('…', '.').strip(' ,')
 f = json.load(open(sys.argv[1], encoding='utf-8'))
-items = [(t.replace('@N', '@x'), None) for t in f['FRASES'] + f['OPA'] + f['VIP']] + [(t, None) for t in f['OPB'] + f['OPP'] + f['OPC'] + f['RESP'] + f['RESP_OTRA'] + f['LORO_FRASES']]
+items = [(t.replace('@N', '@x'), None) for t in f['FRASES'] + f['OPA'] + f['VIP'] + f.get('ESC', [])] + [(t, None) for t in f['OPB'] + f['OPP'] + f['OPC'] + f['RESP'] + f['RESP_OTRA'] + f['LORO_FRASES']]
 items += [(tpl.replace('[c]', c), None) for tpl in f['OPB_COLOR'] for c in f['COLORS']]
 items += [(t, None) for t in ['Un retoquito…', 'Mira qué bigote más elegante te he puesto', 'Que es broma, hombre, que es broma',
           '¡Hemos llegado a la meta de likes! ¡Fiesta en la playa!', '¡Bon dia! Soy Vicente, de Torrevieja. Sígueme y te pinto, nano.']]
