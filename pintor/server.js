@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
+import { TikTokLiveConnection, WebcastEvent, ControlEvent } from 'tiktok-live-connector';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 
@@ -34,6 +35,45 @@ Te llegan comentarios del chat del directo. Responde como Vicente:
 - Si te preguntan si eres real o una IA, di con humor que eres el pintor dibujado del directo.`;
 
 let usadas = 0, ocupado = false;
+
+// ---------- conexión con tu directo de TikTok ----------
+const clientes = new Set();   // páginas abiertas (navegador / LIVE Studio) que reciben los avisos
+function avisar(tipo, datos) { const msg = `event: ${tipo}\ndata: ${JSON.stringify(datos)}\n\n`; for (const c of clientes) c.write(msg); }
+function fotoDe(u) {
+  for (const k of ['avatarThumb', 'avatarMedium', 'avatarLarge']) {
+    const l = u?.[k]?.urlList || u?.[k]?.url;
+    if (Array.isArray(l) && l.length) return l.find(x => /\.jpe?g/i.test(x)) || l.find(x => !/heic/i.test(x)) || l[0];
+  }
+  return u?.profilePictureUrl || null;
+}
+const quien = d => ({ name: String(d.user?.uniqueId || d.user?.nickname || 'alguien').slice(0, 40), img: fotoDe(d.user) });
+async function leerUsuario() {
+  const env = process.env.TIKTOK_USUARIO;
+  const txt = env || await readFile(path.join(DIR, 'usuario.txt'), 'utf-8').catch(() => '');
+  return txt.trim().replace(/^.*tiktok\.com\/@?/i, '').replace(/^@/, '').replace(/\/.*$/, '');
+}
+async function conectarTikTok() {
+  const usuario = await leerUsuario();
+  if (!usuario) { console.log('TikTok: falta tu usuario (archivo usuario.txt). Solo funcionarán los botones de prueba.'); return; }
+  const conn = new TikTokLiveConnection(usuario);
+  const seguidos = new Set();
+  conn.on(WebcastEvent.FOLLOW, d => { const q = quien(d); if (seguidos.has(q.name)) return; seguidos.add(q.name); console.log('Nuevo seguidor:', q.name); avisar('follow', q); });
+  conn.on(WebcastEvent.GIFT, d => {
+    if (d.giftDetails?.giftType === 1 && !d.repeatEnd) return;   // racha de regalos sin terminar
+    const nombre = d.giftDetails?.giftName || '';
+    avisar('gift', { ...quien(d), rosa: d.giftId === 5655 || /rose|rosa/i.test(nombre), regalo: nombre, veces: d.repeatCount || 1 });
+  });
+  conn.on(WebcastEvent.LIKE, d => avisar('like', { n: d.likeCount || 1 }));
+  conn.on(WebcastEvent.CHAT, d => { if (d.comment) avisar('chat', { ...quien(d), text: String(d.comment).slice(0, 200) }); });
+  conn.on(ControlEvent.DISCONNECTED, () => { console.log('TikTok: desconectado. Reintento en 20 s...'); setTimeout(intentar, 20000); });
+  conn.on(WebcastEvent.STREAM_END, () => console.log('TikTok: el directo ha terminado.'));
+  async function intentar() {
+    try { const st = await conn.connect(); console.log(`TikTok: ¡conectado al directo de @${usuario}! (sala ${st.roomId})`); }
+    catch (e) { console.log(`TikTok: @${usuario} no está en directo todavía (o TikTok no responde). Reintento en 30 s...`); setTimeout(intentar, 30000); }
+  }
+  intentar();
+}
+const FOTO_OK = /(^|\.)(tiktokcdn\.com|tiktokcdn-us\.com|tiktokcdn-eu\.com|ibyteimg\.com|byteimg\.com|muscdn\.com)$/i;   // solo fotos de TikTok
 
 // ---------- voz de Vicente: Piper (gratis, sin cuentas, funciona sin internet una vez descargada) ----------
 const VOZ_DIR = path.join(DIR, 'voz');
@@ -118,6 +158,29 @@ const server = http.createServer(async (req, res) => {
       } finally { ocupado = false; }
       return;
     }
+    if (process.env.PINTOR_PRUEBA === '1' && req.method === 'POST' && req.url === '/prueba') {   // solo para probar sin directo
+      let body = ''; for await (const ch of req) body += ch;
+      try { const { tipo, datos } = JSON.parse(body); avisar(tipo, datos); res.writeHead(204).end(); } catch { res.writeHead(400).end(); }
+      return;
+    }
+    if (req.method === 'GET' && req.url === '/events') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+      res.write(': hola\n\n'); clientes.add(res);
+      const ping = setInterval(() => res.write(': ping\n\n'), 20000);
+      req.on('close', () => { clearInterval(ping); clientes.delete(res); });
+      return;
+    }
+    if (req.method === 'GET' && req.url.startsWith('/img?')) {   // trae la foto de perfil para poder pintarla
+      let u; try { u = new URL(new URL(req.url, 'http://x').searchParams.get('u')); } catch { res.writeHead(400).end(); return; }
+      if (u.protocol !== 'https:' || !FOTO_OK.test(u.hostname)) { res.writeHead(403).end(); return; }
+      try {
+        const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
+        const tipo = r.headers.get('content-type') || '';
+        if (!r.ok || !tipo.startsWith('image/')) { res.writeHead(502).end(); return; }
+        res.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': 'max-age=3600' }).end(Buffer.from(await r.arrayBuffer()));
+      } catch { res.writeHead(502).end(); }
+      return;
+    }
     if (req.method === 'GET' && req.url.startsWith('/tts?')) {
       const texto = (new URL(req.url, 'http://x').searchParams.get('text') || '').replace(/[\r\n]+/g, ' ').slice(0, 220);
       if (!vozLista || !texto.trim()) { res.writeHead(503).end(); return; }
@@ -134,6 +197,7 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { console.error(e); if (!res.headersSent) res.writeHead(500).end(); }
 });
 
+conectarTikTok().catch(e => console.error('TikTok:', e.message));
 prepararVoz().catch(e => console.error('Voz: no se pudo preparar (' + e.message + '). Se usará la voz del navegador.'));
 
 server.listen(PORT, '127.0.0.1', () => {

@@ -20,5 +20,6 @@
 - v20: cabeza se gira (flip) para mirar al modelo mientras pinta (P.turn). Loro: graznido sintetizado SFX.parrot y frases sin "Rrrr/Cuac". Nombres solo con server (Piper).
 - v21: solo "me"/"yo" (mensaje entero) mete en cola. Cartel encima del lienzo (Escribe ME o YO / Síguenos: pasas 1º). Seguidores = vip: ⭐, se cuelan delante, VIP_FRASES de gracias. Bocadillo de Vicente movido a x=20.
 - v22: recompensa por seguir (rewardFollow): 3 fuegos artificiales sobre el mar, Vicente se quita el sombrero, silbido del loro, marco dorado en lienzo y polaroid, "⭐ Pintando a un seguidor".
-- Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
+- v23: CONECTADO AL DIRECTO: server.js usa tiktok-live-connector 2.5 (usuario en usuario.txt, ARRANCAR.bat lo pide). Avisos a la página por /events (SSE): follow, gift (rosa id 5655), like, chat. Fotos por /img (solo dominios TikTok). Menú bajado 72 px, tendedero 3 fotos en y=372, bocadillo solo al hablar, cola máx 25 (seguidores siempre), cola>=3 opinión corta, meta likes 300 (x1.5), modo ligero automático (?lite).
+- Pendiente: probar en el PC del usuario (Windows 10 64 bits, LIVE Studio con fuente Enlace y audio). Euler Stream (firma de la librería) puede pedir clave si hay muchos usos.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.

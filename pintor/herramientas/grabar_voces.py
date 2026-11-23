@@ -18,7 +18,8 @@ items += [(tpl.replace('[c]', c), None) for tpl in f['OPB_COLOR'] for c in f['CO
 items += [(t, None) for t in ['Un retoquito…', 'Mira qué bigote más elegante te he puesto', 'Que es broma, hombre, que es broma',
           '¡Hemos llegado a la meta de likes! ¡Fiesta en la playa!', '¡Bon dia! Soy Vicente, de Torrevieja. Sígueme y te pinto, nano.']]
 items += [('¡Una rosa de @x! ¡A bailar todos!', '¡Una rosa! ¡A bailar todos!'), ('¡Hola, @x! 👋', '¡Hola!'),
-          ('¡Apuntado, @x! A la cola, nano', '¡Apuntado! A la cola, nano.'), ('¡Tranqui, @x, que ya estás en la cola!', '¡Tranqui, que ya estás en la cola!')]
+          ('¡Apuntado, @x! A la cola, nano', '¡Apuntado! A la cola, nano.'), ('¡Tranqui, @x, que ya estás en la cola!', '¡Tranqui, que ya estás en la cola!'),
+          ('¡La cola está llena! Síguenos y entras seguro.', None), ('¡Gracias por el regalo, @x!', '¡Gracias por el regalo!')]
 voces = {}
 with tempfile.TemporaryDirectory() as d:
     for i, (t, g) in enumerate(items):

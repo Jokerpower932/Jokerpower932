@@ -13,6 +13,10 @@ if not exist node_modules (
   echo Instalando por primera vez, espera un poco...
   call npm install
 )
+if exist usuario.txt goto tengousuario
+set /p U=Escribe tu usuario de TikTok (sin @) y pulsa Enter: 
+>usuario.txt echo %U%
+:tengousuario
 if exist clave.txt set /p ANTHROPIC_API_KEY=<clave.txt
 start "" cmd /c "timeout /t 4 >nul & start http://localhost:3000"
 node server.js
