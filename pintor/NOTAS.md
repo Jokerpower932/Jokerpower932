@@ -19,5 +19,6 @@
 - v19: rosa = bola de discoteca + luces, sin voz ni cosas cayendo. Volumen fijo 0.3 + compresor (sin barrita). Frases sin suponer cara/género; opinión según la imagen (detalle, colores, oscura...). Loro y Vicente por turnos. 105.400 combinaciones.
 - v20: cabeza se gira (flip) para mirar al modelo mientras pinta (P.turn). Loro: graznido sintetizado SFX.parrot y frases sin "Rrrr/Cuac". Nombres solo con server (Piper).
 - v21: solo "me"/"yo" (mensaje entero) mete en cola. Cartel encima del lienzo (Escribe ME o YO / Síguenos: pasas 1º). Seguidores = vip: ⭐, se cuelan delante, VIP_FRASES de gracias. Bocadillo de Vicente movido a x=20.
+- v22: recompensa por seguir (rewardFollow): 3 fuegos artificiales sobre el mar, Vicente se quita el sombrero, silbido del loro, marco dorado en lienzo y polaroid, "⭐ Pintando a un seguidor".
 - Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.

@@ -508,6 +508,11 @@ function drawGagFx() {
 Object.assign(SFX, {
   tick() { if (live()) tone(AC.currentTime, 1500, .04, { type: 'square', vol: .05 }); },
   win() { if (!live()) return; const t = AC.currentTime; [784, 988, 1175, 1568].forEach((f, i) => tone(t + i * .07, f, .4, { vol: .14 })); },
+  boom() { if (!live()) return; const t = AC.currentTime; noise(t, .5, { type: 'lowpass', f: 900, vol: .07, attack: .005 }); noise(t + .05, .7, { type: 'highpass', f: 4000, vol: .012, attack: .1 }); },
+  whistle() {   // silbido "fiu fiu" del loro
+    if (!live()) return; const t = AC.currentTime;
+    tone(t, 1300, .22, { type: 'sine', vol: .035, attack: .03, slide: 2500 }); tone(t + .3, 1500, .4, { type: 'sine', vol: .035, attack: .03, slide: 900 });
+  },
   parrot() {   // graznido de loro: voz rasposa que sube y baja rápido
     if (!live()) return; const t = AC.currentTime;
     for (const [d, dur, f0] of [[0, .2, 1250], [.26, .16, 1500]]) {
@@ -803,6 +808,7 @@ function addComment(name, text, img) {
   else if (/(^|\s)(hola|holi|hi|hello|buenas|hey)(\s|!|$)/i.test(text)) say(`¡Hola, @${short(name)}! 👋`, 2.5);
 }
 function updateExtras(dt) {
+  updateFireworks(dt);
   disco.k += ((dance.t > 0 ? 1 : 0) - disco.k) * (1 - Math.exp(-dt * 4));
   LK.shown += (LK.n - LK.shown) * (1 - Math.exp(-dt * 5));
   for (const h of hearts) { h.t += dt; if (h.t > 0) h.y += h.vy * dt; }
@@ -861,7 +867,7 @@ function drawTopUI() {
     g.fillStyle = '#222'; fitFont('¡A bailar todos! 💃🕺', 300, 30); g.fillText('¡A bailar todos! 💃🕺', 32, 226);
   } else if (job) {
     avatarCircle(job.who.thumb, 56, 198, 28);
-    g.fillStyle = '#666'; g.font = UIF(20); g.fillText('🎨 Pintando ahora', 94, 188);
+    g.fillStyle = '#666'; g.font = UIF(20); g.fillText(job.who.vip ? '⭐ Pintando a un seguidor' : '🎨 Pintando ahora', 94, 188);
     g.fillStyle = '#ff3b5c'; fitFont('@' + short(job.name), 245, 32); g.fillText('@' + short(job.name), 94, 222);
   } else {
     g.fillStyle = '#222'; fitFont('¡Sígueme y te pinto! 🖌️', 305, 32); g.fillText('¡Sígueme y te pinto! 🖌️', 32, 196);
@@ -899,7 +905,7 @@ function drawClothesline() {
     const t = (i + 1) / 5, x = (1 - t) * (1 - t) * 22 + 2 * (1 - t) * t * 300 + t * t * 575, y = (1 - t) * (1 - t) * 302 + 2 * (1 - t) * t * 345 + t * t * 302;
     const it = gallery[i];
     g.save(); g.translate(x, y); g.rotate(Math.sin(T * 1.5 + i) * .06);
-    rr(g, -25, 4, 50, 60, 3); fs('#fff', 2.5);
+    rr(g, -25, 4, 50, 60, 3); fs(it && it.vip ? '#f6d56a' : '#fff', 2.5);
     if (it) { g.drawImage(it.c, -21, 8, 42, 42); g.fillStyle = '#222'; g.textAlign = 'center'; fitFont('@' + it.name, 46, 12); g.fillText('@' + short(it.name), 0, 61); }
     else { g.fillStyle = '#eee6d3'; g.fillRect(-21, 8, 42, 42); g.fillStyle = '#b8ad95'; g.textAlign = 'center'; g.font = UIF(30); g.fillText('?', 0, 40); }
     g.beginPath(); g.rect(-4, -5, 8, 14); fs('#c1121f', 2);
@@ -932,6 +938,34 @@ function drawHelper() {
 // ---------- cola de seguidores (muñequitos con su foto de perfil como cabeza) ----------
 const SLOTS = [[236, 805], [172, 800], [112, 795], [52, 790], [40, 690], [100, 686], [160, 682], [220, 688]];
 const leavers = [];
+// ---------- recompensa por seguir: fuegos artificiales, saludo con el sombrero, silbido del loro ----------
+const FW = [];
+function fireworks(n) {
+  for (let i = 0; i < n; i++) FW.push({ x: rnd(80, 640), y: 650, ty: rnd(200, 330), t: -i * .45, boom: false, sp: [], col: pick(['255,80,120', '80,180,255', '255,215,80', '120,255,150', '210,120,255']) });
+}
+function updateFireworks(dt) {
+  for (const f of FW) {
+    f.t += dt; if (f.t < 0) continue;
+    if (!f.boom) { f.y -= 520 * dt; if (f.y <= f.ty) { f.boom = true; SFX.boom(); for (let k = 0; k < 42; k++) { const an = rnd(0, 7), v = rnd(60, 210); f.sp.push({ x: f.x, y: f.y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 1 }); } } }
+    for (const p of f.sp) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 140 * dt; p.vx *= .985; p.life -= dt * .8; }
+  }
+  for (let i = FW.length - 1; i >= 0; i--) if (FW[i].boom && FW[i].sp.every(p => p.life <= 0)) FW.splice(i, 1);
+  if (P.hatTip > 0) {   // Vicente se quita el sombrero para saludar
+    P.hatTip -= dt; const k = Math.sin(clamp(1 - P.hatTip / 1.4, 0, 1) * Math.PI);
+    if (!(job && job.gag && job.gag.type === 'wind')) { P.hat.x = -k * 18; P.hat.y = -k * 46; P.hat.r = -k * .5; if (P.hatTip <= 0) P.hat = { x: 0, y: 0, r: 0 }; }
+  }
+}
+function drawFireworks() {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const f of FW) {
+    if (f.t < 0) continue;
+    if (!f.boom) { g.fillStyle = `rgba(${f.col},.9)`; g.beginPath(); g.arc(f.x, f.y, 3.5, 0, 7); g.fill(); }
+    for (const p of f.sp) if (p.life > 0) { g.fillStyle = `rgba(${f.col},${p.life})`; g.beginPath(); g.arc(p.x, p.y, 2.6, 0, 7); g.fill(); }
+  }
+  g.restore();
+}
+function rewardFollow() { fireworks(3); P.hatTip = 1.4; setTimeout(() => SFX.whistle(), 400); }
+
 function enqueue(name, img, vip = false) {   // vip = te ha seguido: se cuela delante
   const th = document.createElement('canvas'); th.width = th.height = 64; const t = th.getContext('2d');
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.max(64 / iw, 64 / ih);
@@ -951,7 +985,7 @@ function enqueue(name, img, vip = false) {   // vip = te ha seguido: se cuela de
     edge /= 63 * 63;
   } catch (e) { }
   const item = { name, img, thumb: th, col, avg, lum, sat, edge, vip, x: -60, y: 790, ph: rnd(0, 6), moving: true };
-  if (vip) { let i = 0; while (i < queue.length && queue[i].vip) i++; queue.splice(i, 0, item); } else queue.push(item);
+  if (vip) { let i = 0; while (i < queue.length && queue[i].vip) i++; queue.splice(i, 0, item); rewardFollow(); } else queue.push(item);
   SFX.pop();
 }
 function walkTo(f, x, y, dt) {
@@ -1096,7 +1130,7 @@ function update(dt) {
         if (job.t >= dur) {
           const th = document.createElement('canvas'); th.width = th.height = 120;
           th.getContext('2d').drawImage(job.lift, 0, 0, 120, 120);
-          seenNames.add(job.name); gallery.unshift({ c: th, name: job.name }); gallery.length = Math.min(gallery.length, 4);
+          seenNames.add(job.name); gallery.unshift({ c: th, name: job.name, vip: job.who.vip }); gallery.length = Math.min(gallery.length, 4);
           job = null; P.mood = 0;
         }
       }
@@ -1349,11 +1383,12 @@ function drawEasel() {
   poly([[428, 690], [392, 1045]], 12, '#b07a43'); poly([[662, 690], [700, 1045]], 12, '#b07a43');
   poly([[545, 428], [545, 456]], 10, '#b07a43');
   g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(403, 463, 300, 300);
+  if (job && job.who.vip && job.phase !== 'swap') { rr(g, 385, 445, 320, 320, 8); fs('#d4a72c', 5); rr(g, 391, 451, 308, 308, 6); fs('#f6d56a', 2); }
   rr(g, 395, 455, 300, 300, 6); fs('#ffffff', 5);
   g.drawImage(art, AX, AY);
   g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.25)'; g.strokeRect(AX, AY, ART, ART);
   rr(g, 382, 755, 326, 16, 5); fs('#b07a43');
-  const tag = job ? '@' + short(job.name) : (gallery[0] ? '@' + short(gallery[0].name) : '¿Tú?');
+  const tag = job ? (job.who.vip ? '⭐ ' : '') + '@' + short(job.name) : (gallery[0] ? '@' + short(gallery[0].name) : '¿Tú?');
   rr(g, 450, 786, 190, 44, 10); fs('#fff3c4', 4);
   g.fillStyle = '#222'; g.textAlign = 'center'; fitFont(tag, 170, 24); g.fillText(tag, 545, 816);
   if (job && job.phase === 'show') { g.font = '30px sans-serif'; for (let i = 0; i < 6; i++) { const an = T * 1.5 + i * Math.PI / 3; g.globalAlpha = .6 + .4 * Math.sin(T * 6 + i); g.fillText('✨', 545 + Math.cos(an) * 175, 615 + Math.sin(an) * 175); } g.globalAlpha = 1; }
@@ -1393,7 +1428,7 @@ function draw() {
   for (const o of PEOPLE) person(o);
   drawClothesline(); drawCrowd();
   drawEasel(); drawRoulette(); drawSign(); drawHelper(); drawPainter(); drawRightArm(); drawGagFx();
-  drawLight(L);
+  drawLight(L); drawFireworks();
   drawStyleTag(); drawBubble(); drawLoroBubble(); drawLift();
   g.restore();
   drawDisco(); drawTopUI(); drawHearts(); drawParts();
