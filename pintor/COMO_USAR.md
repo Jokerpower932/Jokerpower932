@@ -24,7 +24,7 @@
 | 🍩 Donut (30) | Vicente se va 3 minutos al bar a comerse un donut |
 | 🫶 Corazón con manos (100) | Pinta al que lo regala en un edificio entero (5 minutos) |
 | 🌌 Galaxia (1.000) | Se va a la Luna a pintarlo y deja el cuadro pegado allí |
-| 🦁 León (29.999) | 10 minutos pintando solo a esa persona: Torrevieja, Luna, París, Nueva York y Egipto |
+| 🦁 León (29.999) | 10 minutos: vuelta al mundo pintando a esa persona (Torrevieja, Francia, Italia, Alemania, Ucrania, EE. UU., Perú) con la ropa de cada país |
 | 🪐 Universo (34.999+) | Explota todo y nace un universo nuevo con otro pintor |
 
 ## Cambiar el pintor (después de un Universo)
