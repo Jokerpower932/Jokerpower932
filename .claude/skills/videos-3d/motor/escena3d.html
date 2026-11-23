@@ -1,0 +1,180 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#111;font-family:Inter,sans-serif}
+  canvas{position:absolute;left:0;top:0}
+  .capa{position:absolute;pointer-events:none}
+  #subs{left:50px;right:50px;top:1290px;text-align:center;font:900 96px/1.08 Inter;color:#fff;-webkit-text-stroke:16px #0b0a10;paint-order:stroke fill;letter-spacing:-1px;text-transform:uppercase}
+  #subs .p{display:inline-block;margin:0 10px}
+  #subs .c{color:#ffd23c}
+  #subs .cen{color:#ff4b57}
+  #tag{left:0;right:0;top:1200px;text-align:center}
+  #tag span{display:inline-block;font:900 40px Inter;color:#fff;padding:8px 26px;border-radius:40px;border:5px solid #0b0a10;letter-spacing:2px}
+  #gancho{left:60px;right:60px;top:170px;text-align:center;font:900 82px/1.06 Inter;color:#fff;-webkit-text-stroke:14px #0b0a10;paint-order:stroke fill;text-transform:uppercase}
+  #gancho b{color:#ff3b47}
+  #coment{left:70px;right:70px;top:300px;text-align:center}
+  #coment img{max-width:940px;max-height:560px;border-radius:28px;border:8px solid #0b0a10;box-shadow:0 18px 0 rgba(0,0,0,.35);background:#fff}
+  #perfil{left:0;right:0;top:330px;text-align:center}
+  #perfil div{display:inline-block;background:#fff;border:8px solid #0b0a10;border-radius:36px;padding:26px 44px;box-shadow:0 16px 0 rgba(0,0,0,.35)}
+  #perfil .t{font:800 38px Inter;color:#6b6b7a;letter-spacing:1px}
+  #perfil .n{font:900 76px Inter;color:#0b0a10;margin-top:6px}
+  #icono{left:0;right:0;top:420px;text-align:center}
+  #final{left:60px;right:60px;top:780px;text-align:center;font:900 110px/1.05 Inter;color:#fff;-webkit-text-stroke:16px #0b0a10;paint-order:stroke fill}
+  #seguir{left:0;right:0;top:1000px;text-align:center}
+  #seguir div{display:inline-block;font:900 64px Inter;color:#fff;background:#ff2d55;border:8px solid #0b0a10;border-radius:60px;padding:22px 60px}
+  #negro{left:0;top:0;width:1080px;height:1920px;background:#000}
+  .ficha{position:absolute;top:1480px;font:900 80px Inter;color:#fff;-webkit-text-stroke:12px #0b0a10;paint-order:stroke fill}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="coment" class="capa"></div>
+<div id="perfil" class="capa"></div>
+<div id="icono" class="capa"></div>
+<div id="gancho" class="capa"></div>
+<div id="tag" class="capa"></div>
+<div id="subs" class="capa"></div>
+<div id="final" class="capa"></div>
+<div id="seguir" class="capa"></div>
+<div id="negro" class="capa" style="opacity:0"></div>
+<script src="node_modules/three/build/three.min.js"></script>
+<script src="../personajes/comun.js"></script>
+<script src="../personajes/gato.js"></script>
+<script src="../personajes/chico.js"></script>
+<script src="../decorados/almacen.js"></script>
+<script>
+const TL = window.TL;
+const $ = id => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe3d5bb);
+const cam = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.05, 60);
+scene.add(new THREE.HemisphereLight(0xfff3e0, 0x6b5a4a, 1.25));
+const sol = new THREE.DirectionalLight(0xfff0dc, 1.9); sol.position.set(2.5, 4, 4); scene.add(sol);
+const borde = new THREE.DirectionalLight(0x9a90d0, 1.1); borde.position.set(-3, 2.5, -3); scene.add(borde);
+
+const retrato = TL.decorado === "retrato";
+let deco;
+if (retrato) {
+  scene.background = new THREE.Color(0x2a2340);
+  const suelo = new THREE.Mesh(new THREE.CircleGeometry(3, 48), toon(0x3d3360)); suelo.rotation.x = -Math.PI / 2; scene.add(suelo);
+  deco = { planos: { dos: { pos: [0.0, 1.2, 4.3], mira: [0.0, 0.95, 0], fov: 40 } }, lugares: { gato: { pos: [-0.42, 0.62, 0.1], ry: 0.25 }, chico: { pos: [0.42, 0, 0], ry: -0.2 } }, actualizar() {} };
+  const banco = malla(new THREE.CylinderGeometry(0.28, 0.3, 0.62, 28), 0xc4141f, 0.006); banco.position.set(-0.42, 0.31, 0.1); scene.add(banco);
+} else { deco = crearAlmacen(TL); scene.add(deco.g); }
+
+const PJ = {};
+function poner(k, obj) { const L = deco.lugares[k]; obj.g.position.set(...L.pos); obj.g.rotation.y = L.ry; scene.add(obj.g); PJ[k] = obj; }
+poner("gato", crearGato());
+poner("chico", crearChico());
+
+// --- subtítulos en trozos de 1-3 palabras
+for (const L of TL.lineas) {
+  L.trozos = []; let cur = [];
+  (L.palabras || []).forEach((p, i) => {
+    cur.push(p);
+    const corte = /[.,!?…:;]$/.test(p[0]) || cur.length >= 3;
+    if (corte || i === L.palabras.length - 1) { L.trozos.push(cur); cur = []; }
+  });
+}
+const pop = x => { x = limita(x, 0, 1); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function lineaEn(t) { let li = -1; TL.lineas.forEach((L, i) => { if (t >= L.ini - 0.06) li = i; }); return li; }
+const ICONOS = {
+  compartir: '<svg width="300" height="300" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#0b0a10" stroke-width="6"/><path d="M30 64 C32 46 44 38 58 38 L58 28 L76 46 L58 64 L58 54 C46 54 38 58 30 64 Z" fill="#ff2d55" stroke="#0b0a10" stroke-width="4" stroke-linejoin="round"/></svg>',
+  comentario: '<svg width="300" height="300" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#0b0a10" stroke-width="6"/><path d="M26 32 h48 a6 6 0 0 1 6 6 v22 a6 6 0 0 1 -6 6 h-26 l-12 10 v-10 h-10 a6 6 0 0 1 -6 -6 v-22 a6 6 0 0 1 6 -6z" fill="#2f7de1" stroke="#0b0a10" stroke-width="4"/><circle cx="38" cy="49" r="4" fill="#fff"/><circle cx="50" cy="49" r="4" fill="#fff"/><circle cx="62" cy="49" r="4" fill="#fff"/></svg>',
+  seguir: '<svg width="300" height="300" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#0b0a10" stroke-width="6"/><circle cx="44" cy="40" r="12" fill="#3c8d5a" stroke="#0b0a10" stroke-width="4"/><path d="M22 74 c2-14 12-20 22-20 s20 6 22 20z" fill="#3c8d5a" stroke="#0b0a10" stroke-width="4"/><path d="M70 30 v20 M60 40 h20" stroke="#ff2d55" stroke-width="7" stroke-linecap="round"/></svg>',
+};
+function capa(id, visible, html, escala) {
+  const el = $(id);
+  if (!visible) { el.style.display = "none"; el.dataset.h = ""; return; }
+  el.style.display = "block";
+  if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+  el.style.transform = `scale(${escala.toFixed(3)})`; el.style.transformOrigin = "50% 50%";
+}
+const _v = new THREE.Vector3();
+function cabezaW(k) { const v = new THREE.Vector3(); PJ[k].cabeza.getWorldPosition(v); return v; }
+
+window.pintar = function (t) {
+  const li = lineaEn(t), L = TL.lineas[Math.max(0, li)] || {}, f = Math.round(t * TL.fps);
+  const enLinea = li >= 0 && t <= L.fin + 0.05, habla = enLinea ? L.quien : null;
+  deco.actualizar(t, li, L);
+  // plano de cámara (puede cambiar a mitad de línea)
+  let nombre = L.plano || "dos", t0 = L.ini || 0;
+  for (const [off, p] of (L.planos || [])) if (t >= L.ini + off) { nombre = p; t0 = L.ini + off; }
+  if (retrato) nombre = "dos";
+  const P = deco.planos[nombre] || deco.planos.dos;
+  const dur = Math.max(0.5, (L.fin || 1) - t0 + 0.4), k = limita((t - t0) / dur, 0, 1), em = 1 - Math.pow(1 - k, 2);
+  const pos = P.pos.map((v, j) => v + (P.mira[j] - v) * 0.07 * em);
+  const pun = 1 - pop(limita((t - t0) / 0.22, 0, 1)) * 0;           // sin rebote raro
+  let temblor = 0; if (L.temblor && enLinea) temblor = 0.012;
+  cam.position.set(pos[0] + Math.sin(t * 53) * temblor, pos[1] + Math.cos(t * 47) * temblor, pos[2]);
+  cam.fov = (P.fov || 40) * (1 + 0.05 * (1 - limita((t - t0) / 0.18, 0, 1))); cam.updateProjectionMatrix();
+  cam.lookAt(...P.mira);
+  // personajes
+  const camW = cam.position.clone();
+  for (const k2 of ["gato", "chico"]) {
+    const otro = k2 === "gato" ? "chico" : "gato";
+    const quiere = (L.mira || {})[k2];
+    let miraW;
+    if (quiere === "camara" || retrato) miraW = camW;
+    else if (quiere === "pantalla" && k2 === "gato") miraW = new THREE.Vector3(-0.4, 0.95, -0.3);
+    else if (quiere === "pantalla") miraW = new THREE.Vector3(-0.4, 1.0, -0.25);
+    else if (k2 === "gato" && (L.teclea || L.escribe) && !quiere) miraW = new THREE.Vector3(-0.4, 0.95, -0.3);
+    else miraW = cabezaW(otro);
+    const yo = habla === k2;
+    PJ[k2].actualizar({
+      T: t, boca: yo ? ((TL.boca[k2] || [])[f] || 0) : 0, habla: yo,
+      parp: ((t + (k2 === "gato" ? 0 : 1.4)) % 3.3) < 0.12,
+      emocion: retrato ? (k2 === "gato" ? "orgullo" : "feliz") : (yo ? (L.emocion || "normal") : (L.emocion_otro || (k2 === "gato" && L.quien !== "gato" ? "normal" : "normal"))),
+      miraW, pose: (L.pose || {})[k2] || (retrato ? (k2 === "gato" ? "saluda" : "reposo") : undefined),
+      teclea: k2 === "gato" && !!(L.teclea && t >= L.ini + (L.teclea.inicio || 0) && t <= L.ini + (L.teclea.inicio || 0) + (L.teclea.dura || 99)),
+    });
+  }
+  renderer.render(scene, cam);
+  if (retrato) return;
+  // --- capas 2D
+  // subtítulos
+  let subHtml = "", subK = 1;
+  if (enLinea && L.trozos) {
+    const tl = t - L.ini; let tr = null;
+    for (const c of L.trozos) if (tl >= c[0][1] - 0.05) tr = c;
+    if (tr) {
+      subHtml = tr.map(p => {
+        const [w, a, b, cen, cl] = p; const txt = cen ? w[0] + "#@!" : w;
+        const activo = tl >= a && tl < b + 0.08;
+        return `<span class="p ${cen ? "cen" : cl ? "c" : ""}" style="transform:scale(${activo ? 1.08 : 1})">${txt}</span>`;
+      }).join("");
+      subK = 0.75 + 0.25 * pop((tl - tr[0][1] + 0.05) / 0.16);
+    }
+  }
+  capa("subs", !!subHtml, subHtml, subK);
+  const V = TL.voces[habla] || {};
+  capa("tag", !!(subHtml && V.nombre), `<span style="background:${V.color}">${V.nombre}</span>`, 1);
+  // gancho (primeros segundos)
+  const gEnd = TL.extra.gancho_dura || 2.6;
+  capa("gancho", TL.gancho && t < gEnd, TL.gancho, pop(t / 0.3) * (t > gEnd - 0.2 ? (gEnd - t) / 0.2 : 1));
+  // tarjetas que dependen de cada línea (pueden durar más que la línea)
+  let com = null, per = null, ico = null;
+  for (const X of TL.lineas) {
+    if (X.comentario) { const a = X.ini + (X.comentario.inicio || 0), b = a + (X.comentario.dura || 3); if (t >= a && t <= b) com = { X, k: pop((t - a) / 0.3) * (t > b - 0.15 ? (b - t) / 0.15 : 1) }; }
+    if (X.perfil) { const a = X.ini + (X.perfil.inicio || 0), b = a + (X.perfil.dura || 3); if (t >= a && t <= b) per = { X, k: pop((t - a) / 0.3) * (t > b - 0.15 ? (b - t) / 0.15 : 1) }; }
+    if (X.icono) { const a = X.ini + (X.icono.inicio || 0), b = a + (X.icono.dura || 1.6); if (t >= a && t <= b) ico = { X, k: pop((t - a) / 0.3) * (t > b - 0.15 ? (b - t) / 0.15 : 1) }; }
+  }
+  capa("coment", !!com, com ? `<img src="${com.X.comentario.img}">` : "", com ? limita(com.k, 0, 2) : 1);
+  capa("perfil", !!per, per ? `<div><div class="t">${per.X.perfil.titulo || "MI VINTED"}</div><div class="n">${per.X.perfil.nombre}</div></div>` : "", per ? limita(per.k, 0, 2) : 1);
+  capa("icono", !!ico, ico ? ICONOS[ico.X.icono.tipo] || "" : "", ico ? limita(ico.k, 0, 2) : 1);
+  // final
+  const ult = TL.lineas[TL.lineas.length - 1], tf = ult ? ult.fin + 0.15 : 1e9;
+  capa("final", TL.final && t >= tf, TL.final, pop((t - tf) / 0.3));
+  const sg = TL.lineas.find(X => X.seguir);
+  const sa = sg ? sg.ini + (sg.seguir.inicio || 0) : 1e9;
+  const pulsa = sg ? sg.ini + (sg.seguir.pulsa || 1.5) : 1e9;
+  capa("seguir", t >= sa, `<div style="background:${t >= pulsa ? "#3a3a46" : "#ff2d55"}">${t >= pulsa ? "✓ SIGUIENDO" : "+ SEGUIR"}</div>`, pop((t - sa) / 0.3) * (t >= pulsa && t < pulsa + 0.15 ? 0.9 : 1));
+  $("negro").style.opacity = limita((t - (TL.dur - 0.5)) / 0.45, 0, 1);
+};
+// fichas: nombres
+if (retrato) {
+  document.body.insertAdjacentHTML("beforeend", '<div class="ficha" style="left:170px">JADA</div><div class="ficha" style="left:640px">JUAN</div>');
+}
+Promise.all([document.fonts.ready, ...Array.from(new Set(TL.lineas.filter(x => x.comentario).map(x => x.comentario.img))).map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src; }))])
+  .then(() => { window.pintar(0); window.listo = true; });
+</script>
+</body></html>

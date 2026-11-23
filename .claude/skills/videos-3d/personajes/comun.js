@@ -1,0 +1,53 @@
+// Ayudas comunes: material dibujo animado (3 tonos), borde negro, extremidades y texturas de canvas.
+const GRAD = (() => {
+  const d = new Uint8Array([95, 95, 95, 255, 175, 175, 175, 255, 255, 255, 255, 255]);
+  const t = new THREE.DataTexture(d, 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
+})();
+function toon(color, extra = {}) { return new THREE.MeshToonMaterial({ color, gradientMap: GRAD, ...extra }); }
+function plano(color) { return new THREE.MeshBasicMaterial({ color }); }
+
+const _bordes = {};
+function bordeMat(w, color = 0x0e0d12) {
+  const k = w + "_" + color;
+  if (!_bordes[k]) _bordes[k] = new THREE.ShaderMaterial({
+    uniforms: { w: { value: w }, c: { value: new THREE.Color(color) } },
+    vertexShader: "uniform float w; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); p.xyz += n * w; gl_Position = projectionMatrix * p; }",
+    fragmentShader: "uniform vec3 c; void main(){ gl_FragColor = vec4(c, 1.0); }",
+    side: THREE.BackSide,
+  });
+  return _bordes[k];
+}
+// malla con borde (w = grosor del borde en metros; 0 = sin borde)
+function malla(geo, color, w = 0.006, mat) {
+  const m = new THREE.Mesh(geo, mat || toon(color));
+  if (w) { const b = new THREE.Mesh(geo, bordeMat(w)); b.renderOrder = -1; m.add(b); }
+  return m;
+}
+// Extremidad: cilindro de largo 1 que se estira entre dos puntos
+const _Y = new THREE.Vector3(0, 1, 0);
+function extremidad(r, color, w = 0.006) {
+  const geo = new THREE.CylinderGeometry(r, r, 1, 20, 1, true);
+  const m = malla(geo, color, w);
+  m.colocar = (a, b) => {
+    const d = new THREE.Vector3().subVectors(b, a), L = d.length();
+    m.position.copy(a).addScaledVector(d, 0.5);
+    m.quaternion.setFromUnitVectors(_Y, d.normalize());
+    m.scale.set(1, Math.max(0.001, L), 1);
+  };
+  return m;
+}
+function esfera(r, color, w = 0.006, seg = 24) { return malla(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75)), color, w); }
+
+// Textura dibujada en canvas (se puede redibujar)
+function lienzo(w, h, dibuja) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d"); const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const obj = { c, ctx, tex, ultimo: "", pinta(estado) { const k = JSON.stringify(estado); if (k === obj.ultimo) return; obj.ultimo = k; ctx.clearRect(0, 0, w, h); dibuja(ctx, estado, w, h); tex.needsUpdate = true; } };
+  return obj;
+}
+function placa(w, h, lz) {
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: lz.tex, transparent: true, alphaTest: 0.02, depthWrite: true }));
+}
+function suave(a, b, k) { return a + (b - a) * k; }
+function limita(x, a, b) { return Math.max(a, Math.min(b, x)); }
