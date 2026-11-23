@@ -170,7 +170,7 @@ function startJob(item) {
   const gagPlan = forceGag || (queue.length < 3 && Math.random() < .16 ? pickGag() : null); forceGag = null; if (gagPlan) lastGag = gagPlan;
   job = { name: item.name, who: item, src, final, style, styleIdx: STYLES.indexOf(style), gagPlan, ...analyze(d, fd), phase: 'wait', t: 0, i: 0, dab: 0, k: 0 };
   a.globalAlpha = 1; a.fillStyle = '#fbf8f0'; a.fillRect(0, 0, ART, ART);
-  P.mood = 0; SFX.ding(); say(fraseCon(item.name), 3.2);
+  P.mood = 0; SFX.ding(); say(item.vip && Math.random() < .6 ? pickFresh(VIP_FRASES, 'v', 2).replace('@N', '@' + short(item.name)) : fraseCon(item.name), 3.2);
 }
 
 function addRose(name) {
@@ -644,7 +644,7 @@ const RESP = [
 ];
 const RESP_OTRA = ['Eso no lo sé, nano. Yo de lo mío: pinceles, sal y paciencia.', 'A mi edad uno ya solo sabe que no sabe nada.', 'Esa pregunta parece de político: mucho ruido y ninguna respuesta.', 'Uy, pregúntaselo al loro, que sabe más que yo.', 'Eso me lo apunto, que ahora no me acuerdo ni de dónde dejé las gafas.'];
 // --- opiniones combinadas al terminar (reacción + comentario + coletilla): más de 100.000 combinaciones ---
-const recent = { a: [], b: [], c: [], pc: [], s: [] };
+const recent = { a: [], b: [], c: [], pc: [], s: [], v: [] };
 function pickFresh(arr, k, n = 8) { let i, tries = 0; do { i = Math.floor(Math.random() * arr.length); } while (recent[k].includes(i) && tries++ < 25); recent[k].push(i); if (recent[k].length > n) recent[k].shift(); return arr[i]; }
 function colorName([r, gg, b]) {
   const mx = Math.max(r, gg, b) / 255, mn = Math.min(r, gg, b) / 255, l = (mx + mn) / 2, d = mx - mn;
@@ -670,7 +670,8 @@ function opinion() {
   say(txt, clamp(txt.length / 12, 5, 11), parts);
 }
 const fraseCon = n => pickFresh(FRASES, 's', 10).replace('@N', '@' + short(n));
-const ME = /^\s*(m+e+|yo+(\s+yo+)*|a m[ií]+|p[ií]ntame)(\s|!|$)/i;
+const ME = { test: t => /^(m+e+|y+o+( y+o+)*|a m[ií]+|p[ií]ntame( porfa)?)$/.test(t.toLowerCase().replace(/[^a-zñáéíóú\s]/g, '').replace(/\s+/g, ' ').trim()) };   // solo "me" o "yo" como mensaje entero
+const VIP_FRASES = ['¡Gracias por seguirnos, @N! Vamos a pintarte.', '¡Gracias por seguir, @N! Te has ganado el primer puesto.', '@N, gracias por seguirnos. Este va con cariño.', '¡Gracias por el follow, @N! Vamos allá.'];
 // ---------- voz de Vicente (voz en español del propio ordenador, gratis) ----------
 const HAS_TTS = 'speechSynthesis' in window;
 let VOICE = null;
@@ -741,7 +742,7 @@ const speakingSoon = () => T < holdUntil || isTalking();
 
 // ---------- loro acompañante (Pepito): pide que sigan la cuenta ----------
 const LORO = { next: 25, say: null, sayT: 0 };
-const LORO_FRASES = ['¡Síguenos! ¡Síguenos!', '¡Dale a seguir y te pinta!', '¡Síguenos y sales en el cuadro!', '¡Seguid la cuenta, seguid la cuenta!', '¡Pepito quiere seguidores!', '¡Dale al corazón, dale al corazón!', '¡Escribe me en el chat y te pinta!'];
+const LORO_FRASES = ['¡Síguenos! ¡Síguenos!', '¡Dale a seguir y te pinta!', '¡Síguenos y sales en el cuadro!', '¡Seguid la cuenta, seguid la cuenta!', '¡Pepito quiere seguidores!', '¡Dale al corazón, dale al corazón!', '¡Escribe me o yo en el chat y te pinta!', '¡Síguenos y pasas el primero!'];
 function loroHabla(txt) { LORO.say = txt; LORO.sayT = 4.2; SFX.parrot(); setTimeout(() => speak(txt, { parrot: true }), 550); setTimeout(() => { if (LORO.say === txt) SFX.parrot(); }, 3000); }
 function updateLoro(dt) {
   if (LORO.sayT > 0) { LORO.sayT -= dt; if (LORO.sayT <= 0) LORO.say = null; }
@@ -907,6 +908,15 @@ function drawClothesline() {
 }
 
 // ---------- ayudante: cangrejo con cartel encima del lienzo ----------
+function drawSign() {   // cartel: qué hay que hacer para que te pinte
+  const x = 405, y = 390, w = 192, h = 58;
+  poly([[x + 26, y + h - 4], [x + 26, 458]], 5, '#8b5a2b', g, 4); poly([[x + w - 26, y + h - 4], [x + w - 26, 458]], 5, '#8b5a2b', g, 4);
+  rr(g, x, y, w, h, 8); fs('#c8925a', 3.5);
+  g.strokeStyle = 'rgba(90,50,20,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 6, y + h / 2); g.lineTo(x + w - 6, y + h / 2); g.stroke();
+  g.fillStyle = '#2b1d14'; g.textAlign = 'center';
+  fitFont('✍️ Escribe ME o YO', w - 16, 24); g.fillText('✍️ Escribe ME o YO', x + w / 2, y + 24);
+  fitFont('⭐ Síguenos: ¡pasas 1º!', w - 16, 22); g.fillText('⭐ Síguenos: ¡pasas 1º!', x + w / 2, y + 50);
+}
 function drawHelper() {
   const D = dance.t > 0, x = 655 + (D ? Math.sin(T * 6) * 20 : 0), y = 450 - (D ? Math.abs(Math.sin(T * 9)) * 10 : 0);
   const sy = y - 62 + Math.sin(T * 3) * 3;
@@ -922,7 +932,7 @@ function drawHelper() {
 // ---------- cola de seguidores (muñequitos con su foto de perfil como cabeza) ----------
 const SLOTS = [[236, 805], [172, 800], [112, 795], [52, 790], [40, 690], [100, 686], [160, 682], [220, 688]];
 const leavers = [];
-function enqueue(name, img) {
+function enqueue(name, img, vip = false) {   // vip = te ha seguido: se cuela delante
   const th = document.createElement('canvas'); th.width = th.height = 64; const t = th.getContext('2d');
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.max(64 / iw, 64 / ih);
   t.drawImage(img, (64 - iw * k) / 2, (64 - ih * k) / 2, iw * k, ih * k);
@@ -940,7 +950,8 @@ function enqueue(name, img) {
     for (let y = 0; y < 63; y++) for (let x = 0; x < 63; x++) { const i = (y * 64 + x) * 4, L0 = ad[i] + ad[i + 1] + ad[i + 2]; edge += (Math.abs(ad[i + 4] + ad[i + 5] + ad[i + 6] - L0) + Math.abs(ad[i + 256] + ad[i + 257] + ad[i + 258] - L0)) / 3; }
     edge /= 63 * 63;
   } catch (e) { }
-  queue.push({ name, img, thumb: th, col, avg, lum, sat, edge, x: -60, y: 790, ph: rnd(0, 6), moving: true });
+  const item = { name, img, thumb: th, col, avg, lum, sat, edge, vip, x: -60, y: 790, ph: rnd(0, 6), moving: true };
+  if (vip) { let i = 0; while (i < queue.length && queue[i].vip) i++; queue.splice(i, 0, item); } else queue.push(item);
   SFX.pop();
 }
 function walkTo(f, x, y, dt) {
@@ -972,6 +983,7 @@ function follower(f) {
   g.save(); g.beginPath(); g.arc(0, hy, 30, 0, Math.PI * 2); g.clip(); g.drawImage(f.thumb, -30, hy - 30, 60, 60); g.restore();
   g.beginPath(); g.arc(0, hy, 31, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
   g.beginPath(); g.arc(0, hy, 34, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = OUT; g.stroke();
+  if (f.vip && !f.leaving) { g.font = '22px sans-serif'; g.textAlign = 'center'; g.fillText('⭐', 26, hy - 24); }
   if (f.leaving) { g.font = '28px sans-serif'; g.textAlign = 'center'; g.fillText('❤️', 0, hy - 42); }
   g.restore();
 }
@@ -1358,7 +1370,7 @@ function drawBubble() {
   const lines = []; let cur = '';
   for (const w of txt.split(' ')) { const t2 = cur ? cur + ' ' + w : w; if (cur && g.measureText(t2).width > 300) { lines.push(cur); cur = w; } else cur = t2; }
   if (cur) lines.push(cur);
-  const lh = fsz + 6, bx = 180, bw = 330, bh = 26 + Math.min(lines.length, 5) * lh, by = 448 - bh;
+  const lh = fsz + 6, bx = 20, bw = 330, bh = 26 + Math.min(lines.length, 5) * lh, by = 448 - bh;
   rr(g, bx, by, bw, bh, 20); fs('#fff', 4);
   g.beginPath(); g.moveTo(290, 446); g.lineTo(316, 446); g.lineTo(334, 482); g.closePath(); g.fillStyle = '#fff'; g.fill();
   g.beginPath(); g.moveTo(290, 446); g.lineTo(334, 482); g.lineTo(316, 446); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke();
@@ -1380,7 +1392,7 @@ function draw() {
   drawSea();
   for (const o of PEOPLE) person(o);
   drawClothesline(); drawCrowd();
-  drawEasel(); drawRoulette(); drawHelper(); drawPainter(); drawRightArm(); drawGagFx();
+  drawEasel(); drawRoulette(); drawSign(); drawHelper(); drawPainter(); drawRightArm(); drawGagFx();
   drawLight(L);
   drawStyleTag(); drawBubble(); drawLoroBubble(); drawLift();
   g.restore();
@@ -1415,8 +1427,8 @@ function fakeAvatar() {
 const NAMES = ['lucia_23', 'elgamer_pro', 'marta.art', 'dani_fps', 'sofi.lov', 'pablito99', 'nerea_dance', 'alex.memes', 'carla_x', 'tito_live'];
 const nameIn = document.getElementById('name');
 const getName = () => (nameIn.value.trim().replace(/^@/, '') || pick(NAMES));
-document.getElementById('test').onclick = () => enqueue(getName(), fakeAvatar());
-document.getElementById('test3').onclick = () => { for (let i = 0; i < 3; i++) enqueue(pick(NAMES), fakeAvatar()); };
+document.getElementById('test').onclick = () => enqueue(getName(), fakeAvatar(), true);
+document.getElementById('test3').onclick = () => { for (let i = 0; i < 3; i++) enqueue(pick(NAMES), fakeAvatar(), true); };
 document.getElementById('rose').onclick = () => addRose(getName());
 document.getElementById('snd').onclick = () => setMuted(!muted);
 if (params.has('obs')) setMuted(false);
@@ -1432,7 +1444,7 @@ document.getElementById('gagb').onclick = e => { forceGag = GAGS[gi++ % GAGS.len
    // en OBS / LIVE Studio el sonido arranca solo
 document.getElementById('file').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
-  const img = new Image(); img.onload = () => enqueue(getName(), img); img.src = URL.createObjectURL(f);
+  const img = new Image(); img.onload = () => enqueue(getName(), img, true); img.src = URL.createObjectURL(f);
   e.target.value = '';
 };
 </script>
