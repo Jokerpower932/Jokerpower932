@@ -1,0 +1,9 @@
+FOTOS LISTAS PARA VINTED · regalo de Jada Vintage
+
+1. Copia la carpeta "fotos-vinted" dentro de tu proyecto, en: .claude/skills/fotos-vinted/
+2. Crea la carpeta "fotos-crudas" y dentro una carpeta por prenda (ej: fotos-crudas/levis-501-azul/).
+3. Mete ahí las fotos tal cual salen del móvil.
+4. Abre Claude Code y escribe: "procesa mis fotos".
+5. En "fotos-listas" tendrás las fotos recortadas, con buena luz, la portada y un borrador del anuncio.
+
+Tus fotos originales no se tocan nunca.
