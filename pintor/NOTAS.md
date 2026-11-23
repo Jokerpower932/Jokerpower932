@@ -18,5 +18,6 @@
 - v18: clips en Opus 12k (ogg) para que la página pese ~1,45 MB (con 4 MB la vista previa no cargaba).
 - v19: rosa = bola de discoteca + luces, sin voz ni cosas cayendo. Volumen fijo 0.3 + compresor (sin barrita). Frases sin suponer cara/género; opinión según la imagen (detalle, colores, oscura...). Loro y Vicente por turnos. 105.400 combinaciones.
 - v20: cabeza se gira (flip) para mirar al modelo mientras pinta (P.turn). Loro: graznido sintetizado SFX.parrot y frases sin "Rrrr/Cuac". Nombres solo con server (Piper).
+- v21: solo "me"/"yo" (mensaje entero) mete en cola. Cartel encima del lienzo (Escribe ME o YO / Síguenos: pasas 1º). Seguidores = vip: ⭐, se cuelan delante, VIP_FRASES de gracias. Bocadillo de Vicente movido a x=20.
 - Pendiente: conectar con el LIVE real (tiktok-live-connector en el PC), instrucciones para TikTok LIVE Studio.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.
