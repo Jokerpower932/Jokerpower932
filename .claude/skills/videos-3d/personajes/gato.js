@@ -4,11 +4,11 @@ function crearGato() {
   const g = new THREE.Group(), cuerpo = new THREE.Group(); g.add(cuerpo);
 
   // --- cuerpo sentado
-  const torso = esfera(0.24, NEG, 0.007, 40); torso.scale.set(1, 1.22, 0.9); torso.position.set(0, 0.3, 0); cuerpo.add(torso);
-  const pecho = esfera(0.13, NEG, 0.005); pecho.scale.set(1, 1.1, 0.6); pecho.position.set(0, 0.42, 0.14); cuerpo.add(pecho);
+  const torso = esfera(0.2, NEG, 0.007, 40); torso.scale.set(0.85, 1.45, 0.8); torso.position.set(0, 0.3, 0); cuerpo.add(torso);
+  const pecho = esfera(0.1, NEG, 0.005); pecho.scale.set(1, 1.2, 0.6); pecho.position.set(0, 0.42, 0.12); cuerpo.add(pecho);
   for (const s of [-1, 1]) {
-    const m = esfera(0.14, NEG, 0.007); m.scale.set(0.8, 0.75, 1.1); m.position.set(0.15 * s, 0.1, 0.05); cuerpo.add(m);
-    const pie = esfera(0.07, NEG, 0.005); pie.scale.set(0.9, 0.6, 1.4); pie.position.set(0.17 * s, 0.03, 0.2); cuerpo.add(pie);
+    const m = esfera(0.11, NEG, 0.007); m.scale.set(0.7, 0.75, 1.1); m.position.set(0.12 * s, 0.09, 0.04); cuerpo.add(m);
+    const pie = esfera(0.055, NEG, 0.005); pie.scale.set(0.9, 0.6, 1.4); pie.position.set(0.13 * s, 0.03, 0.16); cuerpo.add(pie);
   }
   // --- cola
   const cola = new THREE.Group(); cola.position.set(0, 0.08, -0.18); cuerpo.add(cola);
@@ -17,32 +17,32 @@ function crearGato() {
   const punta = esfera(0.045, NEG, 0.005); punta.position.set(0.3, 0.48, 0.02); cola.add(punta);
 
   // --- collar + medalla J
-  const collar = malla(new THREE.TorusGeometry(0.168, 0.024, 12, 40), 0xc4141f, 0.004);
+  const collar = malla(new THREE.TorusGeometry(0.13, 0.021, 12, 40), 0xc4141f, 0.004);
   collar.rotation.x = Math.PI / 2 - 0.12; collar.scale.set(1, 0.92, 1); collar.position.set(0, 0.5, 0.01); cuerpo.add(collar);
   const lzJ = lienzo(128, 128, (c) => {
     c.fillStyle = "#e2b33a"; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill();
     c.strokeStyle = "#9b7418"; c.lineWidth = 8; c.stroke();
     c.fillStyle = "#6b4c0c"; c.font = "900 84px Inter"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("J", 64, 70);
   }); lzJ.pinta({});
-  const medalla = new THREE.Group(); medalla.position.set(0, 0.445, 0.205); medalla.rotation.x = -0.2; cuerpo.add(medalla);
+  const medalla = new THREE.Group(); medalla.position.set(0, 0.445, 0.19); medalla.rotation.x = -0.2; cuerpo.add(medalla);
   const disco = malla(new THREE.CylinderGeometry(0.042, 0.042, 0.01, 32), 0xe2b33a, 0.003); disco.rotation.x = Math.PI / 2; medalla.add(disco);
   const caraJ = new THREE.Mesh(new THREE.CircleGeometry(0.041, 32), new THREE.MeshBasicMaterial({ map: lzJ.tex })); caraJ.position.z = 0.0055; medalla.add(caraJ);
 
   // --- patas delanteras (brazos)
   const brazos = [-1, 1].map(s => {
-    const b = extremidad(0.055, NEG, 0.005); cuerpo.add(b);
-    const hombro = esfera(0.075, NEG, 0.005); hombro.position.set(0.14 * s, 0.4, 0.08); cuerpo.add(hombro);
-    const pata = esfera(0.065, NEG, 0.005); pata.scale.set(1, 0.7, 1.2); cuerpo.add(pata);
+    const b = extremidad(0.044, NEG, 0.005); cuerpo.add(b);
+    const hombro = esfera(0.058, NEG, 0.005); hombro.position.set(0.11 * s, 0.42, 0.06); cuerpo.add(hombro);
+    const pata = esfera(0.055, NEG, 0.005); pata.scale.set(1, 0.7, 1.2); cuerpo.add(pata);
     return { s, b, hombro, pata };
   });
 
   // --- cabeza
   const cabeza = new THREE.Group(); cabeza.position.set(0, 0.7, 0.02); cuerpo.add(cabeza);
-  const craneo = esfera(0.24, NEG, 0.007, 48); craneo.scale.set(1.08, 0.95, 0.95); cabeza.add(craneo);
+  const craneo = esfera(0.24, NEG, 0.007, 48); craneo.scale.set(1.0, 0.92, 0.92); cabeza.add(craneo);
   for (const s of [-1, 1]) {
-    const mej = esfera(0.11, NEG, 0.005); mej.scale.set(1.1, 0.8, 0.9); mej.position.set(0.13 * s, -0.08, 0.1); cabeza.add(mej);
+    const mej = esfera(0.08, NEG, 0.005); mej.scale.set(1, 0.75, 0.85); mej.position.set(0.12 * s, -0.085, 0.09); cabeza.add(mej);
   }
-  const hocico = esfera(0.085, NEG, 0.004); hocico.scale.set(1.25, 0.8, 0.8); hocico.position.set(0, -0.085, 0.17); cabeza.add(hocico);
+  const hocico = esfera(0.085, NEG, 0.004); hocico.scale.set(1.25, 0.8, 0.8); hocico.position.set(0, -0.085, 0.16); cabeza.add(hocico);
   const orejas = [-1, 1].map(s => {
     const o = new THREE.Group(); o.position.set(0.15 * s, 0.17, -0.01); o.rotation.z = -0.38 * s; cabeza.add(o);
     const cono = malla(new THREE.ConeGeometry(0.1, 0.22, 28), NEG, 0.005); cono.position.y = 0.08; o.add(cono);
@@ -69,19 +69,19 @@ function crearGato() {
   }
   const ojos = [-1, 1].map(s => {
     const lz = lienzo(128, 144, dibujaOjo);
-    const p = placa(0.13, 0.146, lz); p.position.set(0.095 * s, 0.025, 0.214); p.rotation.y = 0.42 * s; cabeza.add(p);
+    const p = placa(0.13, 0.146, lz); p.position.set(0.095 * s, 0.025, 0.205); p.rotation.y = 0.42 * s; cabeza.add(p);
     return { s, lz, p };
   });
   // gafas doradas
   const ORO = 0xd8a92e;
   for (const o of ojos) {
     const aro = malla(new THREE.TorusGeometry(0.074, 0.0075, 10, 40), ORO, 0.003);
-    aro.position.set(0.105 * o.s, 0.025, 0.245); aro.rotation.y = 0.38 * o.s; cabeza.add(aro);
+    aro.position.set(0.103 * o.s, 0.025, 0.236); aro.rotation.y = 0.38 * o.s; cabeza.add(aro);
     const patilla = extremidad(0.005, ORO, 0.002); cabeza.add(patilla);
-    patilla.colocar(new THREE.Vector3(0.17 * o.s, 0.03, 0.2), new THREE.Vector3(0.235 * o.s, 0.05, -0.02));
+    patilla.colocar(new THREE.Vector3(0.168 * o.s, 0.03, 0.19), new THREE.Vector3(0.22 * o.s, 0.05, -0.02));
   }
   const puente = extremidad(0.006, ORO, 0.002); cabeza.add(puente);
-  puente.colocar(new THREE.Vector3(-0.034, 0.045, 0.262), new THREE.Vector3(0.034, 0.045, 0.262));
+  puente.colocar(new THREE.Vector3(-0.034, 0.045, 0.252), new THREE.Vector3(0.034, 0.045, 0.252));
 
   // boca + nariz: placa con textura
   function dibujaBoca(c, e, W, H) {
@@ -107,12 +107,12 @@ function crearGato() {
     }
   }
   const lzB = lienzo(160, 128, dibujaBoca);
-  const boca = placa(0.13, 0.104, lzB); boca.position.set(0, -0.075, 0.246); cabeza.add(boca);
+  const boca = placa(0.13, 0.104, lzB); boca.position.set(0, -0.075, 0.236); cabeza.add(boca);
   // bigotes
   const BIG = new THREE.MeshBasicMaterial({ color: 0xcfc9da });
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
     const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0012, 0.2, 5), BIG);
-    b.position.set(0.17 * s, -0.08 + k * 0.022 - 0.02, 0.17); b.rotation.z = Math.PI / 2 + s * (0.18 - k * 0.15); b.rotation.y = -0.35 * s;
+    b.position.set(0.16 * s, -0.08 + k * 0.022 - 0.02, 0.16); b.rotation.z = Math.PI / 2 + s * (0.18 - k * 0.15); b.rotation.y = -0.35 * s;
     cabeza.add(b);
   }
 
