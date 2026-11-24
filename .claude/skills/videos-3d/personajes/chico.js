@@ -1,6 +1,6 @@
 // JUAN: pelo castaño corto, ojos castaños, gafas negras, perilla pequeña y bigote. Sudadera con capucha y vaqueros.
 function crearChico() {
-  const PIEL = 0xf0c29e, PELO = 0x5a3920, SUD = 0x4f6d3c, VAQ = 0x3d5e8f, NEGRO = 0x18161c;
+  const PIEL = 0xf0c29e, PELO = 0x5a3920, SUD = 0x1f7566, VAQ = 0x243049, NEGRO = 0x18161c;
   const g = new THREE.Group(), cuerpo = new THREE.Group(); g.add(cuerpo);
 
   // piernas y zapatillas
@@ -21,7 +21,7 @@ function crearChico() {
   // torso (sudadera)
   const pecho = new THREE.Group(); cuerpo.add(pecho);
   const torso = malla(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), SUD, 0.007); torso.scale.set(1.08, 1, 0.72); torso.position.y = 1.2; pecho.add(torso);
-  const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x46632f, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo);
+  const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x1a6457, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo);
   const capucha = malla(new THREE.TorusGeometry(0.1, 0.045, 12, 28), SUD, 0.006); capucha.position.set(0, 1.47, -0.085); capucha.rotation.x = 1.15; capucha.scale.set(1.15, 1, 1); pecho.add(capucha);
   for (const s of [-1, 1]) {
     const cordon = extremidad(0.006, 0xf2f2f2, 0.002); pecho.add(cordon);
@@ -102,7 +102,7 @@ function crearChico() {
     const hombro = esfera(0.072, SUD, 0.006); hombro.position.set(0.2 * s, 1.4, 0); pecho.add(hombro);
     const sup = extremidad(0.058, SUD, 0.006), inf = extremidad(0.052, SUD, 0.006); pecho.add(sup, inf);
     const codo = esfera(0.058, SUD, 0.005); pecho.add(codo);
-    const puno = malla(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18), 0x46632f, 0.003); pecho.add(puno);
+    const puno = malla(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18), 0x1a6457, 0.003); pecho.add(puno);
     const mano = esfera(0.05, PIEL, 0.005); mano.scale.set(0.9, 1.15, 0.8); pecho.add(mano);
     return { s, hombro, sup, inf, codo, puno, mano };
   });
