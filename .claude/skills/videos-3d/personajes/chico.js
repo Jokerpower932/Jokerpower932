@@ -22,7 +22,7 @@ function crearChico() {
   const pecho = new THREE.Group(); cuerpo.add(pecho);
   const torso = malla(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), SUD, 0.007); torso.scale.set(1.08, 1, 0.72); torso.position.y = 1.2; pecho.add(torso);
   const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x1a6457, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo);
-  const capucha = malla(new THREE.TorusGeometry(0.1, 0.045, 12, 28), SUD, 0.006); capucha.position.set(0, 1.47, -0.085); capucha.rotation.x = 1.15; capucha.scale.set(1.15, 1, 1); pecho.add(capucha);
+  const capucha = malla(new THREE.TorusGeometry(0.085, 0.032, 12, 28), SUD, 0.005); capucha.position.set(0, 1.47, -0.105); capucha.rotation.x = 1.25; capucha.scale.set(1.05, 1, 1); pecho.add(capucha);
   // z de la parte delantera de la sudadera en (x, y) (cápsula r=0.19, mitad recta 0.38, centro 1.2, escala 1.08/1/0.72)
   function superficieTorso(x, y) {
     const dy = Math.max(0, Math.abs(y - 1.2) - 0.19), r = Math.sqrt(Math.max(0, 0.0361 - dy * dy));
@@ -52,10 +52,12 @@ function crearChico() {
   const logo = placa(0.12, 0.06, lzLogo); logo.position.set(0, 1.28, 0.142); logo.visible = false; pecho.add(logo);
 
   // cuello y cabeza
-  const cuello = malla(new THREE.CylinderGeometry(0.036, 0.04, 0.16, 20), PIEL, 0.004); cuello.position.y = 1.55; pecho.add(cuello);
+  const cuello = malla(new THREE.CylinderGeometry(0.032, 0.036, 0.16, 20), PIEL, 0.004); cuello.position.y = 1.55; pecho.add(cuello);
   const cabeza = new THREE.Group(); cabeza.position.set(0, 1.68, 0); cabeza.scale.setScalar(1.22); pecho.add(cabeza);
-  const craneo = esfera(0.13, PIEL, 0.006, 40); craneo.scale.set(0.92, 1.08, 0.98); cabeza.add(craneo);
-  const menton = esfera(0.075, PIEL, 0.004); menton.scale.set(1.1, 0.8, 0.9); menton.position.set(0, -0.085, 0.05); cabeza.add(menton);
+  const craneo = esfera(0.13, PIEL, 0.006, 40); craneo.scale.set(0.9, 1.1, 0.98);
+  // mandíbula estrecha hacia la barbilla
+  const mand = malla(new THREE.CylinderGeometry(0.1, 0.045, 0.1, 28), PIEL, 0.004); mand.scale.z = 0.95; mand.position.set(0, -0.07, 0.02); cabeza.add(mand); cabeza.add(craneo);
+  const menton = esfera(0.042, PIEL, 0.004); menton.scale.set(1.0, 0.85, 0.9); menton.position.set(0, -0.105, 0.065); cabeza.add(menton);
   for (const s of [-1, 1]) { const o = esfera(0.03, PIEL, 0.004); o.scale.set(0.5, 1, 0.8); o.position.set(0.118 * s, 0, -0.005); cabeza.add(o); }
   const nariz = esfera(0.021, 0xe8b08a, 0.004); nariz.scale.set(0.85, 1, 1.15); nariz.position.set(0, -0.015, 0.128); cabeza.add(nariz);
   // pelo corto
@@ -97,7 +99,7 @@ function crearChico() {
   for (const s of [-1, 1]) {
     const b = esfera(0.024, PELO, 0.003); b.scale.set(1.25, 0.42, 0.6); b.position.set(0.02 * s, -0.047, 0.124); b.rotation.z = -0.25 * s; cabeza.add(b);
   }
-  const perilla = esfera(0.022, PELO, 0.003); perilla.scale.set(1, 1.05, 0.65); perilla.position.set(0, -0.112, 0.103); cabeza.add(perilla);
+  const perilla = esfera(0.014, PELO, 0.002); perilla.scale.set(1.1, 1.2, 0.6); perilla.position.set(0, -0.122, 0.098); cabeza.add(perilla);
   // boca
   function dibujaBoca(c, e, W, H) {
     const cx = W / 2, cy = H * 0.4, ab = e.ab, w = 24 + e.ancho * 10;
