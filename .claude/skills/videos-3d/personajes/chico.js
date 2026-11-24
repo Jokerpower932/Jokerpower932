@@ -32,7 +32,7 @@ function crearChico() {
   const lzCinta = lienzo(32, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#d81f2a"; c.fillRect(0, i * 8, 32, 8); } });
   lzCinta.pinta({}); lzCinta.tex.wrapT = THREE.RepeatWrapping; lzCinta.tex.repeat.set(1, 3);
   for (const s of [-1, 1]) {
-    const pts = [[0.043, 1.6, -0.012], [0.05, 1.575, 0.015], [0.066, 1.53, 0], [0.07, 1.47, 0], [0.058, 1.39, 0], [0.036, 1.31, 0], [0.014, 1.275, 0]].map(([x, y, z]) => {
+    const pts = [[0.058, 1.6, -0.012], [0.062, 1.575, 0.015], [0.066, 1.53, 0], [0.07, 1.47, 0], [0.058, 1.39, 0], [0.036, 1.31, 0], [0.014, 1.275, 0]].map(([x, y, z]) => {
       if (y < 1.575) z = superficieTorso(x, y) + 0.009;
       return new THREE.Vector3(x * s, y, z);
     });
@@ -52,13 +52,13 @@ function crearChico() {
   const logo = placa(0.12, 0.06, lzLogo); logo.position.set(0, 1.28, 0.142); logo.visible = false; pecho.add(logo);
 
   // cuello y cabeza
-  const cuello = malla(new THREE.CylinderGeometry(0.032, 0.036, 0.26, 20), PIEL, 0.004); cuello.position.y = 1.6; pecho.add(cuello);
-  const cabeza = new THREE.Group(); cabeza.position.set(0, 1.79, 0); cabeza.scale.setScalar(1.22); pecho.add(cabeza);
+  const cuello = malla(new THREE.CylinderGeometry(0.048, 0.054, 0.22, 24), PIEL, 0.004); cuello.position.y = 1.58; pecho.add(cuello);
+  const cabeza = new THREE.Group(); cabeza.position.set(0, 1.75, 0); cabeza.scale.setScalar(1.18); pecho.add(cabeza);
   // cabeza en forma de huevo: ancha arriba y la barbilla fina (sin papada)
   const geoCab = new THREE.SphereGeometry(0.13, 44, 32), pos = geoCab.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i), k = y < 0 ? 1 - 0.42 * Math.pow(-y / 0.13, 1.4) : 1;
-    pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * (y < 0 ? 1 - 0.18 * Math.pow(-y / 0.13, 1.6) : 1) + (y < 0 ? 0.02 * (-y / 0.13) : 0));
+    const y = pos.getY(i), k = y < 0 ? 1 - 0.24 * Math.pow(-y / 0.13, 1.8) : 1;
+    pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * (y < 0 ? 1 - 0.1 * Math.pow(-y / 0.13, 1.8) : 1) + (y < 0 ? 0.012 * (-y / 0.13) : 0));
   }
   geoCab.computeVertexNormals();
   const craneo = malla(geoCab, PIEL, 0.006); craneo.scale.set(0.92, 1.12, 0.98); cabeza.add(craneo);
@@ -103,7 +103,7 @@ function crearChico() {
   for (const s of [-1, 1]) {
     const b = esfera(0.024, PELO, 0.003); b.scale.set(1.25, 0.42, 0.6); b.position.set(0.02 * s, -0.047, 0.124); b.rotation.z = -0.25 * s; cabeza.add(b);
   }
-  const perilla = esfera(0.014, PELO, 0.002); perilla.scale.set(1.1, 1.2, 0.6); perilla.position.set(0, -0.12, 0.086); cabeza.add(perilla);
+  const perilla = esfera(0.014, PELO, 0.002); perilla.scale.set(1.1, 1.2, 0.6); perilla.position.set(0, -0.122, 0.096); cabeza.add(perilla);
   // boca
   function dibujaBoca(c, e, W, H) {
     const cx = W / 2, cy = H * 0.4, ab = e.ab, w = 24 + e.ancho * 10;
@@ -124,7 +124,7 @@ function crearChico() {
 
   // brazos
   const brazos = [-1, 1].map(s => {
-    const hombro = esfera(0.072, SUD, 0.006); hombro.position.set(0.2 * s, 1.4, 0); pecho.add(hombro);
+    const hombro = esfera(0.062, SUD, 0.006); hombro.position.set(0.195 * s, 1.37, 0); pecho.add(hombro);
     const sup = extremidad(0.058, SUD, 0.006), inf = extremidad(0.052, SUD, 0.006); pecho.add(sup, inf);
     const codo = esfera(0.058, SUD, 0.005); pecho.add(codo);
     const puno = malla(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18), 0x1a6457, 0.003); pecho.add(puno);
@@ -182,5 +182,5 @@ function crearChico() {
       brazo(b, codo, mano);
     });
   }
-  return { g, cabeza, actualizar, objMano, alturaCabeza: 1.79 };
+  return { g, cabeza, actualizar, objMano, alturaCabeza: 1.75 };
 }
