@@ -15,6 +15,7 @@
   button, label.btn { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:10px 14px; font-weight:700; font-size:15px; cursor:pointer; }
   label.btn input { display:none; }
   .vol { display:flex; align-items:center; gap:6px; font-weight:700; }
+  select { padding:10px; border-radius:10px; border:0; font-size:15px; font-weight:700; }
   input[type=text] { padding:10px; border-radius:10px; border:0; font-size:15px; width:140px; }
   body.obs #panel { display:none; }
   body.obs { background:transparent; }
@@ -24,6 +25,9 @@
 <div id="wrap">
   <div id="stage"><canvas id="c"></canvas></div>
   <div id="panel">
+    <select id="vidsel"></select>
+    <button id="vidrec">🎬 Grabar vídeo</button>
+    <label class="btn">🖼️ Fotos para vídeo<input type="file" id="vidfotos" accept="image/*" multiple></label>
     <input type="text" id="name" placeholder="@nombre">
     <button id="test">➕ Seguidor de prueba</button>
     <button id="test3">x3 de golpe</button>
@@ -824,7 +828,7 @@ function updateExtras(dt) {
   for (let i = hearts.length - 1; i >= 0; i--) if (hearts[i].t > 2.2) hearts.splice(i, 1);
   if (COMMENTS[0]) { COMMENTS[0].t += dt; if (COMMENTS[0].t > 3.5) COMMENTS.shift(); }
   if (P.say) { P.say.t -= dt; if (P.say.t <= 0) P.say = null; }
-  askTick(); updateLoro(dt);
+  askTick(); updateLoro(dt); videoTick();
 }
 const disco = { k: 0 };
 function drawDisco() {   // bola de discoteca y luces de colores mientras bailan
@@ -951,7 +955,7 @@ function drawHelper() {
 }
 
 // ---------- regalos grandes: escenas especiales y universos ----------
-const RAPIDO = params.has('rapido') ? .1 : 1;   // ?rapido = escenas cortas para probar
+let RAPIDO = params.has('rapido') ? .1 : 1;   // ?rapido = escenas cortas para probar
 const LOOK = { nombre: 'Vicente', origen: 'Torrevieja', personalidad: '', piel: '#d79b6a', camisa: '#fbf7ee', pantalon: '#1d3557', sombrero: 'paja', colorSombrero: '#e9c46a', bigote: true };
 const WORLD = { n: 1, hue: 0 };
 let bgAlt = null;
@@ -1249,7 +1253,7 @@ function drawPaseantes() {
 }
 
 // ---------- GALAXIA: cohete, viaje y retrato con láser en una roca lunar ----------
-const LK2 = () => RAPIDO < 1 ? .3 : 1;
+const LK2 = () => params.has('rapido') ? .3 : 1;
 const ease = p => p * p * (3 - 2 * p);
 function updateLuna(dt) {
   const k = LK2(), t = SC.t / k;
@@ -1572,6 +1576,73 @@ function drawHatExtra() {
   return false;
 }
 Object.assign(SFX, { plane() { if (!live()) return; const t = AC.currentTime; const fl = noise(t, 5, { f: 260, q: 1.5, vol: .05, attack: 1 }); fl.frequency.linearRampToValueAtTime(420, t + 4); } });
+
+// ---------- MODO VÍDEO: graba vídeos cortos del pintor para subir a TikTok ----------
+const REC = { on: false, t0: 0, esc: '', rec: null, chunks: [], ending: null, fotos: [], fi: 0, rapidoAntes: 1 };
+const VIDEOS = {
+  retrato: { n: '🎨 1 retrato', rap: 1, run() { enqueue(pick(NAMES), vidImg(), true); } },
+  tres: { n: '🎨 3 retratos', rap: 1, run() { for (let i = 0; i < 3; i++) enqueue(pick(NAMES), vidImg(), true); } },
+  rosa: { n: '🌹 Rosa (discoteca)', rap: 1, run() { addRose(pick(NAMES), 3); } },
+  donut: { n: '🍩 Donut', rap: .2, run() { giftReward({ name: pick(NAMES), coins: 30, imgP: Promise.resolve(vidImg()) }); } },
+  mural: { n: '🫶 Mural gigante', rap: .25, run() { giftReward({ name: pick(NAMES), coins: 100, imgP: Promise.resolve(vidImg()) }); } },
+  galaxia: { n: '🚀 Galaxia (cohete y luna)', rap: .35, run() { giftReward({ name: pick(NAMES), coins: 1000, imgP: Promise.resolve(vidImg()) }); } },
+  leon: { n: '🦁 León (vuelta al mundo)', rap: .2, run() { giftReward({ name: pick(NAMES), coins: 29999, imgP: Promise.resolve(vidImg()) }); } },
+  universo: { n: '🪐 Universo (big bang)', rap: 1, run() { giftReward({ name: pick(NAMES), coins: 34999, imgP: Promise.resolve(vidImg()) }); } },
+};
+function vidImg() { if (REC.fotos.length) return REC.fotos[REC.fi++ % REC.fotos.length]; return fakeAvatar(); }
+function pickMime() {
+  for (const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'])
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+function startRec(esc) {
+  if (REC.on || !window.MediaRecorder) return;
+  setMuted(false);
+  const tracks = [...c.captureStream(30).getVideoTracks()];
+  if (AC && master) { const dest = AC.createMediaStreamDestination(); master.connect(dest); REC.dest = dest; tracks.push(...dest.stream.getAudioTracks()); }
+  REC.mime = pickMime();
+  REC.rec = new MediaRecorder(new MediaStream(tracks), REC.mime ? { mimeType: REC.mime, videoBitsPerSecond: 4000000 } : undefined);
+  REC.chunks = []; REC.rec.ondataavailable = e => { if (e.data.size) REC.chunks.push(e.data); };
+  REC.rec.onstop = () => {
+    const blob = new Blob(REC.chunks, { type: REC.mime || 'video/webm' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `pintor-${REC.esc}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${(REC.mime || '').includes('mp4') ? 'mp4' : 'webm'}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (REC.dest) try { master.disconnect(REC.dest); } catch (e) { }
+    REC.lastSize = blob.size;
+  };
+  REC.rec.start(1000); REC.on = true; REC.t0 = T; REC.esc = esc; REC.ending = null; REC.started = false;
+  REC.rapidoAntes = RAPIDO; RAPIDO = VIDEOS[esc].rap;
+  setTimeout(() => { VIDEOS[esc].run(); REC.started = true; }, 2500);   // 2,5 s de entrada con el título
+  vidBtn();
+}
+function stopRec() { if (!REC.on) return; REC.on = false; RAPIDO = REC.rapidoAntes; try { REC.rec.stop(); } catch (e) { } vidBtn(); }
+function videoTick() {
+  if (!REC.on || !REC.started) return;
+  const quieto = !job && !SC && !SCQ.length && !queue.length && dance.t <= 0 && !speakingSoon();
+  if (quieto && REC.ending == null) REC.ending = T;
+  if (!quieto && REC.ending != null && T - REC.ending < .5) REC.ending = null;
+  if (REC.ending != null && T - REC.ending > 3.5) stopRec();
+  if (T - REC.t0 > 240) stopRec();   // seguridad: 4 minutos como mucho
+}
+function bigText(t, y, size, col) {
+  g.textAlign = 'center'; fitFont(t, 640, size); g.lineWidth = 10; g.strokeStyle = '#1b1430'; g.strokeText(t, 360, y); g.fillStyle = col; g.fillText(t, 360, y);
+}
+function drawVideoOverlay() {
+  if (!REC.on) return;
+  const t = T - REC.t0;
+  if (t < 3.2) {
+    const a = Math.min(1, t * 3, (3.2 - t) * 3); g.globalAlpha = a;
+    bigText('Pinto tu foto de perfil 🎨', 560, 58, '#ffd23f'); bigText('en directo', 630, 46, '#fff');
+    g.globalAlpha = 1;
+  }
+  if (REC.ending != null) {
+    const a = Math.min(1, (T - REC.ending) * 2.5); g.globalAlpha = a;
+    g.fillStyle = 'rgba(20,10,40,.55)'; g.fillRect(0, 0, W, H);
+    bigText('Escribe ME en mi directo ✍️', 560, 50, '#ffd23f'); bigText('y te pinto 🎨', 630, 50, '#fff'); bigText('Sígueme y pasas primero ⭐', 720, 40, '#7bd3ff');
+    g.globalAlpha = 1;
+  }
+}
+function vidBtn() { const b = document.getElementById('vidrec'); if (b) b.textContent = REC.on ? '⏹ Grabando… (pulsa para parar)' : '🎬 Grabar vídeo'; }
 
 // ---------- cola de seguidores (muñequitos con su foto de perfil como cabeza) ----------
 const SLOTS = [[236, 805], [172, 800], [112, 795], [52, 790], [40, 690], [100, 686], [160, 682], [220, 688]];
@@ -2075,6 +2146,7 @@ function draw() {
   g.restore();
   drawDisco(); drawTopUI(); drawHearts(); drawParts();
   if (!LITE) { g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(paper, 0, 0); g.restore(); }
+  drawVideoOverlay();
 }
 
 let last = performance.now();
@@ -2164,6 +2236,9 @@ if (params.has('editor')) {   // editor del pintor (para el que regale un Univer
     if (serverVoice) fetch('/config', { method: 'POST', body: JSON.stringify({ look }) });
   };
 }
+const vidsel = document.getElementById('vidsel'); for (const [k, v] of Object.entries(VIDEOS)) vidsel.add(new Option(v.n, k));
+document.getElementById('vidrec').onclick = () => REC.on ? stopRec() : startRec(vidsel.value);
+document.getElementById('vidfotos').onchange = e => { REC.fotos = []; REC.fi = 0; for (const f of e.target.files) { const im = new Image(); im.onload = () => REC.fotos.push(im); im.src = URL.createObjectURL(f); } };
 document.getElementById('likeb').onclick = () => addLikes(100);
 const CMTS = ['¿cuántos años tienes?', '¿qué es lo mejor de Torrevieja?', '¿la paella lleva chorizo?', '¿cuándo son las Fallas?', 'meee', 'yo yo', 'me!!', 'píntame', 'hola!!', 'jajaja qué crack', 'píntame a mí 🙏', 'hola desde México 🇲🇽', 'qué arte tiene el señor', 'me encanta la playa', 'buenas!'];
 document.getElementById('cmtb').onclick = () => addComment(pick(NAMES), pick(CMTS), fakeAvatar());
