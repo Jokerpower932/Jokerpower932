@@ -10,9 +10,9 @@ function crearChico() {
     const rod = esfera(0.082, VAQ, 0.005); cuerpo.add(rod);
     const zap = esfera(0.075, 0xeeeeee, 0.006); zap.scale.set(0.95, 0.6, 1.7); zap.position.set(0.1 * s, 0.05, 0.05); cuerpo.add(zap);
     const suela = esfera(0.076, 0xc4141f, 0); suela.scale.set(0.97, 0.22, 1.72); suela.position.set(0.1 * s, 0.022, 0.05); cuerpo.add(suela);
-    muslo.colocar(new THREE.Vector3(0.1 * s, 0.9, 0), new THREE.Vector3(0.1 * s, 0.5, 0.01));
-    pierna.colocar(new THREE.Vector3(0.1 * s, 0.5, 0.01), new THREE.Vector3(0.1 * s, 0.09, 0.0));
-    rod.position.set(0.1 * s, 0.5, 0.01);
+    muslo.colocar(new THREE.Vector3(0.1 * s, 0.9, 0), new THREE.Vector3(0.1 * s, 0.5, 0.045));
+    pierna.colocar(new THREE.Vector3(0.1 * s, 0.5, 0.045), new THREE.Vector3(0.1 * s, 0.09, 0.0));
+    rod.position.set(0.1 * s, 0.5, 0.045);
     return { muslo, pierna };
   });
   const cadera = esfera(0.2, VAQ, 0.006); cadera.scale.set(1.05, 0.55, 0.72); cadera.position.y = 0.92; cuerpo.add(cadera);
@@ -141,7 +141,7 @@ function crearChico() {
     triste: { ce: -0.45, cey: 0.004, ap: 0.8, forma: "triste" }, enfadada: { ce: 0.45, cey: -0.006, ap: 0.85, forma: "enfadada" },
     confuso: { ce: 0.2, cey: 0.008, ap: 1, forma: "normal", asim: 1 }, sospecha: { ce: 0.3, cey: -0.004, ap: 0.6, forma: "normal" },
     chulo: { ce: 0.15, cey: 0, ap: 0.7, forma: "chulo" }, sorpresa: { ce: -0.15, cey: 0.014, ap: 1.15, forma: "normal", sor: 1 },
-    quejica: { ce: -0.5, cey: 0.008, ap: 0.7, forma: "triste" }, orgullo: { ce: 0, cey: 0, ap: 0.8, forma: "feliz" },
+    quejica: { ce: -0.5, cey: 0.008, ap: 0.7, forma: "triste" }, asustado: { ce: -0.4, cey: 0.016, ap: 1.2, forma: "triste", sor: 1 }, contento: { ce: -0.15, cey: 0.008, ap: 0.9, forma: "feliz" }, orgullo: { ce: 0, cey: 0, ap: 0.8, forma: "feliz" },
   };
   const _v = new THREE.Vector3(); let yaw = 0, pitch = 0; const suaves = [];
   function brazo(b, codo, mano) {
@@ -161,7 +161,7 @@ function crearChico() {
       yaw = suave(yaw, ty, 0.14); pitch = suave(pitch, tp, 0.14);
     }
     cabeza.rotation.set(pitch + Math.sin(T * 6.5) * habla * 0.035, yaw, (em.asim ? 0.12 : 0) + Math.sin(T * 0.9) * 0.02);
-    cejas.forEach((c, i) => { const s = i ? 1 : -1; c.rotation.z = -em.ce * s * (em.asim && s > 0 ? -0.6 : 1); c.position.y = 0.066 + em.cey + (em.asim && s > 0 ? 0.008 : 0); });
+    cejas.forEach((c, i) => { const s = i ? 1 : -1; c.rotation.z = em.ce * s * (em.asim && s > 0 ? -0.6 : 1); c.position.y = 0.066 + em.cey + (em.asim && s > 0 ? 0.008 : 0); });
     const parp = e.parp ? 0.1 : 1;
     ojos.forEach(o => o.lz.pinta({ ap: +(em.ap * parp).toFixed(2), mx: +limita(yaw / 0.7, -1, 1).toFixed(2), my: +limita(pitch / 0.4, -1, 1).toFixed(2) }));
     lzB.pinta({ ab: +(habla * 0.9 + (em.sor ? 0.35 : 0)).toFixed(2), forma: em.forma, ancho: em.forma === "feliz" ? 1 : 0 });
@@ -171,6 +171,11 @@ function crearChico() {
       const s = b.s; let codo, mano;
       if (pose === "encoge" || (pose === "explica" && e.emocion === "confuso")) {
         codo = new THREE.Vector3(0.3 * s, 1.15, 0.06); mano = new THREE.Vector3(0.4 * s, 1.08, 0.22);
+      } else if (pose === "explica" && (e.gesto || 0) % 3 === 1) {          // las dos manos abiertas
+        const m = Math.sin(T * 4.5 + i) * 0.035 * (habla > 0.1 ? 1 : 0.3);
+        codo = new THREE.Vector3(0.3 * s, 1.12, 0.02); mano = new THREE.Vector3(0.24 * s, 1.18 + m, 0.27);
+      } else if (pose === "explica" && (e.gesto || 0) % 3 === 2 && s > 0) {  // señala
+        codo = new THREE.Vector3(0.3, 1.2, 0.1); mano = new THREE.Vector3(0.22, 1.36 + Math.sin(T * 3) * 0.02, 0.38);
       } else if (pose === "explica" && s > 0) {
         const m = Math.sin(T * 5) * 0.03 * (habla > 0.1 ? 1 : 0.3);
         codo = new THREE.Vector3(0.3, 1.14, 0.05); mano = new THREE.Vector3(0.26, 1.24 + m, 0.27);
@@ -182,7 +187,7 @@ function crearChico() {
       } else if (pose === "movil" && s > 0) {
         codo = new THREE.Vector3(0.28, 1.15, 0.05); mano = new THREE.Vector3(0.12, 1.3, 0.3);
       } else {
-        codo = new THREE.Vector3(0.26 * s, 1.13, 0.02); mano = new THREE.Vector3(0.27 * s, 0.9, 0.06);
+        codo = new THREE.Vector3(0.27 * s, 1.13, -0.035); mano = new THREE.Vector3(0.25 * s, 0.93, 0.1);
       }
       const pv = suaves[i]; if (pv) { codo.lerp(pv[0], 0.75); mano.lerp(pv[1], 0.75); } suaves[i] = [codo.clone(), mano.clone()];
       brazo(b, codo, mano);

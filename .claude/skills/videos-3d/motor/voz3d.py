@@ -10,9 +10,8 @@ SR, FPS = 44100, 30
 AQUI = os.path.dirname(os.path.abspath(__file__))
 VOCES = json.load(open(os.path.join(AQUI, "voces.json"), encoding="utf-8"))
 # emoción → (velocidad %, tono Hz) que se suma a la voz del personaje
-EMO_VOZ = {"enfadada": (12, -6), "feliz": (8, 12), "triste": (-12, -14), "confuso": (-4, 6), "orgullo": (4, 2),
-           "chulo": (-6, -10), "sonrisota": (8, 14), "quejica": (-8, 24), "sorpresa": (10, 20), "calma": (0, 0),
-           "concentrada": (-2, -2), "susurro": (-10, -8), "grito": (14, 10)}
+# Las voces NO se modifican (ni tono ni velocidad por emoción): siempre la voz original del personaje.
+EMO_VOZ = {}
 PROXY = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
 
 
@@ -86,7 +85,7 @@ def voz_linea(L, ind, tmp):
         for w, (a0, a1) in zip(vis, tiempos):
             palabras.append([w.replace("*", ""), round(t + max(0, a0), 3), round(t + max(a0 + 0.05, a1), 3), w.startswith("*")])
         audio.append(a); t += len(a) / SR
-        audio.append(np.zeros(int(0.08 * SR), np.float32)); t += 0.08
+        audio.append(np.zeros(int(0.04 * SR), np.float32)); t += 0.04
     return np.concatenate(audio[:-1]) if audio else np.zeros(1, np.float32), palabras
 
 

@@ -33,23 +33,27 @@ function crearGato() {
 
   // --- patas delanteras (finas y largas)
   const brazos = [-1, 1].map(s => {
-    const b = extremidad(0.034, NEG, 0.004); cuerpo.add(b);
-    const hombro = esfera(0.036, NEG, 0.003); hombro.position.set(0.06 * s, 0.46, 0.06); cuerpo.add(hombro);
+    const sup = extremidad(0.036, NEG, 0.004), inf = extremidad(0.031, NEG, 0.004); cuerpo.add(sup, inf);
+    const hombro = esfera(0.04, NEG, 0.003); hombro.position.set(0.06 * s, 0.46, 0.05); cuerpo.add(hombro);
+    const codo = esfera(0.034, NEG, 0.003); cuerpo.add(codo);
     const pata = esfera(0.042, NEG, 0.004); pata.scale.set(1, 0.6, 1.35); cuerpo.add(pata);
-    return { s, b, hombro, pata };
+    return { s, sup, inf, codo, hombro, pata };
   });
+  // cinemática inversa de 2 huesos: dónde cae el codo (dobla hacia "pol")
+  function ik(A, P, L1, L2, pol) {
+    const d = new THREE.Vector3().subVectors(P, A), D = Math.min(d.length(), L1 + L2 - 1e-4), u = d.clone().normalize();
+    const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+    const perp = pol.clone().sub(u.clone().multiplyScalar(pol.dot(u))).normalize();
+    return A.clone().addScaledVector(u, a).addScaledVector(perp, h);
+  }
 
   // --- cabeza pequeña y ancha
   const cabeza = new THREE.Group(); cabeza.position.set(0, 0.8, 0.05); cuerpo.add(cabeza);
   const craneo = esfera(0.16, NEG, 0.006, 48); craneo.scale.set(1.15, 0.92, 0.98); cabeza.add(craneo);
-  for (const s of [-1, 1]) {                                                    // carrillos (forma de cara de gato)
-    const mej = esfera(0.07, NEG, 0.004); mej.scale.set(1.1, 0.75, 0.85); mej.position.set(0.1 * s, -0.06, 0.06); cabeza.add(mej);
-  }
-  const hocico = esfera(0.05, NEG, 0.004); hocico.scale.set(1.3, 0.8, 0.85); hocico.position.set(0, -0.06, 0.125); cabeza.add(hocico);
   const orejas = [-1, 1].map(s => {
     const o = new THREE.Group(); o.position.set(0.105 * s, 0.11, -0.02); o.rotation.z = -0.32 * s; cabeza.add(o);
     const cono = malla(new THREE.ConeGeometry(0.075, 0.22, 28), NEG, 0.004); cono.scale.z = 0.7; cono.position.y = 0.09; o.add(cono);
-    const dentro = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.16, 24), toon(0x5c2a3b)); dentro.scale.z = 0.35; dentro.position.set(0, 0.075, 0.03); o.add(dentro);
+    const dentro = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.16, 24), toon(0xe8cbb4)); dentro.scale.z = 0.35; dentro.position.set(0, 0.075, 0.03); o.add(dentro);
     return o;
   });
 
@@ -114,13 +118,13 @@ function crearGato() {
     }
   }
   const lzB = lienzo(160, 128, dibujaBoca);
-  const boca = placa(0.085, 0.068, lzB); boca.position.set(0, -0.052, 0.172); cabeza.add(boca);
+  const boca = placa(0.085, 0.068, lzB); boca.position.set(0, -0.052, 0.151); cabeza.add(boca);
   // bigotes largos: cada uno sale de su sitio y se abren hacia fuera (no se juntan)
   const BIG = new THREE.MeshBasicMaterial({ color: 0xd8d3e2 });
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
     const geo = new THREE.CylinderGeometry(0.0012, 0.0019, 0.2, 5); geo.translate(0, 0.1, 0);   // nace en la base
     const b = new THREE.Mesh(geo, BIG);
-    b.position.set(0.05 * s, -0.045 - k * 0.017, 0.155 - k * 0.006);
+    b.position.set(0.05 * s, -0.045 - k * 0.017, 0.149 - k * 0.005);
     b.rotation.order = "YXZ"; b.rotation.y = -0.25 * s; b.rotation.z = -s * (Math.PI / 2 - 0.16 + k * 0.17);
     cabeza.add(b);
   }
@@ -138,6 +142,8 @@ function crearGato() {
     sorpresa: { ap: 1.05, ang: -0.2, abajo: 0, forma: "normal", oreja: -0.25, sorpresa: 1 },
     concentrada: { ap: 0.6, ang: 0.3, abajo: 0, forma: "normal", oreja: 0.1 },
     calma: { ap: 0.7, ang: 0, abajo: 0.1, forma: "feliz", oreja: 0 },
+    asustada: { ap: 1.1, ang: -0.45, abajo: 0, forma: "triste", oreja: 0.8, sorpresa: 0, susto: 1 },
+    contenta: { ap: 0.85, ang: -0.15, abajo: 0.55, forma: "feliz", oreja: -0.15, ancho: 0.6 },
   };
   const _v = new THREE.Vector3();
   let yaw = 0, pitch = 0; const suaves = [];
@@ -162,9 +168,9 @@ function crearGato() {
     orejas.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.z = -0.32 * s - em.oreja * 0.45 * s; o.rotation.x = -em.oreja * 0.35; });
     const parp = e.parp ? 0.08 : 1;
     ojos.forEach(o => o.lz.pinta({ ap: +(em.ap * parp).toFixed(2), ang: em.ang * (em.asim && o.s > 0 ? 0.2 : 1), abajo: em.abajo, lado: o.s, mx: +limita(yaw / 0.6, -1, 1).toFixed(2), my: +limita(pitch / 0.4, -1, 1).toFixed(2), sorpresa: em.sorpresa || 0 }));
-    lzB.pinta({ ab: +(habla * 0.9 + (em.sorpresa ? 0.3 : 0)).toFixed(2), forma: em.forma, ancho: em.ancho || 0 });
+    lzB.pinta({ ab: +(habla * 0.9 + (em.sorpresa || em.susto ? 0.3 : 0)).toFixed(2), forma: em.forma, ancho: em.ancho || 0 });
     const pose = e.pose || "sentada";
-    brazos.forEach(({ s, b, hombro, pata }, i) => {
+    brazos.forEach(({ s, sup, inf, codo, hombro, pata }, i) => {
       const H = hombro.position; let P;
       if (pose === "teclado") {
         const tec = e.teclea ? Math.max(0, Math.sin(T * 17 + i * Math.PI)) * 0.04 : 0;
@@ -185,7 +191,9 @@ function crearGato() {
         const mano = Math.sin(Math.PI * limita(gk, 0, 1)) > 0 ? 1 : 0; P.lerp(q, Math.min(1, Math.sin(Math.PI * gk) * 1.6) * mano);
       }
       const prev = suaves[i]; if (prev) P.lerp(prev, 0.45); suaves[i] = P.clone();
-      pata.position.copy(P); b.colocar(H, P);
+      pata.position.copy(P);
+      const C = ik(H, P, 0.21, 0.24, new THREE.Vector3(0.35 * s, -0.2, -1));
+      codo.position.copy(C); sup.colocar(H, C); inf.colocar(C, P);
     });
   }
   return { g, cabeza, actualizar, alturaCabeza: 0.8 };
