@@ -23,11 +23,19 @@ function crearChico() {
   const torso = malla(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), SUD, 0.007); torso.scale.set(1.08, 1, 0.72); torso.position.y = 1.2; pecho.add(torso);
   const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x1a6457, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo);
   const capucha = malla(new THREE.TorusGeometry(0.1, 0.045, 12, 28), SUD, 0.006); capucha.position.set(0, 1.47, -0.085); capucha.rotation.x = 1.15; capucha.scale.set(1.15, 1, 1); pecho.add(capucha);
+  // z de la parte delantera de la sudadera en (x, y) (cápsula r=0.19, mitad recta 0.38, centro 1.2, escala 1.08/1/0.72)
+  function superficieTorso(x, y) {
+    const dy = Math.max(0, Math.abs(y - 1.2) - 0.19), r = Math.sqrt(Math.max(0, 0.0361 - dy * dy));
+    const kx = x / (r * 1.08); return 0.72 * r * Math.sqrt(Math.max(0, 1 - kx * kx));
+  }
   // acreditación colgada (cinta a rayas rojas y blancas + tarjeta STAFF)
   const lzCinta = lienzo(32, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#d81f2a"; c.fillRect(0, i * 8, 32, 8); } });
   lzCinta.pinta({}); lzCinta.tex.wrapT = THREE.RepeatWrapping; lzCinta.tex.repeat.set(1, 3);
   for (const s of [-1, 1]) {
-    const pts = [[0.066 * s, 1.535, 0.0], [0.072 * s, 1.47, 0.11], [0.06 * s, 1.38, 0.142], [0.02 * s, 1.29, 0.152]].map(p => new THREE.Vector3(...p));
+    const pts = [[0.043, 1.6, -0.012], [0.05, 1.575, 0.015], [0.066, 1.53, 0], [0.07, 1.47, 0], [0.058, 1.39, 0], [0.036, 1.31, 0], [0.014, 1.275, 0]].map(([x, y, z]) => {
+      if (y < 1.575) z = superficieTorso(x, y) + 0.009;
+      return new THREE.Vector3(x * s, y, z);
+    });
     const cinta = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.007, 6, false), new THREE.MeshBasicMaterial({ map: lzCinta.tex }));
     pecho.add(cinta);
   }
@@ -44,7 +52,7 @@ function crearChico() {
   const logo = placa(0.12, 0.06, lzLogo); logo.position.set(0, 1.28, 0.142); logo.visible = false; pecho.add(logo);
 
   // cuello y cabeza
-  const cuello = malla(new THREE.CylinderGeometry(0.05, 0.055, 0.14, 20), PIEL, 0.005); cuello.position.y = 1.53; pecho.add(cuello);
+  const cuello = malla(new THREE.CylinderGeometry(0.036, 0.04, 0.16, 20), PIEL, 0.004); cuello.position.y = 1.55; pecho.add(cuello);
   const cabeza = new THREE.Group(); cabeza.position.set(0, 1.68, 0); cabeza.scale.setScalar(1.22); pecho.add(cabeza);
   const craneo = esfera(0.13, PIEL, 0.006, 40); craneo.scale.set(0.92, 1.08, 0.98); cabeza.add(craneo);
   const menton = esfera(0.075, PIEL, 0.004); menton.scale.set(1.1, 0.8, 0.9); menton.position.set(0, -0.085, 0.05); cabeza.add(menton);
@@ -126,7 +134,7 @@ function crearChico() {
     chulo: { ce: 0.15, cey: 0, ap: 0.7, forma: "chulo" }, sorpresa: { ce: -0.15, cey: 0.014, ap: 1.15, forma: "normal", sor: 1 },
     quejica: { ce: -0.5, cey: 0.008, ap: 0.7, forma: "triste" }, orgullo: { ce: 0, cey: 0, ap: 0.8, forma: "feliz" },
   };
-  const _v = new THREE.Vector3(); let yaw = 0, pitch = 0;
+  const _v = new THREE.Vector3(); let yaw = 0, pitch = 0; const suaves = [];
   function brazo(b, codo, mano) {
     b.sup.colocar(b.hombro.position, codo); b.codo.position.copy(codo);
     const dir = new THREE.Vector3().subVectors(mano, codo).normalize();
@@ -136,12 +144,12 @@ function crearChico() {
   }
   function actualizar(e) {
     const T = e.T, em = EMO[e.emocion] || EMO.normal, habla = e.habla ? e.boca : 0;
-    pecho.position.y = Math.sin(T * 2) * 0.004; pecho.rotation.z = Math.sin(T * 0.8) * 0.012;
+    pecho.position.y = Math.sin(T * 2) * 0.004; pecho.rotation.z = Math.sin(T * 0.8) * 0.012; cuerpo.rotation.y = Math.sin(T * 0.45) * 0.04; cuerpo.position.x = Math.sin(T * 0.45) * 0.01;
     g.updateMatrixWorld(true);
     if (e.miraW) {
       _v.copy(e.miraW); pecho.worldToLocal(_v); _v.sub(cabeza.position);
       const ty = limita(Math.atan2(_v.x, _v.z), -0.8, 0.8), tp = limita(-Math.atan2(_v.y, Math.hypot(_v.x, _v.z)), -0.4, 0.4);
-      yaw = suave(yaw, ty, 0.25); pitch = suave(pitch, tp, 0.25);
+      yaw = suave(yaw, ty, 0.14); pitch = suave(pitch, tp, 0.14);
     }
     cabeza.rotation.set(pitch + Math.sin(T * 6.5) * habla * 0.035, yaw, (em.asim ? 0.12 : 0) + Math.sin(T * 0.9) * 0.02);
     cejas.forEach((c, i) => { const s = i ? 1 : -1; c.rotation.z = -em.ce * s * (em.asim && s > 0 ? -0.6 : 1); c.position.y = 0.066 + em.cey + (em.asim && s > 0 ? 0.008 : 0); });
@@ -164,6 +172,7 @@ function crearChico() {
       } else {
         codo = new THREE.Vector3(0.26 * s, 1.13, 0.02); mano = new THREE.Vector3(0.27 * s, 0.9, 0.06);
       }
+      const pv = suaves[i]; if (pv) { codo.lerp(pv[0], 0.75); mano.lerp(pv[1], 0.75); } suaves[i] = [codo.clone(), mano.clone()];
       brazo(b, codo, mano);
     });
   }

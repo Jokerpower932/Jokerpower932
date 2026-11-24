@@ -50,25 +50,65 @@ function crearAlmacen(TL) {
   const lzB = lienzo(256, 256, (c) => { c.fillStyle = "#d81f2a"; c.beginPath(); c.moveTo(20, 20); c.lineTo(236, 128); c.lineTo(20, 236); c.closePath(); c.fill(); });
   lzB.pinta({}); const band = placa(0.3, 0.3, lzB); band.position.set(0.12, 1.3, 0.045); piz.add(band);
 
-  // mesa + portátil
-  const MESA = 0xefe6d2, mesa = new THREE.Group(); mesa.position.set(-0.4, 0, -0.225); g.add(mesa);
-  const tablero = malla(new THREE.BoxGeometry(1.3, 0.05, 0.65), MESA, 0.005); tablero.position.y = 0.75; mesa.add(tablero);
-  const frente = malla(new THREE.BoxGeometry(1.24, 0.5, 0.03), 0x8a5c36, 0.004); frente.position.set(0, 0.47, 0.3); frente.visible = false; mesa.add(frente);
-  for (const x of [-0.6, 0.6]) for (const z of [-0.29, 0.29]) { const p = malla(new THREE.BoxGeometry(0.045, 0.73, 0.045), 0x8d9099, 0.003); p.position.set(x, 0.365, z); mesa.add(p); }
-  // taza con J
-  const taza = malla(new THREE.CylinderGeometry(0.045, 0.04, 0.1, 20), 0xf4efe6, 0.004); taza.position.set(0.45, 0.825, 0.05); mesa.add(taza);
-  const asa = malla(new THREE.TorusGeometry(0.025, 0.007, 6, 14), 0xf4efe6, 0.003); asa.position.set(0.5, 0.83, 0.05); mesa.add(asa);
-  // portátil: base + pantalla (la cara de la pantalla mira hacia Jada, -z)
+  // mesa de madera clara con patas metálicas y cajonera
+  const mesa = new THREE.Group(); mesa.position.set(-0.4, 0, -0.225); g.add(mesa);
+  const lzMad = lienzo(512, 256, (c, e, W, H) => {
+    c.fillStyle = "#e9d5b0"; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(160,110,60,${0.06 + (i % 5) * 0.02})`; c.lineWidth = 1 + (i % 3); c.beginPath(); const y = i * 6.5 + Math.sin(i) * 3; c.moveTo(0, y); for (let x = 0; x <= W; x += 32) c.lineTo(x, y + Math.sin(x / 60 + i) * 3); c.stroke(); }
+  }); lzMad.pinta({});
+  const tableroM = malla(cajaRedonda(1.3, 0.65, 0.045, 0.012), 0xffffff, 0.004, toon(0xffffff, { map: lzMad.tex }));
+  tableroM.rotation.x = -Math.PI / 2; tableroM.position.y = 0.7525; mesa.add(tableroM);
+  const MET2 = 0x4a4d57;
+  for (const x of [-0.6, 0.6]) {
+    for (const z of [-0.27, 0.27]) { const p = malla(cajaRedonda(0.04, 0.73, 0.04, 0.008), MET2, 0.003); p.position.set(x, 0.365, z); mesa.add(p); }
+    const pie = malla(cajaRedonda(0.05, 0.03, 0.62, 0.008), MET2, 0.003); pie.position.set(x, 0.015, 0); mesa.add(pie);
+    const arriba = malla(cajaRedonda(0.04, 0.04, 0.58, 0.008), MET2, 0.003); arriba.position.set(x, 0.71, 0); mesa.add(arriba);
+  }
+  const travesano = malla(cajaRedonda(1.2, 0.04, 0.03, 0.008), MET2, 0.003); travesano.position.set(0, 0.7, -0.27); mesa.add(travesano);
+  // cajonera (izquierda)
+  const caj = new THREE.Group(); caj.position.set(-0.42, 0, 0.02); mesa.add(caj);
+  const cuerpoCaj = malla(cajaRedonda(0.34, 0.6, 0.5, 0.015), 0xf1ede5, 0.004); cuerpoCaj.position.y = 0.32; caj.add(cuerpoCaj);
+  for (let i = 0; i < 3; i++) {
+    const fr = malla(cajaRedonda(0.3, 0.17, 0.02, 0.008), 0xe2dccf, 0.003); fr.position.set(0, 0.13 + i * 0.19, 0.255); caj.add(fr);
+    const tir = malla(cajaRedonda(0.1, 0.018, 0.02, 0.006), 0xc4141f, 0.002); tir.position.set(0, 0.17 + i * 0.19, 0.272); caj.add(tir);
+  }
+  // pila de ropa doblada en la mesa
+  [[0xc4141f, 0.0], [0x2f7de1, 0.055], [0xf2c14e, 0.11]].forEach(([col, y], i) => {
+    const r = malla(cajaRedonda(0.26, 0.05, 0.2, 0.018), col, 0.003); r.position.set(-0.5, 0.8 + y, -0.05); r.rotation.y = (i - 1) * 0.08; mesa.add(r);
+  });
+  // taza con huella, café y vapor
+  const taza = new THREE.Group(); taza.position.set(0.36, 0.775, 0.12); taza.rotation.y = -0.5; mesa.add(taza);
+  const perfil = [[0, 0], [0.036, 0], [0.041, 0.004], [0.044, 0.1], [0.04, 0.1], [0.037, 0.012], [0, 0.012]].map(([x, y]) => new THREE.Vector2(x, y));
+  const cuerpoT = malla(new THREE.LatheGeometry(perfil, 32), 0xf4efe6, 0.003, toon(0xf4efe6, { side: THREE.DoubleSide })); taza.add(cuerpoT);
+  const cafe = new THREE.Mesh(new THREE.CircleGeometry(0.039, 28), toon(0x4a2a17)); cafe.rotation.x = -Math.PI / 2; cafe.position.y = 0.085; taza.add(cafe);
+  const asa = malla(new THREE.TorusGeometry(0.026, 0.0075, 10, 24, Math.PI * 1.15), 0xf4efe6, 0.003); asa.position.set(0.044, 0.052, 0); asa.rotation.z = -Math.PI * 0.575; taza.add(asa);
+  const lzT = lienzo(128, 128, (c) => { c.fillStyle = "#c4141f"; c.beginPath(); c.ellipse(64, 78, 24, 20, 0, 0, 7); c.fill(); for (const [x, y] of [[36, 48], [53, 34], [75, 34], [92, 48]]) { c.beginPath(); c.ellipse(x, y, 9, 12, 0, 0, 7); c.fill(); } });
+  lzT.pinta({});
+  const huella = new THREE.Mesh(new THREE.CylinderGeometry(0.0445, 0.0445, 0.05, 24, 1, true, -0.45, 0.9), new THREE.MeshBasicMaterial({ map: lzT.tex, transparent: true, alphaTest: 0.1 }));
+  huella.position.y = 0.055; huella.rotation.y = Math.PI / 2 + 0.5; taza.add(huella);
+  const vapor = [0, 1, 2].map(i => { const v = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false })); taza.add(v); return v; });
+
+  // portátil plateado: base con teclado, tapa con borde negro y pantalla
   const port = new THREE.Group(); port.position.set(0, 0.775, -0.115); mesa.add(port);
-  const GRIS = 0xb9bcc6;
-  const base = malla(new THREE.BoxGeometry(0.52, 0.022, 0.32), GRIS, 0.003); base.position.set(0, 0.011, -0.05); port.add(base);
-  const teclado = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.17), plano(0x2a2a30)); teclado.rotation.x = -Math.PI / 2; teclado.position.set(0, 0.023, -0.1); port.add(teclado);
-  const bisagra = new THREE.Group(); bisagra.position.set(0, 0.022, 0.115); bisagra.rotation.x = 0.22; port.add(bisagra);
-  const tapa = malla(new THREE.BoxGeometry(0.52, 0.34, 0.014), GRIS, 0.003); tapa.position.set(0, 0.17, 0); bisagra.add(tapa);
+  const PLATA = 0xc6cad3;
+  const base = malla(cajaRedonda(0.52, 0.32, 0.02, 0.008), PLATA, 0.003); base.rotation.x = -Math.PI / 2; base.position.set(0, 0.01, -0.05); port.add(base);
+  const lzK = lienzo(512, 300, (c, e, W, H) => {
+    c.fillStyle = "#b9bdc7"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#24252c"; const kw = 30, kh = 24;
+    for (let r = 0; r < 5; r++) for (let k = 0; k < 14; k++) { c.beginPath(); c.roundRect(24 + k * 33.5, 14 + r * 29, kw, kh, 4); c.fill(); }
+    c.beginPath(); c.roundRect(24 + 4 * 33.5, 14 + 5 * 29, 6 * 33.5 - 3, kh, 4); c.fill();
+    c.fillStyle = "#aeb2bc"; c.strokeStyle = "#9da1ab"; c.lineWidth = 3; c.beginPath(); c.roundRect(176, 196, 160, 96, 10); c.fill(); c.stroke();
+  }); lzK.pinta({});
+  const teclado = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), new THREE.MeshBasicMaterial({ map: lzK.tex }));
+  teclado.rotation.x = -Math.PI / 2; teclado.rotation.z = Math.PI; teclado.position.set(0, 0.0205, -0.05); port.add(teclado);
+  const bisagra = new THREE.Group(); bisagra.position.set(0, 0.02, 0.108); bisagra.rotation.x = 0.22; port.add(bisagra);
+  const eje = malla(new THREE.CylinderGeometry(0.008, 0.008, 0.4, 12), 0x5a5e68, 0.002); eje.rotation.z = Math.PI / 2; bisagra.add(eje);
+  const tapa = malla(cajaRedonda(0.52, 0.34, 0.012, 0.006), PLATA, 0.003); tapa.position.set(0, 0.17, 0); bisagra.add(tapa);
+  const marco = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.32), plano(0x0d0d12)); marco.position.set(0, 0.17, -0.0065); marco.rotation.y = Math.PI; bisagra.add(marco);
   // logo en la tapa (mira a cámara): huella de gato
   const lzL = lienzo(128, 128, (c) => { c.fillStyle = "#c4141f"; c.beginPath(); c.ellipse(64, 76, 26, 22, 0, 0, 7); c.fill(); for (const [x, y] of [[34, 44], [52, 30], [76, 30], [94, 44]]) { c.beginPath(); c.ellipse(x, y, 10, 13, 0, 0, 7); c.fill(); } });
   lzL.pinta({});
-  const logo = placa(0.09, 0.09, lzL); logo.position.set(0, 0.17, 0.0075); bisagra.add(logo);
+  const logo = placa(0.08, 0.08, lzL); logo.position.set(0, 0.17, 0.0065); bisagra.add(logo);
   // pantalla (canvas)
   const PW = 640, PH = 400;
   const lzPant = lienzo(PW, PH, (c, e, W, H) => {
@@ -93,12 +133,29 @@ function crearAlmacen(TL) {
       c.globalAlpha = 1;
     }
   });
-  const pant = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.3), new THREE.MeshBasicMaterial({ map: lzPant.tex }));
-  pant.position.set(0, 0.17, -0.0075); pant.rotation.y = Math.PI; bisagra.add(pant);
+  const pant = new THREE.Mesh(new THREE.PlaneGeometry(0.47, 0.29), new THREE.MeshBasicMaterial({ map: lzPant.tex }));
+  pant.position.set(0, 0.175, -0.0068); pant.rotation.y = Math.PI; bisagra.add(pant);
 
-  // silla (taburete) detrás de la mesa
-  const silla = malla(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 24), 0x3a2b45, 0.004); silla.position.set(-0.4, 0.47, -0.82); g.add(silla);
-  const pata = malla(new THREE.CylinderGeometry(0.03, 0.03, 0.45, 10), 0x3a3a42, 0.003); pata.position.set(-0.4, 0.225, -0.82); g.add(pata);
+  // silla de oficina (gamer) de Jada: base de 5 patas con ruedas, pistón, asiento acolchado, respaldo y reposabrazos
+  const silla = new THREE.Group(); silla.position.set(-0.4, 0, -0.88); g.add(silla);
+  const MOR = 0x3a2b45, ROJ = 0xc4141f, NEG2 = 0x1d1d23;
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 2 / 5, brazo = extremidad(0.016, NEG2, 0.003); silla.add(brazo);
+    const fin = new THREE.Vector3(Math.sin(a) * 0.28, 0.06, Math.cos(a) * 0.28); brazo.colocar(new THREE.Vector3(0, 0.08, 0), fin);
+    const rueda = malla(new THREE.CylinderGeometry(0.028, 0.028, 0.025, 14), NEG2, 0.003); rueda.rotation.z = Math.PI / 2; rueda.rotation.y = a; rueda.position.set(fin.x, 0.03, fin.z); silla.add(rueda);
+  }
+  const piston = malla(new THREE.CylinderGeometry(0.025, 0.03, 0.34, 14), 0x8d9099, 0.003); piston.position.y = 0.25; silla.add(piston);
+  const funda = malla(new THREE.CylinderGeometry(0.04, 0.045, 0.1, 14), NEG2, 0.003); funda.position.y = 0.13; silla.add(funda);
+  const asiento = malla(cajaRedonda(0.5, 0.48, 0.08, 0.035), MOR, 0.004); asiento.rotation.x = -Math.PI / 2; asiento.position.y = 0.46; silla.add(asiento);
+  const franja = malla(cajaRedonda(0.12, 0.44, 0.012, 0.005), ROJ, 0); franja.rotation.x = -Math.PI / 2; franja.position.y = 0.497; silla.add(franja);
+  const respaldo = new THREE.Group(); respaldo.position.set(0, 0.5, -0.25); respaldo.rotation.x = -0.1; silla.add(respaldo);
+  const resp = malla(cajaRedonda(0.46, 0.72, 0.08, 0.04), MOR, 0.004); resp.position.y = 0.4; respaldo.add(resp);
+  const franjaR = malla(cajaRedonda(0.12, 0.6, 0.012, 0.005), ROJ, 0); franjaR.position.set(0, 0.4, 0.041); respaldo.add(franjaR);
+  const cojin = malla(cajaRedonda(0.26, 0.12, 0.06, 0.03), ROJ, 0.003); cojin.position.set(0, 0.68, 0.06); respaldo.add(cojin);
+  for (const s of [-1, 1]) {
+    const pa = malla(cajaRedonda(0.04, 0.2, 0.04, 0.01), NEG2, 0.003); pa.position.set(0.27 * s, 0.6, -0.04); silla.add(pa);
+    const ap = malla(cajaRedonda(0.07, 0.03, 0.26, 0.012), NEG2, 0.003); ap.position.set(0.27 * s, 0.71, -0.02); silla.add(ap);
+  }
 
   const lugares = {
     gato: { pos: [-0.4, 0.5, -0.82], ry: 0 },
@@ -109,10 +166,10 @@ function crearAlmacen(TL) {
     dos: { pos: [0.08, 1.3, 4.5], mira: [0.08, 1.02, -0.3], fov: 40 },
     gato: { pos: [-0.35, 1.22, 2.3], mira: [-0.4, 1.08, -0.7], fov: 40 },
     gato_cerca: { pos: [-0.38, 1.22, 1.25], mira: [-0.4, 1.17, -0.7], fov: 40 },
-    chico: { pos: [0.55, 1.5, 2.6], mira: [0.72, 1.3, 0.2], fov: 40 },
-    chico_cerca: { pos: [0.5, 1.68, 1.55], mira: [0.72, 1.62, 0.22], fov: 40 },
-    teclado: { pos: [0.45, 1.05, -0.5], mira: [-0.4, 0.86, -0.48], fov: 40 },
-    pantalla: { pos: [0.15, 1.35, -1.3], mira: [-0.4, 0.95, -0.25], fov: 38 },
+    chico: { pos: [0.25, 1.5, 2.7], mira: [0.6, 1.3, 0.2], fov: 40 },
+    chico_cerca: { pos: [0.18, 1.72, 1.65], mira: [0.6, 1.66, 0.2], fov: 40 },
+    teclado: { pos: [0.3, 1.02, -1.0], mira: [-0.38, 0.84, -0.45], fov: 40 },
+    pantalla: { pos: [0.1, 1.38, -1.35], mira: [-0.48, 0.95, -0.25], fov: 40 },
     general: { pos: [0.3, 1.9, 5.2], mira: [0.0, 1.0, -0.6], fov: 42 },
   };
   function actualizar(T, li, L) {
@@ -124,6 +181,7 @@ function crearAlmacen(TL) {
       if (x.aviso && T >= x.ini + (x.aviso.inicio || 0)) aviso = { k: +limita((T - x.ini - (x.aviso.inicio || 0)) / 0.25, 0, 1).toFixed(2), de: x.aviso.de };
     }
     lzPant.pinta({ texto: P.texto || "", n, cursor, aviso, titulo: P.titulo });
+    vapor.forEach((v, i) => { const k = ((T * 0.5 + i / 3) % 1); v.position.set(Math.sin(T * 2 + i * 2) * 0.012, 0.1 + k * 0.14, Math.cos(T * 1.7 + i) * 0.008); v.scale.setScalar(0.6 + k * 1.4); v.material.opacity = 0.45 * Math.sin(Math.PI * k); });
   }
   return { g, planos, lugares, actualizar };
 }

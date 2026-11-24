@@ -115,11 +115,13 @@ function crearGato() {
   }
   const lzB = lienzo(160, 128, dibujaBoca);
   const boca = placa(0.085, 0.068, lzB); boca.position.set(0, -0.052, 0.172); cabeza.add(boca);
-  // bigotes largos
+  // bigotes largos: cada uno sale de su sitio y se abren hacia fuera (no se juntan)
   const BIG = new THREE.MeshBasicMaterial({ color: 0xd8d3e2 });
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.001, 0.24, 5), BIG);
-    b.position.set(0.145 * s, -0.055 + k * 0.016 - 0.016, 0.115); b.rotation.z = Math.PI / 2 + s * (0.16 - k * 0.14); b.rotation.y = -0.3 * s;
+    const geo = new THREE.CylinderGeometry(0.0012, 0.0019, 0.2, 5); geo.translate(0, 0.1, 0);   // nace en la base
+    const b = new THREE.Mesh(geo, BIG);
+    b.position.set(0.05 * s, -0.045 - k * 0.017, 0.155 - k * 0.006);
+    b.rotation.order = "YXZ"; b.rotation.y = -0.25 * s; b.rotation.z = -s * (Math.PI / 2 - 0.16 + k * 0.17);
     cabeza.add(b);
   }
 
@@ -138,18 +140,22 @@ function crearGato() {
     calma: { ap: 0.7, ang: 0, abajo: 0.1, forma: "feliz", oreja: 0 },
   };
   const _v = new THREE.Vector3();
-  let yaw = 0, pitch = 0;
+  let yaw = 0, pitch = 0; const suaves = [];
 
   function actualizar(e) {
     const T = e.T, em = EMO[e.emocion] || EMO.normal;
-    gafas.visible = !!e.gafas;
+    const gk = e.gafasK ?? (e.gafas ? 1 : 0);
+    gafas.visible = gk > 0.001;
+    const ek = facil(gk);
+    gafas.position.set(0.12 * (1 - ek), -0.32 * (1 - ek), 0.2 * (1 - ek)); gafas.rotation.x = -0.6 * (1 - ek);
     cuerpo.scale.y = 1 + Math.sin(T * 2.2) * 0.006;
+    cuerpo.rotation.z = Math.sin(T * 0.7) * 0.015; cuerpo.rotation.x = Math.sin(T * 0.9 + 1) * 0.012;
     cola.rotation.y = Math.sin(T * 1.3) * 0.2;
     g.updateMatrixWorld(true);
     if (e.miraW) {
       _v.copy(e.miraW); cuerpo.worldToLocal(_v); _v.sub(cabeza.position);
       const ty = limita(Math.atan2(_v.x, _v.z), -0.7, 0.7), tp = limita(-Math.atan2(_v.y, Math.hypot(_v.x, _v.z)), -0.35, 0.35);
-      yaw = suave(yaw, ty, 0.25); pitch = suave(pitch, tp, 0.25);
+      yaw = suave(yaw, ty, 0.14); pitch = suave(pitch, tp, 0.14);
     }
     const habla = e.habla ? e.boca : 0;
     cabeza.rotation.set(pitch + Math.sin(T * 7) * habla * 0.04 + (e.cabX || 0), yaw, Math.sin(T * 1.1) * 0.04 + (em.asim ? 0.14 : 0) + (e.cabZ || 0));
@@ -174,6 +180,11 @@ function crearGato() {
         P = new THREE.Vector3(0.06 * s, 0.025, 0.15);
         if (e.habla && s > 0 && pose === "sentada") P.set(0.08, 0.025 + habla * 0.03, 0.15);
       }
+      if (s > 0 && gk > 0.001 && gk < 0.999) {                 // la pata lleva las gafas
+        const q = new THREE.Vector3(0.11, 0.0, 0.16); gafas.localToWorld(q); cuerpo.worldToLocal(q);
+        const mano = Math.sin(Math.PI * limita(gk, 0, 1)) > 0 ? 1 : 0; P.lerp(q, Math.min(1, Math.sin(Math.PI * gk) * 1.6) * mano);
+      }
+      const prev = suaves[i]; if (prev) P.lerp(prev, 0.45); suaves[i] = P.clone();
       pata.position.copy(P); b.colocar(H, P);
     });
   }
