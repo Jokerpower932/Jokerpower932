@@ -52,18 +52,22 @@ function crearChico() {
   const logo = placa(0.12, 0.06, lzLogo); logo.position.set(0, 1.28, 0.142); logo.visible = false; pecho.add(logo);
 
   // cuello y cabeza
-  const cuello = malla(new THREE.CylinderGeometry(0.032, 0.036, 0.16, 20), PIEL, 0.004); cuello.position.y = 1.55; pecho.add(cuello);
-  const cabeza = new THREE.Group(); cabeza.position.set(0, 1.68, 0); cabeza.scale.setScalar(1.22); pecho.add(cabeza);
-  const craneo = esfera(0.13, PIEL, 0.006, 40); craneo.scale.set(0.9, 1.1, 0.98);
-  // mandíbula estrecha hacia la barbilla
-  const mand = malla(new THREE.CylinderGeometry(0.1, 0.045, 0.1, 28), PIEL, 0.004); mand.scale.z = 0.95; mand.position.set(0, -0.07, 0.02); cabeza.add(mand); cabeza.add(craneo);
-  const menton = esfera(0.042, PIEL, 0.004); menton.scale.set(1.0, 0.85, 0.9); menton.position.set(0, -0.105, 0.065); cabeza.add(menton);
+  const cuello = malla(new THREE.CylinderGeometry(0.032, 0.036, 0.26, 20), PIEL, 0.004); cuello.position.y = 1.6; pecho.add(cuello);
+  const cabeza = new THREE.Group(); cabeza.position.set(0, 1.79, 0); cabeza.scale.setScalar(1.22); pecho.add(cabeza);
+  // cabeza en forma de huevo: ancha arriba y la barbilla fina (sin papada)
+  const geoCab = new THREE.SphereGeometry(0.13, 44, 32), pos = geoCab.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i), k = y < 0 ? 1 - 0.42 * Math.pow(-y / 0.13, 1.4) : 1;
+    pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * (y < 0 ? 1 - 0.18 * Math.pow(-y / 0.13, 1.6) : 1) + (y < 0 ? 0.02 * (-y / 0.13) : 0));
+  }
+  geoCab.computeVertexNormals();
+  const craneo = malla(geoCab, PIEL, 0.006); craneo.scale.set(0.92, 1.12, 0.98); cabeza.add(craneo);
   for (const s of [-1, 1]) { const o = esfera(0.03, PIEL, 0.004); o.scale.set(0.5, 1, 0.8); o.position.set(0.118 * s, 0, -0.005); cabeza.add(o); }
   const nariz = esfera(0.021, 0xe8b08a, 0.004); nariz.scale.set(0.85, 1, 1.15); nariz.position.set(0, -0.015, 0.128); cabeza.add(nariz);
   // pelo corto
   const pelo = malla(new THREE.SphereGeometry(0.139, 36, 18, 0, Math.PI * 2, 0, 1.3), PELO, 0.005);
   pelo.scale.set(0.95, 1.1, 1.02); pelo.rotation.x = -0.32; pelo.position.set(0, 0.012, -0.012); cabeza.add(pelo);
-  const nuca = esfera(0.131, PELO, 0.005); nuca.scale.set(0.95, 1.02, 0.95); nuca.position.set(0, 0.0, -0.03); cabeza.add(nuca);
+  const nuca = esfera(0.125, PELO, 0.005); nuca.scale.set(0.93, 0.88, 0.92); nuca.position.set(0, 0.035, -0.032); cabeza.add(nuca);
   const flequillo = esfera(0.05, PELO, 0.004); flequillo.scale.set(1.6, 0.55, 0.9); flequillo.position.set(0.03, 0.11, 0.085); flequillo.rotation.z = -0.25; cabeza.add(flequillo);
   for (const s of [-1, 1]) { const p = esfera(0.03, PELO, 0.003); p.scale.set(0.5, 1.2, 0.9); p.position.set(0.112 * s, 0.03, 0.03); cabeza.add(p); }
   // ojos (placa con textura)
@@ -99,7 +103,7 @@ function crearChico() {
   for (const s of [-1, 1]) {
     const b = esfera(0.024, PELO, 0.003); b.scale.set(1.25, 0.42, 0.6); b.position.set(0.02 * s, -0.047, 0.124); b.rotation.z = -0.25 * s; cabeza.add(b);
   }
-  const perilla = esfera(0.014, PELO, 0.002); perilla.scale.set(1.1, 1.2, 0.6); perilla.position.set(0, -0.122, 0.098); cabeza.add(perilla);
+  const perilla = esfera(0.014, PELO, 0.002); perilla.scale.set(1.1, 1.2, 0.6); perilla.position.set(0, -0.12, 0.086); cabeza.add(perilla);
   // boca
   function dibujaBoca(c, e, W, H) {
     const cx = W / 2, cy = H * 0.4, ab = e.ab, w = 24 + e.ancho * 10;
@@ -178,5 +182,5 @@ function crearChico() {
       brazo(b, codo, mano);
     });
   }
-  return { g, cabeza, actualizar, objMano, alturaCabeza: 1.67 };
+  return { g, cabeza, actualizar, objMano, alturaCabeza: 1.79 };
 }

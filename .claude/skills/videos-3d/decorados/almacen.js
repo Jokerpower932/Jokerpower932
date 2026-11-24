@@ -167,7 +167,7 @@ function crearAlmacen(TL) {
     gato: { pos: [-0.35, 1.22, 2.3], mira: [-0.4, 1.08, -0.7], fov: 40 },
     gato_cerca: { pos: [-0.38, 1.22, 1.25], mira: [-0.4, 1.17, -0.7], fov: 40 },
     chico: { pos: [0.25, 1.5, 2.7], mira: [0.6, 1.3, 0.2], fov: 40 },
-    chico_cerca: { pos: [0.18, 1.72, 1.65], mira: [0.6, 1.66, 0.2], fov: 40 },
+    chico_cerca: { pos: [0.18, 1.8, 1.65], mira: [0.6, 1.72, 0.2], fov: 40 },
     teclado: { pos: [0.3, 1.02, -1.0], mira: [-0.38, 0.84, -0.45], fov: 40 },
     pantalla: { pos: [0.1, 1.38, -1.35], mira: [-0.48, 0.95, -0.25], fov: 40 },
     general: { pos: [0.3, 1.9, 5.2], mira: [0.0, 1.0, -0.6], fov: 42 },
