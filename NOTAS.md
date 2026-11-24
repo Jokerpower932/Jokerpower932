@@ -9,3 +9,7 @@ Se perdió el motor 3D antiguo y todos los guiones. Rehecho desde cero el 23-11 
 - Jada v1: gata negra sentada, ojos rojos lisos con pupila rasgada y párpados por emoción, gafas doradas redondas, collar rojo con medalla "J", bigotes, cola.
 - Juan v1: cabeza grande cartoon, pelo castaño corto con flequillo, gafas negras, bigote y perilla, sudadera verde con capucha caída y logo JV, vaqueros, zapatillas blancas con suela roja.
 - Almacén: estantería con ropa doblada, perchero con camisetas, neón JADA VINTAGE, planta, mesa con portátil (pantalla que escribe y avisa de comentarios), taza.
+
+## Vídeos hechos tras el reinicio
+- 2026-11-24 vendedores-unidos (48 s): Jada saluda ("hemos evolucionado"), consejo al ordenador, se pone/quita gafas, comentario de lunamel12 y elipa06, pide compartir y dejar nombre de Vinted; el nombre de Vinted del usuario es **jada-vintage**.
+- Mejoras en este vídeo: Jada v2 esbelta como la original (ojos rasgados, bigotes separados que no se juntan, gafas animadas con la pata); Juan con cara ovalada, cuello normal, acreditación STAFF sin atravesar, logo redondo Jada Vintage en la sudadera; almacén industrial azul/naranja, mesa con cajonera, silla gamer, taza con vapor, portátil con teclado; filtro retro de tele vieja.
