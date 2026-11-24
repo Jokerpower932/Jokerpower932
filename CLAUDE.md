@@ -22,3 +22,7 @@
 - Vídeos de ~1 minuto (nunca más de 2). Tacos de Juan censurados con pitido (`*palabra*`).
 - Textos para redes: en TikTok los vídeos NO llevan título (solo descripción); las IMÁGENES sí (título + descripción). TikTok e Instagram SEPARADOS, sin mencionar una red en la otra. Darlos en cajas para copiar.
 - No usar fotos de anuncios del usuario hasta que él lo diga.
+- Sonidos: solo archivos reales que pasa el usuario (`.claude/skills/videos-3d/sonidos/`). NADA de risas de público ni trombón triste ni efectos infantiles: es contenido para adultos, humor con insultos (Jada putea a Juan en cada vídeo).
+- Voces: no modificar tono ni velocidad por emoción; voz original a +25 % de velocidad, fluida y sin pausas largas.
+- Expresiones: Jada y Juan con varias caras (feliz, contento, triste, asustado...). Final de cada vídeo: fundido a negro + texto.
+- Etiquetas de nombre: JADA roja (letras blancas), JUAN azul clarito. Jada sin mofletes. Música por defecto: jazz tranquilo.

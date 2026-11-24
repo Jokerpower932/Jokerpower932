@@ -136,6 +136,13 @@ def main(ruta_guion):
             if cens: poner(SFX["pitido"](w1 - w0 + 0.04), L["ini"] + w0 - 0.02, 0.5)
         for s in L.get("sfx", []):
             nombre, off = s[0], s[1]
+            if nombre.startswith("archivo:"):            # sonido real: "archivo:ruta|inicio|duración|volumen"
+                ruta, ini_s, dur_s, vol = (nombre[8:].split("|") + ["0", "0", "1"])[:4]
+                a = leer_audio(os.path.join(AQUI, "..", ruta))
+                i0 = int(float(ini_s) * SR); i1 = len(a) if float(dur_s) <= 0 else i0 + int(float(dur_s) * SR)
+                snd = a[i0:i1].copy(); m = min(len(snd), int(0.015 * SR))
+                if m: snd[:m] *= np.linspace(0, 1, m); snd[-m:] *= np.linspace(1, 0, m)
+                poner(snd, L["ini"] + off, float(vol)); continue
             extra = s[2] if len(s) > 2 else None
             snd = SFX[nombre](extra) if extra is not None else SFX[nombre]()
             poner(snd, L["ini"] + off, s[3] if len(s) > 3 else 1.0)

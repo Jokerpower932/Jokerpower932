@@ -113,7 +113,13 @@
    "escribe": {
     "letras": 64,
     "dura": 2.6
-   }
+   },
+   "sfx": [
+    [
+     "archivo:sonidos/teclado.mp3|1.0|1.5|0.55",
+     0
+    ]
+   ]
   },
   {
    "quien": "gato",
@@ -171,7 +177,13 @@
    "aviso": {
     "inicio": -0.45,
     "de": "lunamel12 y elipa06"
-   }
+   },
+   "sfx": [
+    [
+     "archivo:sonidos/notificacion.mp3|0.08|1.05|0.9",
+     -0.45
+    ]
+   ]
   },
   {
    "quien": "gato",
@@ -192,7 +204,13 @@
     "img": "img/comentario-vinted.png",
     "inicio": 0.0,
     "dura": 4.2
-   }
+   },
+   "sfx": [
+    [
+     "archivo:sonidos/pop.mp3|0.1|0.6|0.8",
+     0
+    ]
+   ]
   },
   {
    "quien": "chico",
@@ -337,7 +355,13 @@
     "inicio": 0.3,
     "pulsa": 1.6
    },
-   "emocion_otro": "asustado"
+   "emocion_otro": "asustado",
+   "sfx": [
+    [
+     "archivo:sonidos/click.mp3|1.07|0.2|1.6",
+     1.6
+    ]
+   ]
   }
  ],
  "cola": 3.2
