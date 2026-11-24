@@ -4,6 +4,8 @@
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const AQUI = __dirname;
+// filtro retro de tele vieja: colores algo movidos, rayitas horizontales, grano y viñeta
+const RETRO = "rgbashift=rh=-4:bh=4:rv=1,gblur=sigma=0.7,drawgrid=w=iw:h=5:t=2:color=black@0.13,noise=alls=7:allf=t,vignette=PI/5";
 
 async function pagina(tl) {
   const b = await chromium.launch({ args: ["--allow-file-access-from-files", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
@@ -36,7 +38,9 @@ async function trozo(tl, f0, f1, salida, idx) {
     const { b, p } = await pagina(tl);
     const t = parseFloat(process.argv[4] || "1");
     for (let k = 12; k >= 0; k--) await p.evaluate(x => window.pintar(x), Math.max(0, t - k / tl.fps));
-    await p.screenshot({ path: path.resolve(destino), type: destino.endsWith(".png") ? "png" : "jpeg" });
+    const crudo = path.resolve(destino) + ".crudo.png";
+    await p.screenshot({ path: crudo, type: "png" });
+    require("child_process").execFileSync("ffmpeg", ["-v", "error", "-y", "-i", crudo, "-vf", RETRO, path.resolve(destino)]); fs.unlinkSync(crudo);
     await b.close(); return;
   }
   const N = Math.ceil(tl.dur * tl.fps), W = Math.min(4, Math.max(1, require("os").cpus().length));
@@ -47,6 +51,6 @@ async function trozo(tl, f0, f1, salida, idx) {
   }));
   fs.writeFileSync(path.join(dir, "partes.txt"), partes.map(s => `file '${s}'`).join("\n"));
   await new Promise((r, j) => spawn("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(dir, "partes.txt"), "-i", path.join(dir, "audio.wav"),
-    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", path.resolve(destino)], { stdio: "inherit" }).on("close", c => c ? j(c) : r()));
+    "-vf", RETRO, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", path.resolve(destino)], { stdio: "inherit" }).on("close", c => c ? j(c) : r()));
   console.log("  vídeo montado");
 })();

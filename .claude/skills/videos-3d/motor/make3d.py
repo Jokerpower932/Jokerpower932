@@ -9,7 +9,7 @@ HECHOS = os.path.join(RAIZ, "videos hechos")
 
 def ficha():
     d = os.path.join(AQUI, "trabajo", "_ficha"); os.makedirs(d, exist_ok=True)
-    json.dump({"titulo": "_ficha", "fps": 30, "dur": 2, "decorado": "retrato", "gancho": "", "final": "", "voces": {}, "lineas": [], "boca": {}, "extra": {}},
+    json.dump({"titulo": "_ficha", "fps": 30, "dur": 2, "decorado": "almacen", "gancho": "", "final": "", "voces": {}, "lineas": [], "boca": {}, "extra": {}},
               open(os.path.join(d, "tl.json"), "w"))
     out = os.path.join(AQUI, "..", "ficha-personajes.png")
     subprocess.run(["node", os.path.join(AQUI, "render3d.cjs"), d, out, "1.0"], check=True, cwd=AQUI)

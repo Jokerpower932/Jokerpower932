@@ -23,14 +23,25 @@ function crearChico() {
   const torso = malla(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), SUD, 0.007); torso.scale.set(1.08, 1, 0.72); torso.position.y = 1.2; pecho.add(torso);
   const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x1a6457, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo);
   const capucha = malla(new THREE.TorusGeometry(0.1, 0.045, 12, 28), SUD, 0.006); capucha.position.set(0, 1.47, -0.085); capucha.rotation.x = 1.15; capucha.scale.set(1.15, 1, 1); pecho.add(capucha);
+  // acreditación colgada (cinta a rayas rojas y blancas + tarjeta STAFF)
+  const lzCinta = lienzo(32, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#d81f2a"; c.fillRect(0, i * 8, 32, 8); } });
+  lzCinta.pinta({}); lzCinta.tex.wrapT = THREE.RepeatWrapping; lzCinta.tex.repeat.set(1, 3);
   for (const s of [-1, 1]) {
-    const cordon = extremidad(0.006, 0xf2f2f2, 0.002); pecho.add(cordon);
-    cordon.colocar(new THREE.Vector3(0.04 * s, 1.47, 0.12), new THREE.Vector3(0.05 * s, 1.31, 0.14));
+    const pts = [[0.066 * s, 1.535, 0.0], [0.072 * s, 1.47, 0.11], [0.06 * s, 1.38, 0.142], [0.02 * s, 1.29, 0.152]].map(p => new THREE.Vector3(...p));
+    const cinta = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.007, 6, false), new THREE.MeshBasicMaterial({ map: lzCinta.tex }));
+    pecho.add(cinta);
   }
+  const lzAcr = lienzo(128, 160, (c, e, W, H) => {
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, W, H); c.fillStyle = "#d81f2a"; c.fillRect(0, 0, W, 40);
+    c.fillStyle = "#fff"; c.font = "900 28px Inter"; c.textAlign = "center"; c.fillText("STAFF", W / 2, 30);
+    c.fillStyle = "#c9c9d2"; c.fillRect(34, 54, 60, 60); c.fillStyle = "#1a1a22"; c.font = "800 24px Inter"; c.fillText("JUAN", W / 2, 145);
+    c.strokeStyle = "#1a1a22"; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6);
+  }); lzAcr.pinta({});
+  const acred = placa(0.075, 0.094, lzAcr); acred.position.set(0, 1.235, 0.156); acred.rotation.x = -0.12; pecho.add(acred);
   // camiseta / logo en el pecho
   const lzLogo = lienzo(256, 128, (c) => { c.fillStyle = "#f3efe6"; c.font = "900 54px Inter"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("JV", 128, 66); });
   lzLogo.pinta({});
-  const logo = placa(0.12, 0.06, lzLogo); logo.position.set(0, 1.28, 0.142); pecho.add(logo);
+  const logo = placa(0.12, 0.06, lzLogo); logo.position.set(0, 1.28, 0.142); logo.visible = false; pecho.add(logo);
 
   // cuello y cabeza
   const cuello = malla(new THREE.CylinderGeometry(0.05, 0.055, 0.14, 20), PIEL, 0.005); cuello.position.y = 1.53; pecho.add(cuello);

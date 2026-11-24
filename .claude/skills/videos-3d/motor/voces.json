@@ -1,5 +1,5 @@
 {
- "gato": {"voz": "es-ES-XimenaNeural", "rate": 8, "pitch": 10, "nombre": "JADA", "color": "#e0141e"},
- "chico": {"voz": "es-ES-AlvaroNeural", "rate": 6, "pitch": 0, "nombre": "JUAN", "color": "#2f7de1"},
+ "gato": {"voz": "es-ES-XimenaNeural", "rate": 8, "pitch": 10, "nombre": "JADA", "color": "#ff9aa2"},
+ "chico": {"voz": "es-ES-AlvaroNeural", "rate": 6, "pitch": 0, "nombre": "JUAN", "color": "#8fd3f7"},
  "narradora": {"voz": "es-ES-ElviraNeural", "rate": 8, "pitch": 14, "nombre": "", "color": "transparent"}
 }
