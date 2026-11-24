@@ -62,3 +62,10 @@ function cajaRedonda(w, h, d, r = 0.01, seg = 4) {
   g.translate(0, 0, -(d - 2 * r) / 2); g.computeVertexNormals(); return g;
 }
 const facil = x => { x = limita(x, 0, 1); return x * x * (3 - 2 * x); };
+// Texturas desde archivo (la escena espera a que carguen antes de empezar)
+const CARGAS = [];
+function texturaImg(src) {
+  let ok; CARGAS.push(new Promise(r => ok = r));
+  const t = new THREE.TextureLoader().load(src, () => ok(), undefined, () => ok());
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}

@@ -1,0 +1,26 @@
+{
+ "titulo": "vendedores-unidos",
+ "decorado": "almacen",
+ "gancho": "¿Vendes en <b>Vinted</b>? Deja tu perfil aquí",
+ "final": "",
+ "pausa_base": 0.28,
+ "musica_estilo": "concurso",
+ "extra": {"gancho_dura": 2.8, "pantalla": {"titulo": "consejo_de_jada.txt", "texto": "CONSEJO DEL DÍA: los vendedores de Vinted no somos rivales. Si nos seguimos entre nosotros, llegamos a más gente."}},
+ "lineas": [
+  {"quien": "gato", "texto": "[feliz] ¡Ey! ¿Cuánto tiempo? Pues sí... hemos evolucionado un poquito más.", "clave": ["¡ey!", "evolucionado"], "plano": "dos", "planos": [[1.6, "gato_cerca"]], "emocion": "feliz", "mira": {"gato": "camara", "chico": "camara"}, "pose": {"gato": "saluda", "chico": "celebra"}, "sfx": [["pop", 0.05]]},
+  {"quien": "chico", "texto": "[orgullo] Y yo me he puesto guapo, ¿eh?", "clave": ["guapo,"], "plano": "chico_cerca", "emocion": "orgullo", "emocion_otro": "chulo", "mira": {"chico": "camara"}},
+  {"quien": "gato", "texto": "[calma] Consejo de hoy: en Vinted, los vendedores no somos rivales.", "clave": ["consejo", "rivales."], "plano": "teclado", "planos": [[1.4, "gato"]], "emocion": "concentrada", "pose": {"gato": "teclado"}, "teclea": {"inicio": 0, "dura": 1.4}, "escribe": {"letras": 64, "dura": 2.6}, "sfx": [["teclear", 0, 1.4, 0.8]]},
+  {"quien": "gato", "texto": "Si nos seguimos entre nosotros, todos llegamos a más gente.", "clave": ["seguimos", "más"], "plano": "gato", "emocion": "orgullo", "mira": {"gato": "camara"}, "pose": {"gato": "teclado"}, "escribe": {"letras": 50, "dura": 2.2}},
+  {"quien": "gato", "texto": "[concentrada] A ver... que me pongo las gafas.", "clave": ["gafas."], "plano": "gato_cerca", "emocion": "concentrada", "pose": {"gato": "teclado"}, "mira": {"gato": "camara"}, "gafas_pone": 0.6, "despues": 0.5},
+  {"quien": "gato", "texto": "[sorpresa] ¡Anda! Comentarios nuevos.", "clave": ["¡anda!", "comentarios"], "plano": "pantalla", "emocion": "sorpresa", "pose": {"gato": "teclado"}, "mira": {"gato": "pantalla"}, "antes": 0.3, "aviso": {"inicio": -0.45, "de": "lunamel12 y elipa06"}, "sfx": [["ding", -0.45]]},
+  {"quien": "gato", "texto": "[feliz] Lunamel12 y Elipa06 nos han dejado su perfil de Vinted. ¡Así me gusta!", "clave": ["perfil", "¡así"], "plano": "gato", "emocion": "feliz", "mira": {"gato": "camara"}, "pose": {"gato": "teclado"}, "comentario": {"img": "img/comentario-vinted.png", "inicio": 0.0, "dura": 4.2}, "sfx": [["pop", 0.0]]},
+  {"quien": "chico", "texto": "[confuso] ¿Y eso se puede hacer? ¿Dejar tu Vinted en los comentarios?", "clave": ["¿y", "vinted"], "plano": "chico_cerca", "emocion": "confuso", "emocion_otro": "normal"},
+  {"quien": "gato", "texto": "[feliz] ¡Claro! Así que este vídeo es para vosotros: compartidlo...", "clave": ["¡claro!", "compartidlo..."], "plano": "gato_cerca", "emocion": "feliz", "mira": {"gato": "camara"}, "pose": {"gato": "senala"}, "icono": {"tipo": "compartir", "inicio": 2.0, "dura": 1.6}, "sfx": [["zas", 2.0]]},
+  {"quien": "gato", "texto": "y dejad en los comentarios vuestro nombre de Vinted.", "clave": ["comentarios", "nombre"], "plano": "gato_cerca", "emocion": "orgullo", "mira": {"gato": "camara"}, "pose": {"gato": "senala"}, "icono": {"tipo": "comentario", "inicio": 0.2, "dura": 1.8}, "sfx": [["zas", 0.2]]},
+  {"quien": "gato", "texto": "[orgullo] Empiezo yo.", "clave": ["yo."], "plano": "dos", "emocion": "orgullo", "mira": {"gato": "camara"}, "pose": {"gato": "teclado"}, "perfil": {"img": "img/logo.png", "titulo": "MI VINTED", "nombre": "Jada Vintage", "inicio": 0.2, "dura": 2.6}, "sfx": [["tada", 0.2]], "despues": 1.4},
+  {"quien": "gato", "texto": "Yo sigo a todo el que me siga. Y vosotros, seguíos entre vosotros.", "clave": ["sigo", "seguíos"], "plano": "gato", "emocion": "calma", "mira": {"gato": "camara"}, "pose": {"gato": "teclado"}, "gafas_quita": 1.2},
+  {"quien": "gato", "texto": "[sonrisota] ¡A farmear seguidores!", "clave": ["farmear", "seguidores!"], "plano": "dos", "emocion": "sonrisota", "mira": {"gato": "camara", "chico": "camara"}, "pose": {"gato": "brazos_arriba", "chico": "celebra"}, "sfx": [["tada", 0.1]]},
+  {"quien": "chico", "texto": "[feliz] ¡Oleee! ¿Y a mí quién me sigue?", "clave": ["¡oleee!", "sigue?"], "plano": "chico_cerca", "emocion": "feliz", "emocion_otro": "chulo", "pose": {"chico": "celebra"}},
+  {"quien": "gato", "texto": "[chulo] Tú, a trabajar.", "clave": ["trabajar."], "plano": "gato_cerca", "emocion": "chulo", "mira": {"gato": "chico"}, "pose": {"gato": "teclado"}, "seguir": {"inicio": 0.3, "pulsa": 1.6}, "sfx": [["pop", 1.6]]}
+ ]
+}

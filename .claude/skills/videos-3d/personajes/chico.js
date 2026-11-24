@@ -23,11 +23,6 @@ function crearChico() {
   const torso = malla(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), SUD, 0.007); torso.scale.set(1.08, 1, 0.72); torso.position.y = 1.2; pecho.add(torso);
   const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x1a6457, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo);
   const capucha = malla(new THREE.TorusGeometry(0.085, 0.032, 12, 28), SUD, 0.005); capucha.position.set(0, 1.47, -0.105); capucha.rotation.x = 1.25; capucha.scale.set(1.05, 1, 1); pecho.add(capucha);
-  // z de la parte delantera de la sudadera en (x, y) (cápsula r=0.19, mitad recta 0.38, centro 1.2, escala 1.08/1/0.72)
-  function superficieTorso(x, y) {
-    const dy = Math.max(0, Math.abs(y - 1.2) - 0.19), r = Math.sqrt(Math.max(0, 0.0361 - dy * dy));
-    const kx = x / (r * 1.08); return 0.72 * r * Math.sqrt(Math.max(0, 1 - kx * kx));
-  }
   // acreditación colgada (cinta a rayas rojas y blancas + tarjeta STAFF)
   const lzCinta = lienzo(32, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#d81f2a"; c.fillRect(0, i * 8, 32, 8); } });
   lzCinta.pinta({}); lzCinta.tex.wrapT = THREE.RepeatWrapping; lzCinta.tex.repeat.set(1, 3);
@@ -46,9 +41,17 @@ function crearChico() {
     c.strokeStyle = "#1a1a22"; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6);
   }); lzAcr.pinta({});
   const acred = placa(0.075, 0.094, lzAcr); acred.position.set(0, 1.235, 0.156); acred.rotation.x = -0.12; pecho.add(acred);
+  // z de la parte delantera de la sudadera en (x, y) (cápsula r=0.19, mitad recta 0.38, centro 1.2, escala 1.08/1/0.72)
+  function superficieTorso(x, y) {
+    const dy = Math.max(0, Math.abs(y - 1.2) - 0.19), r = Math.sqrt(Math.max(0, 0.0361 - dy * dy));
+    const kx = x / (r * 1.08); return 0.72 * r * Math.sqrt(Math.max(0, 1 - kx * kx));
+  }
   // camiseta / logo en el pecho
   const lzLogo = lienzo(256, 128, (c) => { c.fillStyle = "#f3efe6"; c.font = "900 54px Inter"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("JV", 128, 66); });
   lzLogo.pinta({});
+  // logo redondo de Jada Vintage en la sudadera (como en los vídeos antiguos)
+  const logoJV = new THREE.Mesh(new THREE.CircleGeometry(0.042, 40), new THREE.MeshBasicMaterial({ map: texturaImg("img/logo.png") }));
+  logoJV.position.set(0.1, 1.13, superficieTorso(0.1, 1.13) + 0.004); logoJV.rotation.y = Math.atan2(0.1 * 0.72, 0.19 * 1.08) * 0.9; pecho.add(logoJV);
   const logo = placa(0.12, 0.06, lzLogo); logo.position.set(0, 1.28, 0.142); logo.visible = false; pecho.add(logo);
 
   // cuello y cabeza
@@ -171,6 +174,9 @@ function crearChico() {
       } else if (pose === "explica" && s > 0) {
         const m = Math.sin(T * 5) * 0.03 * (habla > 0.1 ? 1 : 0.3);
         codo = new THREE.Vector3(0.3, 1.14, 0.05); mano = new THREE.Vector3(0.26, 1.24 + m, 0.27);
+      } else if (pose === "celebra") {
+        const m = Math.sin(T * 9 + i) * 0.04;
+        codo = new THREE.Vector3(0.32 * s, 1.45, 0.06); mano = new THREE.Vector3(0.3 * s, 1.76 + m, 0.1);
       } else if (pose === "manos_cara") {
         codo = new THREE.Vector3(0.24 * s, 1.3, 0.2); mano = new THREE.Vector3(0.09 * s, 1.6, 0.16);
       } else if (pose === "movil" && s > 0) {
