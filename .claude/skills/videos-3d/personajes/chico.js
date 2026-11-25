@@ -8,18 +8,18 @@ function crearChico() {
     const muslo = extremidad(0.085, VAQ, 0.006), pierna = extremidad(0.075, VAQ, 0.006);
     cuerpo.add(muslo, pierna);
     const rod = esfera(0.082, VAQ, 0.005); cuerpo.add(rod);
+    const tobillo = esfera(0.068, VAQ, 0.004); cuerpo.add(tobillo);
     const zap = esfera(0.075, 0xeeeeee, 0.006); zap.scale.set(0.95, 0.6, 1.7); zap.position.set(0.1 * s, 0.05, 0.05); cuerpo.add(zap);
     const suela = esfera(0.076, 0xc4141f, 0); suela.scale.set(0.97, 0.22, 1.72); suela.position.set(0.1 * s, 0.022, 0.05); cuerpo.add(suela);
-    muslo.colocar(new THREE.Vector3(0.1 * s, 0.9, 0), new THREE.Vector3(0.1 * s, 0.5, 0.045));
-    pierna.colocar(new THREE.Vector3(0.1 * s, 0.5, 0.045), new THREE.Vector3(0.1 * s, 0.09, 0.0));
-    rod.position.set(0.1 * s, 0.5, 0.045);
-    return { muslo, pierna };
+    return { s, muslo, pierna, rod, tobillo };
   });
-  const cadera = esfera(0.2, VAQ, 0.006); cadera.scale.set(1.05, 0.55, 0.72); cadera.position.y = 0.92; cuerpo.add(cadera);
-  const cinturon = malla(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 32), 0x3a2a1c, 0.003); cinturon.scale.z = 0.73; cinturon.position.y = 0.97; cuerpo.add(cinturon);
+  const caderaG = new THREE.Group(); cuerpo.add(caderaG);
+  const cadera = esfera(0.2, VAQ, 0.006); cadera.scale.set(1.05, 0.55, 0.72); cadera.position.y = 0.92; caderaG.add(cadera);
+  const cinturon = malla(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 32), 0x3a2a1c, 0.003); cinturon.scale.z = 0.73; cinturon.position.y = 0.97; caderaG.add(cinturon);
 
   // torso (sudadera)
-  const pecho = new THREE.Group(); cuerpo.add(pecho);
+  const cintura = new THREE.Group(); cintura.position.y = 0.95; caderaG.add(cintura);   // la espalda se dobla por la cintura
+  const pecho = new THREE.Group(); pecho.position.y = -0.95; cintura.add(pecho);
   const torso = malla(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), SUD, 0.007); torso.scale.set(1.08, 1, 0.72); torso.position.y = 1.2; pecho.add(torso);
   const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x1a6457, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo);
   const capucha = malla(new THREE.TorusGeometry(0.085, 0.032, 12, 28), SUD, 0.005); capucha.position.set(0, 1.47, -0.105); capucha.rotation.x = 1.25; capucha.scale.set(1.05, 1, 1); pecho.add(capucha);
@@ -131,8 +131,19 @@ function crearChico() {
     const sup = extremidad(0.058, SUD, 0.006), inf = extremidad(0.052, SUD, 0.006); pecho.add(sup, inf);
     const codo = esfera(0.058, SUD, 0.005); pecho.add(codo);
     const puno = malla(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18), 0x1a6457, 0.003); pecho.add(puno);
-    const mano = esfera(0.05, PIEL, 0.005); mano.scale.set(0.9, 1.15, 0.8); pecho.add(mano);
-    return { s, hombro, sup, inf, codo, puno, mano };
+    const mano = new THREE.Group(); pecho.add(mano);
+    const palma = esfera(0.042, PIEL, 0.004); palma.scale.set(1.05, 0.95, 0.55); palma.position.y = 0.025; mano.add(palma);
+    const dedos = [-0.027, -0.009, 0.009, 0.026].map((x, k) => {          // índice, corazón, anular, meñique
+      const base = new THREE.Group(); base.position.set(x * s, 0.06, 0); mano.add(base);
+      const l1 = 0.03 - (k === 3 ? 0.007 : 0), l2 = 0.024 - (k === 3 ? 0.005 : 0);
+      const f1 = malla(new THREE.CapsuleGeometry(0.0085, l1, 4, 8), PIEL, 0.003); f1.position.y = l1 / 2; base.add(f1);
+      const nudillo = new THREE.Group(); nudillo.position.y = l1; base.add(nudillo);
+      const f2 = malla(new THREE.CapsuleGeometry(0.008, l2, 4, 8), PIEL, 0.003); f2.position.y = l2 / 2; nudillo.add(f2);
+      return { base, nudillo };
+    });
+    const pulgar = new THREE.Group(); pulgar.position.set(-0.035 * s, 0.022, 0.012); pulgar.rotation.z = 0.7 * s; mano.add(pulgar);
+    const p1 = malla(new THREE.CapsuleGeometry(0.0095, 0.03, 4, 8), PIEL, 0.003); p1.position.y = 0.015; pulgar.add(p1);
+    return { s, hombro, sup, inf, codo, puno, mano, dedos, pulgar };
   });
   const objMano = new THREE.Group(); pecho.add(objMano);    // algo en la mano (móvil, prenda...)
 
@@ -149,11 +160,24 @@ function crearChico() {
     const dir = new THREE.Vector3().subVectors(mano, codo).normalize();
     const muneca = mano.clone().addScaledVector(dir, -0.045);
     b.inf.colocar(codo, muneca); b.puno.position.copy(muneca); b.puno.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-    b.mano.position.copy(mano); b.mano.quaternion.copy(b.puno.quaternion);
+    b.mano.position.copy(muneca); b.mano.quaternion.copy(b.puno.quaternion);
   }
   function actualizar(e) {
     const T = e.T, em = EMO[e.emocion] || EMO.normal, habla = e.habla ? e.boca : 0;
-    pecho.position.y = Math.sin(T * 2) * 0.004; pecho.rotation.z = Math.sin(T * 0.8) * 0.012; cuerpo.rotation.y = Math.sin(T * 0.45) * 0.04; cuerpo.position.x = Math.sin(T * 0.45) * 0.01;
+    const caido = e.emocion === "triste" || e.emocion === "quejica" ? 1 : 0, alegre = e.emocion === "feliz" || e.emocion === "contento" ? 1 : 0;
+    const bob = -0.012 - 0.008 * Math.sin(T * 0.9) - 0.025 * caido + (alegre ? Math.abs(Math.sin(T * 6)) * 0.012 : 0);
+    caderaG.position.set(Math.sin(T * 0.45) * 0.015, bob, 0); caderaG.rotation.z = Math.sin(T * 0.45) * 0.025;
+    pecho.position.y = -0.95 + Math.sin(T * 2) * 0.004;
+    cintura.rotation.set(0.04 * (e.habla ? 1 : 0) + 0.13 * caido - 0.04 * alegre, Math.sin(T * 0.7) * 0.05 + (e.habla ? Math.sin(T * 2.3) * 0.04 : 0), Math.sin(T * 0.8) * 0.012 - caderaG.rotation.z * 0.8);
+    pecho.rotation.set(0, 0, 0);
+    cuello.rotation.x = pitch * 0.35;
+    // piernas: cadera → rodilla (IK) → tobillo quieto en el suelo
+    piernas.forEach(({ s, muslo, pierna, rod, tobillo }) => {
+      const H = new THREE.Vector3(0.1 * s, 0.9, 0).applyMatrix4(new THREE.Matrix4().compose(caderaG.position, caderaG.quaternion, caderaG.scale));
+      const A = new THREE.Vector3(0.1 * s, 0.09, 0);
+      const K = ik2(H, A, 0.415, 0.415, new THREE.Vector3(0, 0, 1));
+      muslo.colocar(H, K); pierna.colocar(K, A); rod.position.copy(K); tobillo.position.copy(A);
+    });
     g.updateMatrixWorld(true);
     if (e.miraW) {
       _v.copy(e.miraW); pecho.worldToLocal(_v); _v.sub(cabeza.position);
@@ -191,6 +215,14 @@ function crearChico() {
       }
       const pv = suaves[i]; if (pv) { codo.lerp(pv[0], 0.75); mano.lerp(pv[1], 0.75); } suaves[i] = [codo.clone(), mano.clone()];
       brazo(b, codo, mano);
+      const puno = e.emocion === "enfadada" || pose === "manos_cara" ? 0.9 : 0;
+      const senala = pose === "explica" && (e.gesto || 0) % 3 === 2 && s > 0;
+      const abierta = pose === "celebra" || (pose === "explica" && (e.gesto || 0) % 3 === 1) ? -0.15 : 0.35;
+      b.dedos.forEach((d, k) => {
+        const c = senala ? (k === 0 ? 0 : 1.3) : puno ? 1.4 : abierta + Math.sin(T * 2 + k) * 0.06;
+        d.base.rotation.x = c; d.nudillo.rotation.x = c * 1.1;
+      });
+      b.pulgar.rotation.x = puno || senala ? 0.9 : 0.2;
     });
   }
   return { g, cabeza, actualizar, objMano, alturaCabeza: 1.75 };

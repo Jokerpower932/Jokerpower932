@@ -69,3 +69,10 @@ function texturaImg(src) {
   const t = new THREE.TextureLoader().load(src, () => ok(), undefined, () => ok());
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+// Cinemática inversa de 2 huesos: posición de la articulación del medio (codo/rodilla), doblando hacia "pol"
+function ik2(A, P, L1, L2, pol) {
+  const d = new THREE.Vector3().subVectors(P, A), D = Math.min(Math.max(d.length(), 1e-4), L1 + L2 - 1e-4), u = d.clone().normalize();
+  const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const perp = pol.clone().sub(u.clone().multiplyScalar(pol.dot(u))).normalize();
+  return A.clone().addScaledVector(u, a).addScaledVector(perp, h);
+}

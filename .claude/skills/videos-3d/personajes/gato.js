@@ -13,12 +13,12 @@ function crearGato() {
     const anca = esfera(0.12, NEG, 0.006); anca.scale.set(0.62, 0.9, 1.15); anca.position.set(0.095 * s, 0.12, -0.03); cuerpo.add(anca);
     const pie = esfera(0.045, NEG, 0.004); pie.scale.set(0.9, 0.55, 1.6); pie.position.set(0.12 * s, 0.025, 0.08); cuerpo.add(pie);
   }
-  // --- cola (enroscada en el suelo)
+  // --- cola articulada (12 tramos): sale de atrás, sube por detrás y se enrosca arriba; se mueve como una ola
   const cola = new THREE.Group(); cola.position.set(0, 0.05, -0.15); cuerpo.add(cola);
-  const curva = new THREE.CatmullRomCurve3([[0, 0, 0], [0.12, -0.02, -0.08], [0.24, -0.02, 0.0], [0.26, 0.0, 0.14], [0.2, 0.04, 0.25]].map(p => new THREE.Vector3(...p)));
-  cola.add(malla(new THREE.TubeGeometry(curva, 48, 0.03, 12, false), NEG, 0.004));
-  const punta = esfera(0.03, NEG, 0.004); punta.position.set(0.2, 0.04, 0.25); cola.add(punta);
-
+  const COLA_BASE = [[0, 0, 0], [0.04, 0.0, -0.05], [0.1, 0.05, -0.06], [0.14, 0.15, -0.045], [0.16, 0.27, -0.03], [0.15, 0.38, -0.02], [0.12, 0.46, -0.01], [0.08, 0.49, 0.0]];   // sin tocar el respaldo ni el reposabrazos
+  const NC = 12;
+  const colaSeg = Array.from({ length: NC }, (_, k) => { const r = 0.031 - k * 0.0011; const c = extremidad(r, NEG, 0.004); cola.add(c); return c; });
+  const colaJ = Array.from({ length: NC + 1 }, (_, k) => { const j = esfera(0.031 - k * 0.0011, NEG, 0.004, 14); cola.add(j); return j; });
   // --- collar + medalla J
   const collar = malla(new THREE.TorusGeometry(0.078, 0.016, 10, 36), 0xc4141f, 0.003);
   collar.rotation.x = Math.PI / 2 - 0.3; collar.position.set(0, 0.63, 0.04); cuerpo.add(collar);
@@ -37,7 +37,8 @@ function crearGato() {
     const hombro = esfera(0.04, NEG, 0.003); hombro.position.set(0.06 * s, 0.46, 0.05); cuerpo.add(hombro);
     const codo = esfera(0.034, NEG, 0.003); cuerpo.add(codo);
     const pata = esfera(0.042, NEG, 0.004); pata.scale.set(1, 0.6, 1.35); cuerpo.add(pata);
-    return { s, sup, inf, codo, hombro, pata };
+    const dedos = [-1, 0, 1].map(k => { const d = esfera(0.016, NEG, 0.002, 12); d.scale.set(1, 0.8, 1.1); cuerpo.add(d); return [k, d]; });
+    return { s, sup, inf, codo, hombro, pata, dedos };
   });
   // cinemática inversa de 2 huesos: dónde cae el codo (dobla hacia "pol")
   function ik(A, P, L1, L2, pol) {
@@ -156,7 +157,13 @@ function crearGato() {
     gafas.position.set(0.12 * (1 - ek), -0.32 * (1 - ek), 0.2 * (1 - ek)); gafas.rotation.x = -0.6 * (1 - ek);
     cuerpo.scale.y = 1 + Math.sin(T * 2.2) * 0.006;
     cuerpo.rotation.z = Math.sin(T * 0.7) * 0.015; cuerpo.rotation.x = Math.sin(T * 0.9 + 1) * 0.012;
-    cola.rotation.y = Math.sin(T * 1.3) * 0.2;
+    const pts = COLA_BASE.map(([x, y, z], k) => new THREE.Vector3(x + Math.sin(T * 1.5 - k * 0.55) * 0.011 * k, y + (em.oreja > 0.5 ? -0.03 * k / 7 : 0), z + Math.cos(T * 1.2 - k * 0.5) * 0.006 * k));
+    const curvaC = new THREE.CatmullRomCurve3(pts).getPoints(NC);
+    for (let k = 0; k < NC; k++) colaSeg[k].colocar(curvaC[k], curvaC[k + 1]);
+    curvaC.forEach((q, k) => colaJ[k].position.copy(q));
+    // espalda y cuello: se encorva si está triste, se estira si está contenta
+    const encorva = (em.forma === "triste" ? 0.08 : 0) - (em.forma === "feliz" ? 0.03 : 0);
+    cuerpo.rotation.x += encorva; cuello.rotation.x = 0.12 + pitch * 0.3;
     g.updateMatrixWorld(true);
     if (e.miraW) {
       _v.copy(e.miraW); cuerpo.worldToLocal(_v); _v.sub(cabeza.position);
@@ -170,7 +177,7 @@ function crearGato() {
     ojos.forEach(o => o.lz.pinta({ ap: +(em.ap * parp).toFixed(2), ang: em.ang * (em.asim && o.s > 0 ? 0.2 : 1), abajo: em.abajo, lado: o.s, mx: +limita(yaw / 0.6, -1, 1).toFixed(2), my: +limita(pitch / 0.4, -1, 1).toFixed(2), sorpresa: em.sorpresa || 0 }));
     lzB.pinta({ ab: +(habla * 0.9 + (em.sorpresa || em.susto ? 0.3 : 0)).toFixed(2), forma: em.forma, ancho: em.ancho || 0 });
     const pose = e.pose || "sentada";
-    brazos.forEach(({ s, sup, inf, codo, hombro, pata }, i) => {
+    brazos.forEach(({ s, sup, inf, codo, hombro, pata, dedos }, i) => {
       const H = hombro.position; let P;
       if (pose === "teclado") {
         const tec = e.teclea ? Math.max(0, Math.sin(T * 17 + i * Math.PI)) * 0.04 : 0;
@@ -192,6 +199,7 @@ function crearGato() {
       }
       const prev = suaves[i]; if (prev) P.lerp(prev, 0.45); suaves[i] = P.clone();
       pata.position.copy(P);
+      dedos.forEach(([k, d]) => d.position.set(P.x + k * 0.022, P.y - 0.01, P.z + 0.05 - Math.abs(k) * 0.008));
       const C = ik(H, P, 0.21, 0.24, new THREE.Vector3(0.35 * s, -0.2, -1));
       codo.position.copy(C); sup.colocar(H, C); inf.colocar(C, P);
     });
