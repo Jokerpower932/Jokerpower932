@@ -239,7 +239,9 @@ const server = http.createServer(async (req, res) => {
 conectarTikTok().catch(e => console.error('TikTok:', e.message));
 prepararVoz().catch(e => console.error('Voz: no se pudo preparar (' + e.message + '). Se usará la voz del navegador.'));
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, '0.0.0.0', () => {   // también desde el móvil en la wifi de casa
   console.log(`Pintor listo: abre http://localhost:${PORT}  (en OBS / LIVE Studio: http://localhost:${PORT}/?obs)`);
+  const ips = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
+  for (const ip of ips) console.log(`>>> EN EL MÓVIL (misma wifi) abre:  http://${ip}:${PORT}/?obs`);
   console.log(client ? `IA con ${MODEL} (tope: ${MAX_RESPUESTAS} respuestas). Si no hay clave, usará respuestas fijas.` : 'IA desactivada: respuestas fijas.');
 });

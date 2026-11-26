@@ -26,5 +26,6 @@
 - v25: Galaxia = animación completa (alerta, cohete en la playa, despegue con humo, viaje, aterrizaje, marco en roca lunar, láser, marciano, bandera). Más vida: paseantes+perro en la orilla, bar con camarero/clientes/menú/lámparas/guirnalda/barco, mural con mirones/coche/perro/farolas, león con turistas/taxi/camello.
 - v26: León = vuelta al mundo (LEON_LOCS: Torrevieja, París, Roma, Berlín, Kiev, Nueva York, Machu Picchu) con ropa típica (patron/sombreros extra), vuelo en mapa, planta el cuadro y dice "Dejamos un pequeño recuerdo de ti en...". Tierra con continentes girando, nubes, atmósfera; Luna con cráteres (drawEarth/drawMoonBall).
 - v28: LIVE Studio "Acceso no disponible" (faltan requisitos ~1000 seguidores). Usuario NO quiere usar el móvil. Plan: modo vídeo (🎬 Grabar vídeo + escenas + fotos propias) para subir vídeos y llegar a 1000 seguidores. Graba MP4 con sonido.
-- Pendiente: cuando tenga acceso a LIVE Studio, poner fuente Enlace http://localtest.me:3000/?obs&lite (localhost no lo acepta).
+- v29: Plan móvil HECHO: server escucha 0.0.0.0 y muestra ">>> EN EL MÓVIL abre: http://IP:3000/?obs". En ?obs tocar = sonido + pantalla completa. Windows pedirá permiso de cortafuegos (Permitir en redes privadas).
+- Pendiente: probar en el móvil del usuario + TikTok LIVE "Juegos".
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.

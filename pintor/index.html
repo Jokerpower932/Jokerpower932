@@ -702,7 +702,7 @@ function cleanSpeech(t) {
   return t.replace(/@([\w.]+)/g, (m, n) => n.replace(/[_.]+/g, ' ').replace(/\d+/g, ''))
     .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/…/g, '.').trim();
 }
-let speakId = 0, voiceSrc = null, voiceUntil = 0, parrotUntil = 0, serverVoice = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+let speakId = 0, voiceSrc = null, voiceUntil = 0, parrotUntil = 0, serverVoice = location.protocol === 'http:';   // abierto desde el programa del PC (o desde el móvil en la misma wifi)
 // clave de una frase sin nombres ni acentos (para buscar su audio ya grabado)
 const VOL = { voz: .3 };   // volumen fijo y suave para el directo
 const voiceKey = t => t.replace(/@[\w.]+[,!]?/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
@@ -2181,7 +2181,10 @@ document.getElementById('test').onclick = () => enqueue(getName(), fakeAvatar(),
 document.getElementById('test3').onclick = () => { for (let i = 0; i < 3; i++) enqueue(pick(NAMES), fakeAvatar(), true); };
 document.getElementById('rose').onclick = () => addRose(getName());
 document.getElementById('snd').onclick = () => setMuted(!muted);
-if (params.has('obs')) setMuted(false);
+if (params.has('obs')) {
+  setMuted(false);
+  addEventListener('pointerdown', () => { setMuted(false); if (AC) AC.resume(); const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => { }); });   // en el móvil: tocar = sonido + pantalla completa
+}
 
 // ---------- avisos del directo de TikTok (los manda el programa del PC) ----------
 function initialAvatar(name) {   // si la foto no carga: un círculo de color con su inicial
