@@ -170,6 +170,7 @@ function crearAlmacen(TL) {
     chico_cerca: { pos: [0.18, 1.8, 1.65], mira: [0.6, 1.72, 0.2], fov: 40 },
     teclado: { pos: [0.3, 1.02, -1.0], mira: [-0.38, 0.84, -0.45], fov: 40 },
     pantalla: { pos: [0.1, 1.38, -1.35], mira: [-0.48, 0.95, -0.25], fov: 40 },
+    gato_cuerpo: { pos: [0.85, 1.05, -0.05], mira: [-0.4, 0.85, -0.85], fov: 40 },
     general: { pos: [0.3, 1.9, 5.2], mira: [0.0, 1.0, -0.6], fov: 42 },
   };
   function actualizar(T, li, L) {

@@ -6,12 +6,13 @@ function crearGato() {
   const g = new THREE.Group(), cuerpo = new THREE.Group(); g.add(cuerpo);
 
   // --- cuerpo sentado y estilizado
-  const torso = esfera(0.15, NEG, 0.006, 40); torso.scale.set(0.9, 1.85, 0.92); torso.position.set(0, 0.31, -0.02); cuerpo.add(torso);
-  const pecho = esfera(0.085, NEG, 0.005); pecho.scale.set(1, 1.7, 0.85); pecho.position.set(0, 0.4, 0.07); cuerpo.add(pecho);
-  const cuello = malla(new THREE.CylinderGeometry(0.062, 0.08, 0.26, 24), NEG, 0.005); cuello.position.set(0, 0.6, 0.03); cuello.rotation.x = 0.12; cuerpo.add(cuello);
+  const torso = esfera(0.15, NEG, 0.006, 40); torso.scale.set(0.9, 1.85, 0.92); torso.position.set(0, 0.31, -0.02); torso.visible = false; cuerpo.add(torso);
+  const cuerpoE = modelo("jada_cuerpo", NEG, 0.006); cuerpo.add(cuerpoE);   // cuerpo esculpido de una pieza
+  const pecho = esfera(0.085, NEG, 0.005); pecho.scale.set(1, 1.7, 0.85); pecho.position.set(0, 0.4, 0.07); pecho.visible = false; cuerpo.add(pecho);
+  const cuello = malla(new THREE.CylinderGeometry(0.062, 0.08, 0.26, 24), NEG, 0.005); cuello.position.set(0, 0.6, 0.03); cuello.rotation.x = 0.12; cuello.visible = false; cuerpo.add(cuello);
   for (const s of [-1, 1]) {
-    const anca = esfera(0.12, NEG, 0.006); anca.scale.set(0.62, 0.9, 1.15); anca.position.set(0.095 * s, 0.12, -0.03); cuerpo.add(anca);
-    const pie = esfera(0.045, NEG, 0.004); pie.scale.set(0.9, 0.55, 1.6); pie.position.set(0.12 * s, 0.025, 0.08); cuerpo.add(pie);
+    const anca = esfera(0.12, NEG, 0.006); anca.scale.set(0.62, 0.9, 1.15); anca.visible = false; anca.position.set(0.095 * s, 0.12, -0.03); cuerpo.add(anca);
+    const pie = esfera(0.045, NEG, 0.004); pie.visible = false; pie.scale.set(0.9, 0.55, 1.6); pie.position.set(0.12 * s, 0.025, 0.08); cuerpo.add(pie);
   }
   // --- cola articulada (12 tramos): sale de atrás, sube por detrás y se enrosca arriba; se mueve como una ola
   const cola = new THREE.Group(); cola.position.set(0, 0.05, -0.15); cuerpo.add(cola);
@@ -38,8 +39,8 @@ function crearGato() {
     const sup = extremidad(0.036, NEG, 0.004), inf = extremidad(0.031, NEG, 0.004); cuerpo.add(sup, inf);
     const hombro = esfera(0.04, NEG, 0.003); hombro.position.set(0.06 * s, 0.46, 0.05); cuerpo.add(hombro);
     const codo = esfera(0.034, NEG, 0.003); cuerpo.add(codo);
-    const pata = esfera(0.042, NEG, 0.004); pata.scale.set(1, 0.6, 1.35); cuerpo.add(pata);
-    const dedos = [-1, 0, 1].map(k => { const d = esfera(0.016, NEG, 0.002, 12); d.scale.set(1, 0.8, 1.1); cuerpo.add(d); return [k, d]; });
+    const pata = modelo("jada_pata", NEG, 0.004); cuerpo.add(pata);
+    const dedos = [-1, 0, 1].map(k => { const d = new THREE.Object3D(); d.scale.set(1, 0.8, 1.1); cuerpo.add(d); return [k, d]; });
     return { s, sup, inf, codo, hombro, pata, dedos };
   });
   // cinemática inversa de 2 huesos: dónde cae el codo (dobla hacia "pol")
@@ -52,11 +53,11 @@ function crearGato() {
 
   // --- cabeza pequeña y ancha
   const cabeza = new THREE.Group(); cabeza.position.set(0, 0.8, 0.05); cuerpo.add(cabeza);
-  const craneo = esfera(0.16, NEG, 0.006, 48); craneo.scale.set(1.15, 0.92, 0.98); cabeza.add(craneo);
+  const craneo = modelo("jada_cabeza", NEG, 0.006); cabeza.add(craneo);
   const orejas = [-1, 1].map(s => {
     const o = new THREE.Group(); o.position.set(0.105 * s, 0.11, -0.02); o.rotation.z = -0.32 * s; cabeza.add(o);
-    const cono = malla(new THREE.ConeGeometry(0.075, 0.22, 28), NEG, 0.004); cono.scale.z = 0.7; cono.position.y = 0.09; o.add(cono);
-    const dentro = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.16, 24), toon(0xe8cbb4)); dentro.scale.z = 0.35; dentro.position.set(0, 0.075, 0.03); o.add(dentro);
+    const cono = modelo("jada_oreja", NEG, 0.004); cono.position.y = -0.02; o.add(cono);
+
     const PELITO = new THREE.MeshBasicMaterial({ color: 0xf3e9dc });
     for (let k = 0; k < 3; k++) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.004, 0.09 - k * 0.015, 5), PELITO); h.position.set((k - 1) * 0.014, 0.05 + k * 0.006, 0.05); h.rotation.z = (k - 1) * -0.35; o.add(h); }
     return o;

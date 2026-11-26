@@ -76,3 +76,19 @@ function ik2(A, P, L1, L2, pol) {
   const perp = pol.clone().sub(u.clone().multiplyScalar(pol.dot(u))).normalize();
   return A.clone().addScaledVector(u, a).addScaledVector(perp, h);
 }
+// Pieza esculpida (de modelos.js, generado por esculpir.py)
+const _geoCache = {};
+function geoModelo(nombre) {
+  if (_geoCache[nombre]) return _geoCache[nombre];
+  const M = window.MODELOS[nombre], dec = (b, T) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); };
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(dec(M.p, Float32Array), 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(dec(M.n, Float32Array), 3));
+  if (M.c) g.setAttribute("color", new THREE.BufferAttribute(dec(M.c, Float32Array), 3));
+  g.setIndex(new THREE.BufferAttribute(dec(M.i, Uint32Array), 1));
+  return (_geoCache[nombre] = g);
+}
+function modelo(nombre, color, w = 0.005) {
+  const geo = geoModelo(nombre), conColor = !!geo.attributes.color;
+  return malla(geo, color, w, toon(conColor ? 0xffffff : color, conColor ? { vertexColors: true } : {}));
+}
