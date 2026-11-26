@@ -49,7 +49,11 @@ renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe3d5bb);
 const cam = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.05, 60);
 scene.add(new THREE.HemisphereLight(0xfff3e0, 0x6b5a4a, 1.25));
-const sol = new THREE.DirectionalLight(0xfff0dc, 1.9); sol.position.set(2.5, 4, 4); scene.add(sol);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const sol = new THREE.DirectionalLight(0xfff0dc, 1.9); sol.position.set(2.2, 4.2, 3.6); scene.add(sol); scene.add(sol.target);
+sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03; sol.shadow.radius = 4;
+Object.assign(sol.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -1.2, near: 0.5, far: 12 });
+const relleno = new THREE.PointLight(0xffd9a8, 0.6, 6, 1.6); relleno.position.set(-1.2, 2.2, 1.6); scene.add(relleno);   // luz cálida de relleno
 const borde = new THREE.DirectionalLight(0x9a90d0, 1.1); borde.position.set(-3, 2.5, -3); scene.add(borde);
 
 const retrato = TL.decorado === "retrato";
@@ -65,6 +69,8 @@ const PJ = {};
 function poner(k, obj) { const L = deco.lugares[k]; obj.g.position.set(...L.pos); obj.g.rotation.y = L.ry; scene.add(obj.g); PJ[k] = obj; }
 poner("gato", crearGato());
 poner("chico", crearChico());
+// sombras: todo lo sólido proyecta y recibe sombra (los bordes negros y las placas planas no)
+scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshToonMaterial) { o.castShadow = true; o.receiveShadow = true; } });
 
 // --- subtítulos en trozos de 1-3 palabras
 for (const L of TL.lineas) {
@@ -135,6 +141,7 @@ window.pintar = function (t) {
       parp: ((t + (k2 === "gato" ? 0 : 1.4)) % 3.3) < 0.12,
       emocion: retrato ? (k2 === "gato" ? "orgullo" : "feliz") : (yo ? (L.emocion || "normal") : (L.emocion_otro || (k2 === "gato" && L.quien !== "gato" ? "normal" : "normal"))),
       gafasK: k2 === "gato" ? gafasK(t, L) : 0, miraW, pose: (L.pose || {})[k2] || (retrato ? (k2 === "gato" ? "saluda" : "reposo") : undefined),
+      cabZ: yo && (L.palabras || []).some(p => p[0].includes("?")) ? 0.13 * (k2 === "gato" ? 1 : -1) : 0,
       gesto: li, teclea: k2 === "gato" && !!(L.teclea && t >= L.ini + (L.teclea.inicio || 0) && t <= L.ini + (L.teclea.inicio || 0) + (L.teclea.dura || 99)),
     });
   }

@@ -10,18 +10,24 @@ function crearChico() {
     const rod = esfera(0.082, VAQ, 0.005); cuerpo.add(rod);
     const tobillo = esfera(0.068, VAQ, 0.004); cuerpo.add(tobillo);
     const zap = esfera(0.075, 0xeeeeee, 0.006); zap.scale.set(0.95, 0.6, 1.7); zap.position.set(0.1 * s, 0.05, 0.05); cuerpo.add(zap);
+    const lengueta = esfera(0.04, 0xf6f6f6, 0.003); lengueta.scale.set(0.9, 0.5, 1.2); lengueta.position.set(0.1 * s, 0.085, 0.07); lengueta.rotation.x = -0.4; cuerpo.add(lengueta);
+    for (let k = 0; k < 3; k++) { const c = malla(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 6), 0x2b2b31, 0); c.rotation.z = Math.PI / 2; c.position.set(0.1 * s, 0.088 - k * 0.008, 0.085 + k * 0.022); cuerpo.add(c); }
+    const franja = esfera(0.0755, 0xc4141f, 0); franja.scale.set(0.97, 0.12, 1.4); franja.position.set(0.1 * s, 0.06, 0.03); cuerpo.add(franja);
+    const vuelta = malla(new THREE.TorusGeometry(0.072, 0.016, 8, 24), 0x34466b, 0.003); vuelta.rotation.x = Math.PI / 2; vuelta.position.set(0.1 * s, 0.14, 0); cuerpo.add(vuelta);
     const suela = esfera(0.076, 0xc4141f, 0); suela.scale.set(0.97, 0.22, 1.72); suela.position.set(0.1 * s, 0.022, 0.05); cuerpo.add(suela);
     return { s, muslo, pierna, rod, tobillo };
   });
   const caderaG = new THREE.Group(); cuerpo.add(caderaG);
   const cadera = esfera(0.2, VAQ, 0.006); cadera.scale.set(1.05, 0.55, 0.72); cadera.position.y = 0.92; caderaG.add(cadera);
   const cinturon = malla(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 32), 0x3a2a1c, 0.003); cinturon.scale.z = 0.73; cinturon.position.y = 0.97; caderaG.add(cinturon);
+  const hebilla = malla(cajaRedonda(0.05, 0.034, 0.012, 0.004), 0xc9cbd1, 0.002); hebilla.position.set(0, 0.97, 0.152); caderaG.add(hebilla);
 
   // torso (sudadera)
   const cintura = new THREE.Group(); cintura.position.y = 0.95; caderaG.add(cintura);   // la espalda se dobla por la cintura
   const pecho = new THREE.Group(); pecho.position.y = -0.95; cintura.add(pecho);
   const torso = malla(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), SUD, 0.007); torso.scale.set(1.08, 1, 0.72); torso.position.y = 1.2; pecho.add(torso);
   const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x1a6457, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo);
+  const goma = malla(new THREE.CylinderGeometry(0.208, 0.2, 0.05, 32), 0x1a6457, 0.004); goma.scale.z = 0.74; goma.position.y = 0.995; pecho.add(goma);
   const capucha = malla(new THREE.TorusGeometry(0.085, 0.032, 12, 28), SUD, 0.005); capucha.position.set(0, 1.47, -0.105); capucha.rotation.x = 1.25; capucha.scale.set(1.05, 1, 1); pecho.add(capucha);
   // acreditación colgada (cinta a rayas rojas y blancas + tarjeta STAFF)
   const lzCinta = lienzo(32, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#d81f2a"; c.fillRect(0, i * 8, 32, 8); } });
@@ -65,12 +71,23 @@ function crearChico() {
   }
   geoCab.computeVertexNormals();
   const craneo = malla(geoCab, PIEL, 0.006); craneo.scale.set(0.92, 1.12, 0.98); cabeza.add(craneo);
+  for (const s of [-1, 1]) { const oi = esfera(0.016, 0xd99a78, 0); oi.scale.set(0.35, 0.9, 0.6); oi.position.set(0.128 * s, 0, 0.002); cabeza.add(oi); }
   for (const s of [-1, 1]) { const o = esfera(0.03, PIEL, 0.004); o.scale.set(0.5, 1, 0.8); o.position.set(0.118 * s, 0, -0.005); cabeza.add(o); }
   const nariz = esfera(0.021, 0xe8b08a, 0.004); nariz.scale.set(0.85, 1, 1.15); nariz.position.set(0, -0.015, 0.128); cabeza.add(nariz);
   // pelo corto
-  const pelo = malla(new THREE.SphereGeometry(0.139, 36, 18, 0, Math.PI * 2, 0, 1.3), PELO, 0.005);
+  const lzPelo = lienzo(512, 256, (c, e, W, H) => {
+    c.fillStyle = "#5a3920"; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) { const x = (i * 97) % W, y = (i * 53) % H, l = 30 + (i % 5) * 12;
+      c.strokeStyle = i % 3 ? "rgba(40,22,10,0.55)" : "rgba(130,85,50,0.5)"; c.lineWidth = 2 + (i % 3);
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 6, y + l / 2, x - 4, y + l); c.stroke(); }
+  }); lzPelo.pinta({}); lzPelo.tex.wrapS = lzPelo.tex.wrapT = THREE.RepeatWrapping;
+  const matPelo = () => toon(0xffffff, { map: lzPelo.tex });
+  const pelo = malla(new THREE.SphereGeometry(0.139, 36, 18, 0, Math.PI * 2, 0, 1.3), PELO, 0.005, matPelo());
   pelo.scale.set(0.95, 1.1, 1.02); pelo.rotation.x = -0.32; pelo.position.set(0, 0.012, -0.012); cabeza.add(pelo);
-  const nuca = esfera(0.125, PELO, 0.005); nuca.scale.set(0.93, 0.88, 0.92); nuca.position.set(0, 0.035, -0.032); cabeza.add(nuca);
+  const nuca = malla(new THREE.SphereGeometry(0.125, 28, 20), PELO, 0.005, matPelo()); nuca.scale.set(0.93, 0.88, 0.92); nuca.position.set(0, 0.035, -0.032); cabeza.add(nuca);
+  [[-0.06, 0.125, 0.04, 0.4], [-0.02, 0.138, 0.055, 0.2], [0.025, 0.14, 0.05, -0.1], [0.065, 0.128, 0.035, -0.35], [-0.04, 0.14, -0.01, 0.3], [0.03, 0.143, -0.02, -0.2], [0.0, 0.13, -0.07, 0]].forEach(([x, y, z, r]) => {
+    const m = malla(new THREE.SphereGeometry(0.036, 16, 12), PELO, 0.003, matPelo()); m.scale.set(1.3, 0.7, 1.5); m.position.set(x, y, z); m.rotation.set(-0.3, 0, r); cabeza.add(m);
+  });
   const flequillo = esfera(0.05, PELO, 0.004); flequillo.scale.set(1.6, 0.55, 0.9); flequillo.position.set(0.03, 0.11, 0.085); flequillo.rotation.z = -0.25; cabeza.add(flequillo);
   for (const s of [-1, 1]) { const p = esfera(0.03, PELO, 0.003); p.scale.set(0.5, 1.2, 0.9); p.position.set(0.112 * s, 0.03, 0.03); cabeza.add(p); }
   // ojos (placa con textura)
@@ -90,11 +107,15 @@ function crearChico() {
     return { s, lz };
   });
   const cejas = [-1, 1].map(s => {
-    const c = malla(new THREE.BoxGeometry(0.05, 0.012, 0.012), PELO, 0.002); c.position.set(0.047 * s, 0.066, 0.123); c.rotation.y = 0.3 * s; cabeza.add(c);
+    const c = malla(new THREE.TorusGeometry(0.03, 0.0065, 8, 16, 1.6), 0x4a2e18, 0.002); c.geometry.rotateZ(Math.PI / 2 - 0.8); c.geometry.translate(0, -0.024, 0); c.position.set(0.047 * s, 0.066, 0.123); c.rotation.y = 0.3 * s; cabeza.add(c);
     return c;
   });
   // gafas negras
   for (const s of [-1, 1]) {
+    const lzCr = lienzo(64, 64, (c) => { c.fillStyle = "rgba(190,220,255,0.18)"; c.beginPath(); c.arc(32, 32, 31, 0, 7); c.fill(); c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = 5; c.beginPath(); c.moveTo(14, 26); c.lineTo(26, 12); c.stroke(); });
+    lzCr.pinta({});
+    const cristal = new THREE.Mesh(new THREE.CircleGeometry(0.031, 24), new THREE.MeshBasicMaterial({ map: lzCr.tex, transparent: true, depthWrite: false }));
+    cristal.scale.set(1.1, 0.88, 1); cristal.position.set(0.047 * s, 0.018, 0.1405); cristal.rotation.y = 0.28 * s; cabeza.add(cristal);
     const aro = malla(new THREE.TorusGeometry(0.033, 0.0045, 8, 28), NEGRO, 0);
     aro.scale.set(1.1, 0.88, 1); aro.position.set(0.047 * s, 0.018, 0.14); aro.rotation.y = 0.28 * s; cabeza.add(aro);
     const pat = extremidad(0.0035, NEGRO, 0); cabeza.add(pat);
@@ -184,8 +205,8 @@ function crearChico() {
       const ty = limita(Math.atan2(_v.x, _v.z), -0.8, 0.8), tp = limita(-Math.atan2(_v.y, Math.hypot(_v.x, _v.z)), -0.4, 0.4);
       yaw = suave(yaw, ty, 0.14); pitch = suave(pitch, tp, 0.14);
     }
-    cabeza.rotation.set(pitch + Math.sin(T * 6.5) * habla * 0.035, yaw, (em.asim ? 0.12 : 0) + Math.sin(T * 0.9) * 0.02);
-    cejas.forEach((c, i) => { const s = i ? 1 : -1; c.rotation.z = em.ce * s * (em.asim && s > 0 ? -0.6 : 1); c.position.y = 0.066 + em.cey + (em.asim && s > 0 ? 0.008 : 0); });
+    cabeza.rotation.set(pitch + Math.sin(T * 6.5) * habla * 0.035, yaw, (em.asim ? 0.12 : 0) + Math.sin(T * 0.9) * 0.02 + (e.cabZ || 0));
+    cejas.forEach((c, i) => { const s = i ? 1 : -1; c.rotation.z = em.ce * s * (em.asim && s > 0 ? -0.6 : 1); c.position.y = 0.066 + em.cey + habla * 0.007 + (em.asim && s > 0 ? 0.008 : 0); });
     const parp = e.parp ? 0.1 : 1;
     ojos.forEach(o => o.lz.pinta({ ap: +(em.ap * parp).toFixed(2), mx: +limita(yaw / 0.7, -1, 1).toFixed(2), my: +limita(pitch / 0.4, -1, 1).toFixed(2) }));
     lzB.pinta({ ab: +(habla * 0.9 + (em.sor ? 0.35 : 0)).toFixed(2), forma: em.forma, ancho: em.forma === "feliz" ? 1 : 0 });
