@@ -3,7 +3,7 @@ const GRAD = (() => {
   const d = new Uint8Array([150, 150, 150, 255, 205, 205, 205, 255, 255, 255, 255, 255]);
   const t = new THREE.DataTexture(d, 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
 })();
-function toon(color, extra = {}) { return new THREE.MeshToonMaterial({ color, gradientMap: GRAD, ...extra }); }
+var toon = function (color, extra = {}) { return new THREE.MeshToonMaterial({ color, gradientMap: GRAD, ...extra }); }
 function plano(color) { return new THREE.MeshBasicMaterial({ color }); }
 
 const _bordes = {};
@@ -91,4 +91,26 @@ function geoModelo(nombre) {
 function modelo(nombre, color, w = 0.005) {
   const geo = geoModelo(nombre), conColor = !!geo.attributes.color;
   return malla(geo, color, w, toon(conColor ? 0xffffff : color, conColor ? { vertexColors: true } : {}));
+}
+
+// Material con borde de luz (como un contraluz suave en el contorno)
+function toonBorde(color, extra = {}) {
+  const m = new THREE.MeshToonMaterial({ color, gradientMap: GRAD, ...extra });
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>",
+      "#include <dithering_fragment>\n  { vec3 vn = normalize(vNormal); float r = pow(1.0 - clamp(dot(vn, normalize(vViewPosition)), 0.0, 1.0), 2.6); gl_FragColor.rgb += vec3(0.42, 0.38, 0.62) * r * 0.55; }");
+  };
+  return m;
+}
+// Extremidad con forma (más gorda en el medio, se estrecha hacia el final)
+function extremidadForma(r1, r2, abombado, color, w = 0.006) {
+  const pts = [];
+  for (let k = 0; k <= 12; k++) { const t = k / 12; pts.push(new THREE.Vector2(r1 + (r2 - r1) * t + abombado * Math.sin(Math.PI * t), t - 0.5)); }
+  const geo = new THREE.LatheGeometry(pts, 24); geo.computeVertexNormals();
+  const m = malla(geo, color, w);
+  m.colocar = (a, b) => {
+    const d = new THREE.Vector3().subVectors(b, a), L = d.length();
+    m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(_Y, d.normalize()); m.scale.set(1, Math.max(0.001, L), 1);
+  };
+  return m;
 }

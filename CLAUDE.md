@@ -26,3 +26,4 @@
 - Voces: no modificar tono ni velocidad por emoción; voz original a +25 % de velocidad, fluida y sin pausas largas.
 - Expresiones: Jada y Juan con varias caras (feliz, contento, triste, asustado...). Final de cada vídeo: fundido a negro + texto.
 - Etiquetas de nombre: JADA roja (letras blancas), JUAN azul clarito. Jada sin mofletes. Música por defecto: jazz tranquilo.
+- "Más detalle" = que se vea MEJOR lo que ya hay (formas, luz, acabado), NO añadir cosas nuevas. Prohibido en Jada: pelos de ceja y pelitos en las orejas.

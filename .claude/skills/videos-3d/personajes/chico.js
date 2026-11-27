@@ -5,10 +5,10 @@ function crearChico() {
 
   // piernas y zapatillas
   const piernas = [-1, 1].map(s => {
-    const muslo = extremidad(0.085, VAQ, 0.006), pierna = extremidad(0.075, VAQ, 0.006);
+    const muslo = extremidadForma(0.088, 0.072, 0.008, VAQ, 0.006), pierna = extremidadForma(0.07, 0.06, 0.006, VAQ, 0.006);
     cuerpo.add(muslo, pierna);
-    const rod = esfera(0.082, VAQ, 0.005); cuerpo.add(rod);
-    const tobillo = esfera(0.068, VAQ, 0.004); cuerpo.add(tobillo);
+    const rod = esfera(0.071, VAQ, 0.005); cuerpo.add(rod);
+    const tobillo = esfera(0.06, VAQ, 0.004); cuerpo.add(tobillo);
     const zap = esfera(0.075, 0xeeeeee, 0.006); zap.scale.set(0.95, 0.6, 1.7); zap.position.set(0.1 * s, 0.05, 0.05); cuerpo.add(zap); zap.visible = false;
     const lengueta = esfera(0.04, 0xf6f6f6, 0.003); lengueta.scale.set(0.9, 0.5, 1.2); lengueta.position.set(0.1 * s, 0.085, 0.07); lengueta.rotation.x = -0.4; cuerpo.add(lengueta); lengueta.visible = false;
     for (let k = 0; k < 3; k++) { const c = malla(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 6), 0x2b2b31, 0); c.rotation.z = Math.PI / 2; c.position.set(0.1 * s, 0.094 - k * 0.008, 0.085 + k * 0.022); cuerpo.add(c); }
@@ -30,7 +30,7 @@ function crearChico() {
   const torso = malla(new THREE.CapsuleGeometry(0.19, 0.38, 10, 28), SUD, 0.007); torso.scale.set(1.08, 1, 0.72); torso.position.y = 1.2; pecho.add(torso); torso.visible = false;
   pecho.add(modelo("juan_torso", SUD, 0.007));
   const bolsillo = malla(new THREE.BoxGeometry(0.22, 0.1, 0.02), 0x1a6457, 0.003); bolsillo.position.set(0, 1.04, 0.13); bolsillo.rotation.x = -0.12; pecho.add(bolsillo); bolsillo.visible = false;
-  const goma = malla(new THREE.CylinderGeometry(0.208, 0.2, 0.05, 32), 0x1a6457, 0.004); goma.scale.z = 0.74; goma.position.y = 0.995; pecho.add(goma);
+  const goma = malla(new THREE.CylinderGeometry(0.188, 0.182, 0.05, 32), 0x1a6457, 0.004); goma.scale.z = 0.74; goma.position.y = 0.995; pecho.add(goma);
   const capucha = malla(new THREE.TorusGeometry(0.085, 0.032, 12, 28), SUD, 0.005); capucha.position.set(0, 1.47, -0.105); capucha.rotation.x = 1.25; capucha.scale.set(1.05, 1, 1); pecho.add(capucha); capucha.visible = false;
   // acreditación colgada (cinta a rayas rojas y blancas + tarjeta STAFF)
   const lzCinta = lienzo(32, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#d81f2a"; c.fillRect(0, i * 8, 32, 8); } });
@@ -154,10 +154,10 @@ function crearChico() {
   // brazos
   const brazos = [-1, 1].map(s => {
     const hombro = esfera(0.062, SUD, 0.006); hombro.position.set(0.195 * s, 1.37, 0); pecho.add(hombro);
-    const sup = extremidad(0.058, SUD, 0.006), inf = extremidad(0.052, SUD, 0.006); pecho.add(sup, inf);
-    const codo = esfera(0.058, SUD, 0.005); pecho.add(codo);
+    const sup = extremidadForma(0.06, 0.052, 0.007, SUD, 0.006), inf = extremidadForma(0.052, 0.046, 0.005, SUD, 0.006); pecho.add(sup, inf);
+    const codo = esfera(0.052, SUD, 0.005); pecho.add(codo);
     const puno = malla(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 18), 0x1a6457, 0.003); pecho.add(puno);
-    const mano = new THREE.Group(); pecho.add(mano);
+    const mano = new THREE.Group(); mano.scale.setScalar(1.22); pecho.add(mano);
     const palma = modelo("juan_palma", PIEL, 0.003); palma.scale.x = s; mano.add(palma);
     const dedos = [-0.027, -0.009, 0.009, 0.026].map((x, k) => {          // índice, corazón, anular, meñique
       const base = new THREE.Group(); base.position.set(x * s, 0.06, 0); mano.add(base);

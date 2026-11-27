@@ -147,7 +147,8 @@ def juan_pelo(p):
 
 def juan_torso(p):
     x, y, z = p
-    q = (x / 1.08, y, z / 0.72)
+    ancho = 0.9 + 0.1 * smoothstep(0.96, 1.16, y)          # abajo se ciñe a la cadera (no hace falda)
+    q = (x / (1.08 * ancho), y, z / (0.72 * ancho))
     d = cono_r(q, (0, 1.0, 0), (0, 1.39, 0), 0.19, 0.19) * 0.72
     for s in (-1, 1):
         d = smin(d, elip(p, (0.17 * s, 1.37, 0), (0.09, 0.07, 0.085)), 0.05)              # hombros

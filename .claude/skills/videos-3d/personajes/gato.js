@@ -3,6 +3,7 @@
 // Gafas doradas solo si la escena las pide (e.gafas).
 function crearGato() {
   const NEG = 0x26222f, PIEL_OSC = "#211e29";
+  const _toon = toon; toon = (c, x = {}) => c === NEG ? toonBorde(c, x) : _toon(c, x);   // la gata lleva un borde de luz para que no se pierda en lo oscuro
   const g = new THREE.Group(), cuerpo = new THREE.Group(); g.add(cuerpo);
 
   // --- cuerpo sentado y estilizado
@@ -31,7 +32,6 @@ function crearGato() {
   const medalla = new THREE.Group(); medalla.position.set(0, 0.585, 0.118); medalla.rotation.x = -0.15; cuerpo.add(medalla);
   const disco = malla(new THREE.CylinderGeometry(0.026, 0.026, 0.008, 28), 0xe2b33a, 0.002); disco.rotation.x = Math.PI / 2; medalla.add(disco);
   const anilla = malla(new THREE.TorusGeometry(0.008, 0.0025, 6, 12), 0xe2b33a, 0.0015); anilla.position.y = 0.03; medalla.add(anilla);
-  for (let k = 0; k < 5; k++) { const m = malla(new THREE.ConeGeometry(0.018, 0.06, 6), NEG, 0.002); m.position.set((k - 2) * 0.02, 0.5 - Math.abs(k - 2) * 0.01, 0.135 - Math.abs(k - 2) * 0.012); m.rotation.x = Math.PI - 0.5; m.rotation.z = (k - 2) * 0.2; cuerpo.add(m); }
   const caraJ = new THREE.Mesh(new THREE.CircleGeometry(0.0255, 28), new THREE.MeshBasicMaterial({ map: lzJ.tex })); caraJ.position.z = 0.0045; medalla.add(caraJ);
 
   // --- patas delanteras (finas y largas)
@@ -58,8 +58,6 @@ function crearGato() {
     const o = new THREE.Group(); o.position.set(0.105 * s, 0.11, -0.02); o.rotation.z = -0.32 * s; cabeza.add(o);
     const cono = modelo("jada_oreja", NEG, 0.004); cono.position.y = -0.02; o.add(cono);
 
-    const PELITO = new THREE.MeshBasicMaterial({ color: 0xf3e9dc });
-    for (let k = 0; k < 3; k++) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.004, 0.09 - k * 0.015, 5), PELITO); h.position.set((k - 1) * 0.014, 0.05 + k * 0.006, 0.05); h.rotation.z = (k - 1) * -0.35; o.add(h); }
     return o;
   });
 
@@ -82,12 +80,6 @@ function crearGato() {
     c.restore();
     c.strokeStyle = "#08070b"; c.lineWidth = H * 0.07; almendra(); c.stroke();
     c.restore();
-  }
-  const BIG2 = new THREE.MeshBasicMaterial({ color: 0xd8d3e2 });
-  for (const s of [-1, 1]) for (let k = 0; k < 2; k++) {
-    const geo = new THREE.CylinderGeometry(0.0008, 0.0014, 0.075, 4); geo.translate(0, 0.0375, 0);
-    const c = new THREE.Mesh(geo, BIG2); c.position.set((0.05 + k * 0.02) * s, 0.06 + k * 0.004, 0.148 - k * 0.008);
-    c.rotation.order = "YXZ"; c.rotation.y = -0.4 * s; c.rotation.z = -s * (0.5 + k * 0.25); c.rotation.x = -0.4; cabeza.add(c);
   }
   const ojos = [-1, 1].map(s => {
     const lz = lienzo(160, 112, dibujaOjo);
@@ -134,7 +126,7 @@ function crearGato() {
   // bigotes largos: cada uno sale de su sitio y se abren hacia fuera (no se juntan)
   const BIG = new THREE.MeshBasicMaterial({ color: 0xd8d3e2 });
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
-    const geo = new THREE.CylinderGeometry(0.0012, 0.0019, 0.2, 5); geo.translate(0, 0.1, 0);   // nace en la base
+    const geo = new THREE.CylinderGeometry(0.0011, 0.0018, 0.14, 5); geo.translate(0, 0.07, 0);   // nace en la base
     const b = new THREE.Mesh(geo, BIG);
     b.position.set(0.05 * s, -0.045 - k * 0.017, 0.149 - k * 0.005);
     b.rotation.order = "YXZ"; b.rotation.y = -0.25 * s; b.rotation.z = -s * (Math.PI / 2 - 0.16 + k * 0.17);
@@ -215,5 +207,6 @@ function crearGato() {
       codo.position.copy(C); sup.colocar(H, C); inf.colocar(C, P);
     });
   }
+  toon = _toon;
   return { g, cabeza, actualizar, alturaCabeza: 0.8 };
 }
