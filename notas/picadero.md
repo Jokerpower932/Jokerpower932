@@ -13,3 +13,4 @@
 - Solo venden preservativos
 - Dispositivos: móviles de cada empleado
 - PROBLEMA PRINCIPAL: habitaciones muy sucias -> limpieza pasa de 15 min
+- Quiere APLICACIÓN (no web). Propuesta: app instalable (PWA) con icono en el móvil
