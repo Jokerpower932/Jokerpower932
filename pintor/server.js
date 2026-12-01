@@ -95,7 +95,7 @@ async function conectarTikTok() {
   conn.on(WebcastEvent.STREAM_END, () => console.log('TikTok: el directo ha terminado.'));
   async function intentar() {
     try { const st = await conn.connect(); console.log(`TikTok: ¡conectado al directo de @${usuario}! (sala ${st.roomId})`); }
-    catch (e) { console.log(`TikTok: @${usuario} no está en directo todavía (o TikTok no responde). Reintento en 30 s...`); setTimeout(intentar, 30000); }
+    catch (e) { console.log(`TikTok: no conecta con @${usuario} (${e?.constructor?.name || 'Error'}: ${String(e?.message || e).slice(0, 200)}). Reintento en 30 s...`); setTimeout(intentar, 30000); }
   }
   intentar();
 }

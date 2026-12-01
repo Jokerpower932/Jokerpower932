@@ -27,5 +27,6 @@
 - v26: León = vuelta al mundo (LEON_LOCS: Torrevieja, París, Roma, Berlín, Kiev, Nueva York, Machu Picchu) con ropa típica (patron/sombreros extra), vuelo en mapa, planta el cuadro y dice "Dejamos un pequeño recuerdo de ti en...". Tierra con continentes girando, nubes, atmósfera; Luna con cráteres (drawEarth/drawMoonBall).
 - v28: LIVE Studio "Acceso no disponible" (faltan requisitos ~1000 seguidores). Usuario NO quiere usar el móvil. Plan: modo vídeo (🎬 Grabar vídeo + escenas + fotos propias) para subir vídeos y llegar a 1000 seguidores. Graba MP4 con sonido.
 - v29: Plan móvil HECHO: server escucha 0.0.0.0 y muestra ">>> EN EL MÓVIL abre: http://IP:3000/?obs". En ?obs tocar = sonido + pantalla completa. Windows pedirá permiso de cortafuegos (Permitir en redes privadas).
-- Pendiente: probar en el móvil del usuario + TikTok LIVE "Juegos".
+- v30: PRIMER DIRECTO desde móvil (@vicente.pinta0, modo Juegos) FUNCIONA y se ve, pero: "me" no entra (server no conecta con TikTok, error oculto → ahora se muestra), y pintor pequeño en el stream (fit() cada segundo + al volver de otra app).
+- Pendiente: ver error real de conexión TikTok en la ventana negra del usuario.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.

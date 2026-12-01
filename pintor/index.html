@@ -59,12 +59,13 @@ let SKIN = '#d79b6a';
 const c = document.getElementById('c'), g = c.getContext('2d');
 c.width = W; c.height = H;
 const stage = document.getElementById('stage');
-function fit() {
-  const s = stage.getBoundingClientRect();
-  const k = Math.min(s.width / W, s.height / H);
+function fit() {   // ocupa toda la pantalla disponible (en el móvil, al volver de TikTok, el tamaño a veces llega mal)
+  const s = stage.getBoundingClientRect(), sw = s.width > 50 ? s.width : innerWidth, sh = s.height > 50 ? s.height : innerHeight;
+  const k = Math.min(sw / W, sh / H);
   c.style.width = W * k + 'px'; c.style.height = H * k + 'px';
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); addEventListener('orientationchange', fit); document.addEventListener('visibilitychange', fit); document.addEventListener('fullscreenchange', fit);
+setInterval(fit, 1000); fit();
 
 const params = new URLSearchParams(location.search);
 if (params.has('obs')) document.body.classList.add('obs');
