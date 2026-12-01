@@ -31,3 +31,4 @@
 - v31: música de fondo (guitarra suave, baja cuando alguien habla; ?nomusica la quita), Vicente habla solo cada 16-28 s (IDLE), SIEMPRE VERTICAL 9:16 (el usuario lo exige: directo de móvil). Horizontal solo con ?horizontal, gente de la playa pasea/salta/saluda, cola se balancea y saluda, Vicente se mueve en reposo. Cartel "Sígueme y te dibujo". Sin cola → pinta paisajes (PAISAJES, firma Vicente, no van a galería; si llega alguien lo deja). server: processInitialData true (pilla "me" de antes de conectar).
 - Directo: móvil en VERTICAL. Burbuja flotante de TikTok sale en el stream: minimizarla a una esquina.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.
+- Captura usuario 1/12: en modo Juegos TikTok emite HORIZONTAL (sale botón girar) y el vertical queda pequeño en medio. Solución: ?obs&lite&horizontal con el móvil tumbado.
