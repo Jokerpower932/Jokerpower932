@@ -28,5 +28,6 @@
 - v28: LIVE Studio "Acceso no disponible" (faltan requisitos ~1000 seguidores). Usuario NO quiere usar el móvil. Plan: modo vídeo (🎬 Grabar vídeo + escenas + fotos propias) para subir vídeos y llegar a 1000 seguidores. Graba MP4 con sonido.
 - v29: Plan móvil HECHO: server escucha 0.0.0.0 y muestra ">>> EN EL MÓVIL abre: http://IP:3000/?obs". En ?obs tocar = sonido + pantalla completa. Windows pedirá permiso de cortafuegos (Permitir en redes privadas).
 - v30: PRIMER DIRECTO desde móvil (@vicente.pinta0, modo Juegos) FUNCIONA y se ve, pero: "me" no entra (server no conecta con TikTok, error oculto → ahora se muestra), y pintor pequeño en el stream (fit() cada segundo + al volver de otra app).
-- Pendiente: ver error real de conexión TikTok en la ventana negra del usuario.
+- v31: música de fondo (guitarra suave, baja cuando alguien habla; ?nomusica la quita), Vicente habla solo cada 16-28 s (IDLE), SIEMPRE VERTICAL 9:16 (el usuario lo exige: directo de móvil). Horizontal solo con ?horizontal, gente de la playa pasea/salta/saluda, cola se balancea y saluda, Vicente se mueve en reposo. Cartel "Sígueme y te dibujo". Sin cola → pinta paisajes (PAISAJES, firma Vicente, no van a galería; si llega alguien lo deja). server: processInitialData true (pilla "me" de antes de conectar).
+- Directo: móvil en VERTICAL. Burbuja flotante de TikTok sale en el stream: minimizarla a una esquina.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.

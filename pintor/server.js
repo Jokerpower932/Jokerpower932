@@ -77,7 +77,7 @@ async function leerUsuario() {
 async function conectarTikTok() {
   const usuario = await leerUsuario();
   if (!usuario) { console.log('TikTok: falta tu usuario (archivo usuario.txt). Solo funcionarán los botones de prueba.'); return; }
-  const conn = new TikTokLiveConnection(usuario, { processInitialData: false });
+  const conn = new TikTokLiveConnection(usuario, { processInitialData: true });   // recoge también los comentarios de justo antes de conectar
   const seguidos = new Set();
   conn.on(WebcastEvent.FOLLOW, d => { const q = quien(d); if (seguidos.has(q.name)) return; seguidos.add(q.name); console.log('Nuevo seguidor:', q.name); avisar('follow', q); });
   conn.on(WebcastEvent.GIFT, d => {
