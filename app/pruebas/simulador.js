@@ -64,13 +64,13 @@ const err = (fn, txt) => assert.throws(fn, e => String(e.message).includes(txt))
 t('instalar crea hojas y la dueña', () => {
   ctx.instalar();
   assert.ok(libro.getSheetByName('CLIENTES'));
-  assert.deepStrictEqual(ctx.api_nombresUsuarias(), ['Dueña']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.api_nombresUsuarias())), [{ nombre: 'LOLA', admin: true }]);
 });
 
 let dueña, emp;
 t('PIN malo falla, bueno entra', () => {
-  err(() => ctx.api_entrar('Dueña', '1111'), 'PIN incorrecto');
-  dueña = ctx.api_entrar('Dueña', '0000');
+  err(() => ctx.api_entrar('LOLA', '1111'), 'PIN incorrecto');
+  dueña = ctx.api_entrar('LOLA', '0000');
   assert.strictEqual(dueña.rol, 'dueña');
   assert.strictEqual(dueña.pinPorDefecto, true);
 });
@@ -82,8 +82,8 @@ t('bloquea tras 5 fallos', () => {
   ctx.api_cambiarPinEmpleadas(dueña.token, '1234');
   ctx.api_guardarUsuaria(dueña.token, 'Otra', '', 'empleada', true);
   assert.strictEqual(ctx.api_entrar('Otra', '1234').rol, 'empleada');
-  err(() => ctx.api_entrar('Dueña', '1234'), 'PIN incorrecto'); // la dueña NO entra con el común
-  delete cache['fallos_Dueña'];
+  err(() => ctx.api_entrar('LOLA', '1234'), 'PIN incorrecto'); // la dueña NO entra con el común
+  delete cache['fallos_LOLA'];
   for (let i = 0; i < 5; i++) { try { ctx.api_entrar('Prueba', '9999'); } catch (e) {} }
   err(() => ctx.api_entrar('Prueba', '1234'), 'Demasiados');
   delete cache['fallos_Prueba'];
@@ -192,7 +192,7 @@ t('datos de prueba (900 inventados) y lista de bonos', () => {
 console.log('\nTODO BIEN: ' + ok + ' pruebas del servidor');
 // Historial solo para la dueña
 {
-  const d = ctx.api_entrar('Dueña', '0000'), e = ctx.api_entrar('Otra', '1234');
+  const d = ctx.api_entrar('LOLA', '0000'), e = ctx.api_entrar('Otra', '1234');
   const id = ctx.api_listaBonos(d.token)[0].id;
   assert.ok(ctx.api_cliente(d.token, id).visitas.length > 0 && ctx.api_cliente(d.token, id).ultimaVisita);
   assert.strictEqual(ctx.api_cliente(e.token, id).visitas.length, 0);

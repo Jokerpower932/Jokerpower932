@@ -239,16 +239,16 @@
 
     <!-- AJUSTES -->
     <section id="sAjustes" class="oculto">
-      <h2>Usuarias</h2>
-      <div class="scroll"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Activa</th></tr></thead><tbody id="usuTabla"></tbody></table></div>
-      <h2>Añadir o cambiar</h2>
+      <h2>👥 Trabajadores</h2>
+      <div class="scroll"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Activo</th></tr></thead><tbody id="usuTabla"></tbody></table></div>
+      <h2>➕ Añadir trabajador</h2><p class="peq">Para cambiar uno: tócalo en la tabla.</p>
       <label>Nombre o iniciales</label><input id="uNombre">
-      <label>Rol</label><select id="uRol"><option value="empleada">Empleada</option><option value="dueña">Dueña</option></select>
-      <label>PIN (solo dueña; las empleadas usan el PIN común)</label><input id="uPin" class="pin" inputmode="numeric" maxlength="6">
-      <label><input type="checkbox" id="uActiva" checked style="width:auto"> Activa</label>
+      <label>Rol</label><select id="uRol" onchange="$('cajaPin').classList.toggle('oculto',this.value!=='dueña')"><option value="empleada">Trabajador/a (PIN común)</option><option value="dueña">👑 Administradora (PIN privado)</option></select>
+      <div id="cajaPin" class="oculto"><label>PIN privado de administradora</label><input id="uPin" class="pin" inputmode="numeric" maxlength="6"></div>
+      <label><input type="checkbox" id="uActiva" checked style="width:auto"> Activo</label>
       <p><button class="prim" onclick="guardarUsuaria()">Guardar</button></p>
-      <h2>PIN común de las empleadas</h2>
-      <p class="peq">Si una deja de trabajar: desactívala arriba y cambia este PIN.</p>
+      <h2>🔑 PIN común de los trabajadores</h2>
+      <p class="peq">Si alguien deja de trabajar: desactívalo arriba y cambia este PIN.</p>
       <input id="pinComun" class="pin" inputmode="numeric" maxlength="6">
       <p><button class="prim" onclick="api('api_cambiarPinEmpleadas',[$('pinComun').value],function(){aviso('✅ PIN cambiado');$('pinComun').value='';})">Cambiar PIN común</button></p>
     </section>
@@ -293,7 +293,7 @@ function dictar(id) {
 
 /* ---- Entrar ---- */
 google.script.run.withSuccessHandler(function (ns) {
-  $('lNombre').innerHTML = ns.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+  $('lNombre').innerHTML = ns.map(function (n) { return '<option value="' + esc(n.nombre) + '">' + (n.admin ? '👑 ' : '') + esc(n.nombre) + (n.admin ? ' (Administradora)' : '') + '</option>'; }).join('');
   try { var u = localStorage.getItem('ultimaUsuaria'); if (u) $('lNombre').value = u; } catch (e) {}
 }).api_nombresUsuarias();
 try { var guardada = JSON.parse(sessionStorage.getItem('sesion') || 'null'); if (guardada) arrancar(guardada); } catch (e) {}
@@ -582,12 +582,12 @@ function datosPrueba() { api('api_datosPrueba', [], function (t) { aviso('✅ ' 
 function vaciar() { var c = prompt('Esto borra TODOS los clientes y visitas. Escribe BORRAR:'); if (c) api('api_vaciar', [c], function () { aviso('✅ Vaciado'); }); }
 function pintarUsuarias(l) {
   $('usuTabla').innerHTML = l.map(function (u) {
-    return '<tr onclick="$(\'uNombre\').value=\'' + esc(u.nombre) + '\';$(\'uRol\').value=\'' + esc(u.rol) + '\';$(\'uActiva\').checked=' + u.activo + '"><td>' +
-      esc(u.nombre) + '</td><td>' + esc(u.rol) + '</td><td>' + (u.activo ? 'sí' : 'no') + '</td></tr>';
+    return '<tr onclick="$(\'uNombre\').value=\'' + esc(u.nombre) + '\';$(\'uRol\').value=\'' + esc(u.rol) + '\';$(\'uActiva\').checked=' + u.activo + ';$(\'uRol\').onchange()"><td>' +
+      esc(u.nombre) + '</td><td>' + (u.rol === 'dueña' ? '👑 Admin' : 'Trabajador/a') + '</td><td>' + (u.activo ? 'sí' : 'no') + '</td></tr>';
   }).join('');
 }
 function guardarUsuaria() {
-  api('api_guardarUsuaria', [$('uNombre').value, $('uPin').value, $('uRol').value, $('uActiva').checked], function () { aviso('✅ Guardada'); $('uPin').value = ''; ver('ajustes'); });
+  api('api_guardarUsuaria', [$('uNombre').value, $('uPin').value, $('uRol').value, $('uActiva').checked], function () { aviso('✅ Guardado'); $('uPin').value = ''; ver('ajustes'); });
 }
 </script>
 </body>

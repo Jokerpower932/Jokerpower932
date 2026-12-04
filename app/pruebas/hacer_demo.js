@@ -13,7 +13,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   function d(s) { var p = s.split('/'); return new Date(+p[2], +p[1] - 1, +p[0], 12); }
   function f(x) { return x ? ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2) + '/' + x.getFullYear() : '?'; }
   function fc(x) { return x ? f(x).slice(0, 6) + f(x).slice(8) : '?'; }
-  var n = 0, usuarias = [{ nombre: 'Dueña', rol: 'dueña', activo: true }, { nombre: 'MB', rol: 'empleada', activo: true }, { nombre: 'AN', rol: 'empleada', activo: true }];
+  var n = 0, usuarias = [{ nombre: 'LOLA', rol: 'dueña', activo: true }, { nombre: 'MB', rol: 'empleada', activo: true }, { nombre: 'AN', rol: 'empleada', activo: true }];
   var C = [];
   function nuevo(nombre, tels, extra, nVis, imp) {
     var c = Object.assign({ id: String(++n), nombre: nombre, alias: '', telefonos: tels, vip: false, estado: 'normal', etiquetas: [], motivo: '', notas: '', fechaAlta: d('01/0' + (1 + n % 9) + '/2025'), visitas: [] }, extra || {});
@@ -45,7 +45,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   }
   function dueña() { if (!yo || yo.rol !== 'dueña') throw new Error('Solo la dueña puede hacer esto'); }
   var API = {
-    api_nombresUsuarias: function () { return usuarias.filter(function (u) { return u.activo; }).map(function (u) { return u.nombre; }); },
+    api_nombresUsuarias: function () { return usuarias.filter(function (u) { return u.activo; }).map(function (u) { return { nombre: u.nombre, admin: u.rol === 'dueña' }; }); },
     api_entrar: function (nom) { var u = usuarias.filter(function (x) { return x.nombre === nom; })[0]; yo = { token: 'demo', nombre: u.nombre, rol: u.rol, pinPorDefecto: false }; return yo; },
     api_buscar: function (t, tel, nom) { return buscarClientes(C, tel, nom, 15).map(function (r) { var x = res(r.cliente); x.telefonoEncontrado = r.telefono; x.fallos = r.fallos; return x; }); },
     api_cliente: function (t, id) { var r = res(cli(id), yo.rol === 'dueña'); if (yo.rol !== 'dueña') r.visitas = []; return r; },

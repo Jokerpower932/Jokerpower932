@@ -29,7 +29,7 @@ function instalar() {
     }
   });
   var u = ss.getSheetByName('USUARIOS');
-  if (u.getLastRow() < 2) u.appendRow(['Dueña', hashPin_('0000'), 'dueña', true]);
+  if (u.getLastRow() < 2) u.appendRow(['LOLA', hashPin_('0000'), 'dueña', true]);
   ss.getSheetByName('CLIENTES').getRange('D:D').setNumberFormat('@'); // teléfonos como texto
   return 'Instalado. Usuaria "Dueña" con PIN 0000: cámbialo en Ajustes.';
 }
@@ -54,7 +54,8 @@ function hashPin_(pin) {
 
 function api_nombresUsuarias() {
   return leer_('USUARIOS').filter(function (u) { return u.activo === true || u.activo === 'TRUE'; })
-    .map(function (u) { return u.nombre; });
+    .sort(function (a, b) { return (b.rol === 'dueña') - (a.rol === 'dueña'); })
+    .map(function (u) { return { nombre: u.nombre, admin: u.rol === 'dueña' }; });
 }
 
 function api_entrar(nombre, pin) {
