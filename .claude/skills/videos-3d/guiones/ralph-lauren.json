@@ -69,12 +69,12 @@
    "polo": {
     "pos": [
      -0.3,
-     1.35,
-     0.95
+     1.45,
+     1.5
     ],
     "mira": [
      -0.25,
-     1.25,
+     1.3,
      -0.3
     ],
     "fov": 40
@@ -91,6 +91,32 @@
      -0.3
     ],
     "fov": 40
+   },
+   "caos": {
+    "pos": [
+     0.5,
+     2.1,
+     6.6
+    ],
+    "mira": [
+     -0.6,
+     1.0,
+     -0.5
+    ],
+    "fov": 44
+   },
+   "entrada": {
+    "pos": [
+     -1.0,
+     1.5,
+     1.9
+    ],
+    "mira": [
+     2.6,
+     1.4,
+     -1.0
+    ],
+    "fov": 42
    }
   }
  },
@@ -171,7 +197,8 @@
      [
       2.0,
       "Creador",
-      "Ralph Lauren (Ralph Lifshitz)"
+      "Ralph Lauren (Ralph Lifshitz)",
+      "img/ralph.jpg"
      ],
      [
       4.6,
@@ -422,7 +449,7 @@
     "comentarios."
    ],
    "plano": "jada_cerca",
-   "emocion": "contenta",
+   "emocion": "feliz",
    "mira": {
     "gato": "camara"
    }
@@ -433,7 +460,7 @@
    "clave": [
     "¡yujuuuuuuuu!"
    ],
-   "plano": "general",
+   "plano": "entrada",
    "emocion": "feliz",
    "mira": {
     "chico": "camara"
@@ -464,7 +491,7 @@
    "quien": "gato",
    "texto": "",
    "dura": 2.6,
-   "plano": "general",
+   "plano": "caos",
    "emocion": "asustada",
    "sfx": [
     [

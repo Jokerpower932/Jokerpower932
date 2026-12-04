@@ -43,6 +43,7 @@
 <script src="../personajes/chico.js"></script>
 <script src="../personajes/caballo.js"></script>
 <script src="../decorados/almacen.js"></script>
+<script src="img/pony.js"></script>
 <script src="extras.js"></script>
 <script>
 const TL = window.TL;
@@ -202,7 +203,7 @@ window.pintar = function (t) {
 if (retrato) {
   document.body.insertAdjacentHTML("beforeend", '<div class="ficha" style="left:170px">JADA</div><div class="ficha" style="left:640px">JUAN</div>');
 }
-Promise.all([document.fonts.ready, ...CARGAS, ...Array.from(new Set(TL.lineas.filter(x => x.comentario).map(x => x.comentario.img))).map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src; }))])
+Promise.all([document.fonts.ready, ...CARGAS, ...Array.from(new Set(JSON.stringify(TL.lineas).match(/img\/[\w.-]+\.(?:png|jpg)/g) || [])).map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src; }))])
   .then(() => { window.pintar(0); window.listo = true; });
 </script>
 </body></html>

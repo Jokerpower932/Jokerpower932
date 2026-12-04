@@ -18,14 +18,9 @@ function crearExtras(TL, scene, deco, PJ, $) {
     const percha = malla(new THREE.TorusGeometry(0.2, 0.008, 6, 30, Math.PI), 0x8b5e3c, 0.002); percha.position.y = 0.76; percha.scale.y = 0.35; expo.add(percha);
     const gancho = malla(new THREE.TorusGeometry(0.025, 0.004, 6, 16, Math.PI * 1.4), MET, 0.0015); gancho.position.y = 0.84; expo.add(gancho);
     const polo = modelo("polo", 0x1c2b4f, 0.004); polo.position.set(0, 0.42, 0.02); expo.add(polo);
-    const lzP = lienzo(128, 128, (c) => {                                  // jinete de polo sencillo (bordado)
-      c.fillStyle = "#f4f1ea"; c.beginPath(); c.ellipse(62, 82, 30, 14, -0.1, 0, 7); c.fill();
-      c.beginPath(); c.moveTo(88, 76); c.lineTo(104, 58); c.lineTo(110, 64); c.lineTo(96, 84); c.fill();
-      for (const [x1, x2] of [[40, 30], [52, 50], [74, 84], [84, 96]]) { c.fillRect(x1 - 3, 90, 6, 26); }
-      c.beginPath(); c.arc(64, 50, 9, 0, 7); c.fill(); c.fillRect(58, 56, 12, 24);
-      c.strokeStyle = "#f4f1ea"; c.lineWidth = 4; c.beginPath(); c.moveTo(70, 52); c.lineTo(100, 20); c.stroke();
-    }); lzP.pinta({});
-    const pony = placa(0.055, 0.055, lzP); pony.position.set(0.1, 0.56, 0.05); expo.add(pony);
+    const lzP = lienzo(128, 256, (c) => { const P = window.PONY; c.fillStyle = "#f4f1ea"; c.scale(128 / P.w, 256 / P.h); c.fill(new Path2D(P.ok), "evenodd"); });   // jinete bordado
+    lzP.pinta({});
+    const pony = placa(0.04, 0.08, lzP); pony.position.set(0.1, 0.56, 0.05); expo.add(pony);
     for (let k = 0; k < 2; k++) { const b = malla(new THREE.CylinderGeometry(0.009, 0.009, 0.004, 14), 0xf1ece0, 0.001); b.rotation.x = Math.PI / 2; b.position.set(0, 0.66 - k * 0.06, 0.054); expo.add(b); }
   }
   const expoIni = expo ? expo.position.clone() : null;
@@ -35,15 +30,28 @@ function crearExtras(TL, scene, deco, PJ, $) {
   let est = null;
   if (LE) {
     const th = LE.ini + (LE.estampida.impacto ?? (LE.fin - LE.ini + 0.12)), v = 4.6;
-    const jx = gatoIni.x, jz = gatoIni.z;
-    const caballos = [{ z: jz, off: 0, juan: true }, { z: jz + 0.62, off: -0.55 }, { z: jz - 0.95, off: 0.5 }, { z: jz + 1.95, off: 0.85 }].map(c => {
-      const h = crearCaballo(true); h.g.rotation.y = Math.PI; h.g.visible = false; scene.add(h.g); return { ...c, h };
+    const jx = gatoIni.x, jz = gatoIni.z; let caballosN = 0;
+    const caballos = [{ z: jz, off: 0, juan: true }, { z: jz + 0.62, off: 1.0 }, { z: jz - 0.95, off: -0.35 }].map(c => {
+      const h = crearCaballo(true); h.g.rotation.y = Math.PI; h.g.visible = false; scene.add(h.g);
+      const tinte = [0xffffff, 0x5a4a44, 0xd8d0c8, 0x9a7a66][caballosN++ % 4]; h.g.traverse(o => { if (o.isMesh && o.material && o.material.vertexColors) o.material.color.setHex(tinte); });
+      return { ...c, h };
     });
     const cj = caballos[0];
     PJ.chico.g.position.set(-0.05, 0.62, 0); PJ.chico.g.rotation.set(0, Math.PI / 2, 0); cj.h.cuerpo.add(PJ.chico.g);
     const polvo = Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), new THREE.MeshBasicMaterial({ color: 0xcdbfa8, transparent: true, opacity: 0, depthWrite: false })); scene.add(m); return m; });
     const cajasIni = deco.cajas.map(c => ({ p: c.position.clone(), r: c.rotation.clone() }));
     const mesaIni = deco.mesa.position.clone(), sillaIni = deco.silla.position.clone();
+    // portón abierto en la pared derecha: por ahí entran los caballos
+    if (deco.paredD) {
+      deco.paredD.visible = false;
+      const MARCO = 0x4a4d57, porton = new THREE.Group(); porton.position.set(2.6, 0, 0); scene.add(porton);
+      for (const z of [-1.6, 1.6]) { const p = malla(cajaRedonda(0.14, 3.0, 0.14, 0.02), MARCO, 0.004); p.position.set(0, 1.5, z); porton.add(p); }
+      const viga = malla(cajaRedonda(0.18, 0.2, 3.4, 0.02), MARCO, 0.004); viga.position.set(0, 3.0, 0); porton.add(viga);
+      const persiana = malla(cajaRedonda(0.08, 0.5, 3.2, 0.02), 0x9aa0aa, 0.004); persiana.position.set(0, 2.75, 0); porton.add(persiana);
+      for (const z of [-3.5, 3.5]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 6), toon(0xe8e5de)); m.rotation.y = -Math.PI / 2; m.position.set(2.6, 3, z); scene.add(m); }
+      const fuera = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshBasicMaterial({ color: 0xbfe3f5 })); fuera.rotation.y = -Math.PI / 2; fuera.position.set(9, 3, 0); scene.add(fuera);
+      const cesped = new THREE.Mesh(new THREE.PlaneGeometry(7, 14), toon(0x7fb069)); cesped.rotation.x = -Math.PI / 2; cesped.position.set(6.1, -0.001, 0); scene.add(cesped);
+    }
     est = { th, v, caballos, inicio: th - 2.4, polvo, cajasIni, mesaIni, sillaIni, jx };
   }
   scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshToonMaterial) { o.castShadow = true; o.receiveShadow = true; } });
@@ -62,7 +70,7 @@ function crearExtras(TL, scene, deco, PJ, $) {
     if (dt > 0) {
       // Jada sale volando
       const a = Math.min(dt, 1.6);
-      PJ.gato.g.position.set(gatoIni.x - 3.6 * a, gatoIni.y + 2.6 * a - 4.9 * a * a, gatoIni.z + 0.6 * a);
+      PJ.gato.g.position.set(gatoIni.x - 1.6 * a, gatoIni.y + 3.2 * a - 4.9 * a * a, gatoIni.z + 2.6 * a);   // sale volando hacia la cámara
       PJ.gato.g.rotation.set(gatoRot.x + 2.2 * a, gatoRot.y + 1.5 * a, gatoRot.z + 6.5 * a);
       const estira = 1 + 0.35 * Math.exp(-a * 5); PJ.gato.g.scale.set(1 / Math.sqrt(estira), estira, 1 / Math.sqrt(estira));   // se estira con el golpe
       PJ.gato.g.visible = dt < 1.4;
@@ -97,33 +105,73 @@ function crearExtras(TL, scene, deco, PJ, $) {
   const VER = '<svg viewBox="0 0 40 40" width="70" height="70"><circle cx="20" cy="20" r="18" fill="#22c55e" stroke="#0b0a10" stroke-width="3"/><path d="M11 21 l6 6 l12 -14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const MAL = '<svg viewBox="0 0 40 40" width="70" height="70"><circle cx="20" cy="20" r="18" fill="#ef4444" stroke="#0b0a10" stroke-width="3"/><path d="M13 13 l14 14 M27 13 l-14 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>';
   const PIQUE = (id, col) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${col}"/><circle cx="3" cy="3" r="1.6" fill="rgba(255,255,255,0.08)"/><circle cx="8" cy="8" r="1.6" fill="rgba(0,0,0,0.18)"/></pattern>`;
+  // ---------- dibujos 2D "bordados" ----------
+  const P = window.PONY || { w: 200, h: 400, ok: "", falso: "" };
+  const DEFS = `<defs>
+    <pattern id="pique" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#1c2b4f"/><circle cx="3" cy="3" r="2.2" fill="#24365f"/><circle cx="9" cy="9" r="2.2" fill="#16223f"/></pattern>
+    <pattern id="satin" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#f2eee4"/><rect width="6" height="2" fill="#d8d0bd"/></pattern>
+    <pattern id="satinMal" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(80)"><rect width="9" height="9" fill="#e6dfcd"/><rect width="9" height="4" fill="#c9bfa7"/></pattern>
+    <filter id="relieve" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.2" flood-color="#000" flood-opacity=".55"/></filter>
+    <filter id="borroso"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+    <linearGradient id="brillo" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".48" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>`;
   function dibujo(tipo, bueno, k) {
-    const pulso = 1 + Math.sin(k * 10) * 0.05;
+    const pulso = 1 + Math.sin(k * 9) * 0.06;
+    const fondo = `<rect width="300" height="320" rx="26" fill="url(#pique)"/>`;
     if (tipo === "caballo") {
-      const jinete = bueno
-        ? `<g fill="#f4f1ea" stroke="#d9d2c3" stroke-width="1"><ellipse cx="150" cy="190" rx="62" ry="28"/><path d="M200 180 L232 140 L246 148 L222 196 Z"/><rect x="102" y="205" width="10" height="62" rx="4" transform="rotate(12 107 205)"/><rect x="128" y="208" width="10" height="60" rx="4" transform="rotate(-8 133 208)"/><rect x="168" y="208" width="10" height="60" rx="4" transform="rotate(10 173 208)"/><rect x="190" y="205" width="10" height="62" rx="4" transform="rotate(-14 195 205)"/><path d="M90 186 q-28 6 -34 30" stroke="#f4f1ea" stroke-width="8" fill="none"/><circle cx="152" cy="122" r="15"/><rect x="140" y="134" width="24" height="46" rx="8"/><path d="M164 140 L224 72" stroke="#f4f1ea" stroke-width="6"/><rect x="216" y="60" width="26" height="12" rx="4" transform="rotate(-30 229 66)"/><path d="M150 176 l-10 40" stroke="#f4f1ea" stroke-width="9"/></g>`
-        : `<g fill="#efe9dc"><path d="M88 200 q20 -60 80 -50 q50 6 66 -16 q10 30 -24 46 q-10 40 -60 44 q-50 4 -62 -24z"/><circle cx="150" cy="128" r="18"/></g><g stroke="#efe9dc" stroke-width="2" fill="none"><path d="M110 236 q10 30 -6 50"/><path d="M150 240 q-14 26 6 44"/><path d="M196 226 q20 24 8 52"/><path d="M226 150 q30 10 34 40"/></g>`;
-      const marca = bueno ? `<circle cx="120" cy="250" r="${34 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>` : `<circle cx="150" cy="255" r="${46 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`;
-      return `<svg viewBox="0 0 300 320" width="430" height="458"><defs>${PIQUE("pq" + (bueno ? 1 : 0), "#1c2b4f")}</defs><rect width="300" height="320" rx="26" fill="url(#pq${bueno ? 1 : 0})"/>${jinete}${marca}</svg>`;
+      const esc = 250 / P.h, x0 = 150 - P.w * esc / 2;
+      const pony = bueno
+        ? `<g transform="translate(${x0},35) scale(${esc})" filter="url(#relieve)"><path d="${P.ok}" fill="url(#satin)" fill-rule="evenodd" stroke="#cfc6b0" stroke-width="1.2"/></g>`
+        : `<g transform="translate(${x0},35) scale(${esc})" filter="url(#relieve)"><path d="${P.falso}" fill="url(#satinMal)" fill-rule="evenodd" filter="url(#borroso)"/></g>
+           <g stroke="#e6dfcd" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M120 262 q10 26 -8 44"/><path d="M168 270 q-12 20 8 38"/><path d="M196 120 q26 6 30 34"/><path d="M98 160 q-22 10 -20 34"/></g>`;
+      const marca = bueno ? `<ellipse cx="148" cy="246" rx="${46 * pulso}" ry="${60 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>` : `<circle cx="150" cy="260" r="${52 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`;
+      return `<svg viewBox="0 0 300 320" width="430" height="458">${DEFS}${fondo}${pony}${marca}</svg>`;
     }
     if (tipo === "botones") {
-      const hilo = `<path d="M128 132 L172 176 M172 132 L128 176" stroke="#1c2b4f" stroke-width="7" stroke-linecap="round"/>`;   // la diferencia que contamos es solo el grabado
-      const texto = bueno ? "" : `<defs><path id="arco" d="M70 154 a80 80 0 1 1 160 0"/></defs><text font-family="Inter" font-weight="800" font-size="19" fill="#9a8f7a" letter-spacing="2"><textPath href="#arco">POLO RALPH LAUREN</textPath></text>`;
-      return `<svg viewBox="0 0 300 320" width="430" height="458"><defs>${PIQUE("pb" + (bueno ? 1 : 0), "#1c2b4f")}</defs><rect width="300" height="320" rx="26" fill="url(#pb${bueno ? 1 : 0})"/><circle cx="150" cy="154" r="${96 * (bueno ? 1 : pulso)}" fill="${bueno ? "#f3efe6" : "#e8e2d2"}" stroke="#0b0a10" stroke-width="5"/>${texto}<circle cx="150" cy="154" r="70" fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="3"/>${[[128, 132], [172, 132], [128, 176], [172, 176]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#1c2b4f"/>`).join("")}${hilo}</svg>`;
+      const texto = bueno ? "" : `<path id="arco" d="M78 154 a72 72 0 1 1 144 0" fill="none"/><text font-family="Inter" font-weight="900" font-size="18" fill="#a49779" letter-spacing="2.5"><textPath href="#arco">POLO RALPH LAUREN</textPath></text>`;
+      return `<svg viewBox="0 0 300 320" width="430" height="458">${DEFS}${fondo}
+        <g filter="url(#relieve)"><circle cx="150" cy="160" r="${96 * (bueno ? 1 : pulso)}" fill="#f4f0e6" stroke="#0b0a10" stroke-width="5"/>
+        <circle cx="150" cy="160" r="86" fill="none" stroke="#e2dccc" stroke-width="6"/>${texto}
+        ${[[128, 138], [172, 138], [128, 182], [172, 182]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#1c2b4f"/>`).join("")}
+        <path d="M128 138 L172 182 M172 138 L128 182" stroke="#2b3b63" stroke-width="7" stroke-linecap="round"/></g>
+        ${bueno ? "" : `<circle cx="150" cy="160" r="${112 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`}</svg>`;
     }
     if (tipo === "etiqueta") {
-      const t1 = bueno ? `<text x="150" y="140" text-anchor="middle" font-family="Georgia,serif" font-size="62" fill="#f4f1ea">Polo</text><text x="150" y="190" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#f4f1ea">by Ralph Lauren</text>`
-        : `<g transform="rotate(-4 150 160)"><text x="140" y="138" text-anchor="middle" font-family="Inter" font-weight="900" font-size="70" fill="#f4f1ea">Polo</text><text x="162" y="194" text-anchor="middle" font-family="Inter" font-weight="800" font-size="27" fill="#f4f1ea">by Ralph <tspan fill="#facc15">Loren</tspan></text></g>`;
-      return `<svg viewBox="0 0 300 320" width="430" height="458"><rect width="300" height="320" rx="26" fill="#e9e4d8"/><rect x="30" y="70" width="240" height="160" rx="6" fill="#1c2b4f" stroke="#0b0a10" stroke-width="4"/>${t1}<rect x="30" y="250" width="240" height="40" rx="6" fill="#fff"/><text x="150" y="277" text-anchor="middle" font-family="Inter" font-weight="700" font-size="18" fill="#333">${bueno ? "MADE IN …  ·  M" : "MADE IN …  ·  M"}</text></svg>`;
+      return `<svg viewBox="0 0 300 320" width="430" height="458">${DEFS}<rect width="300" height="320" rx="26" fill="#ece8df"/>
+        <g filter="url(#relieve)" transform="${bueno ? "" : "rotate(-5 150 150)"}">${etiquetaSVG(bueno ? "polo" : "polofalsa", 25, 70, 250)}</g>
+        ${bueno ? "" : `<ellipse cx="205" cy="150" rx="${70 * pulso}" ry="${34 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`}</svg>`;
+    }
+    return "";
+  }
+  // Etiquetas tejidas (dibujadas a mano en 2D, parecidas a las reales)
+  function tejido(id, base) {
+    return `<pattern id="${id}" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="${base}"/><rect width="3" height="1" fill="rgba(255,255,255,.07)"/><rect x="0" y="2" width="1" height="1" fill="rgba(0,0,0,.18)"/></pattern>`;
+  }
+  function etiquetaSVG(tipo, x, y, w) {
+    const h = w * 0.56, s = w / 250, ponyMini = (cx, cy, alto, col) => { const e = alto / P.h; return `<g transform="translate(${cx - P.w * e / 2},${cy - alto / 2}) scale(${e})"><path d="${P.ok}" fill="${col}" fill-rule="evenodd"/></g>`; };
+    const marco = (base, borde) => `<defs>${tejido("tj" + tipo, base)}<linearGradient id="dob${tipo}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".07" stop-color="#000" stop-opacity="0"/><stop offset=".93" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="url(#tj${tipo})" stroke="#0b0a10" stroke-width="3"/>
+      <rect x="${x + 6 * s}" y="${y + 6 * s}" width="${w - 12 * s}" height="${h - 12 * s}" rx="3" fill="none" stroke="${borde}" stroke-width="1.6" stroke-dasharray="5 4" opacity=".7"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#dob${tipo})"/>`;
+    const cx = x + w / 2, T = (yy, txt, size, extra = "", col = "#f3eee2") => `<text x="${cx}" y="${y + yy * s}" text-anchor="middle" font-size="${size * s}" fill="${col}" ${extra}>${txt}</text>`;
+    switch (tipo) {
+      case "polo": case "polofalsa": {
+        const malo = tipo === "polofalsa";
+        return marco("#1b2541", "#c9c2b0") + (malo
+          ? `<text x="${x + 28 * s}" y="${y + 62 * s}" font-family="Inter" font-weight="900" font-size="${30 * s}" fill="#f3eee2">Ralph</text><text x="${x + 150 * s}" y="${y + 70 * s}" font-family="Inter" font-weight="900" font-size="${36 * s}" fill="#f3eee2">Loren</text>${ponyMini(x + 125 * s, y + 52 * s, 44 * s, "#f3eee2")}<text x="${x + 40 * s}" y="${y + 118 * s}" font-family="Inter" font-weight="700" font-size="${11 * s}" fill="#d8d2c2">MADE IN ···  100% COTON</text>`
+          : `<text x="${cx - 18 * s}" y="${y + 66 * s}" text-anchor="end" font-family="Georgia,serif" font-size="${33 * s}" fill="#f3eee2">Ralph</text><text x="${cx + 18 * s}" y="${y + 66 * s}" font-family="Georgia,serif" font-size="${33 * s}" fill="#f3eee2">Lauren</text>${ponyMini(cx, y + 52 * s, 46 * s, "#f3eee2")}<text x="${cx}" y="${y + 114 * s}" text-anchor="middle" font-family="Georgia,serif" font-size="${10 * s}" letter-spacing="1.5" fill="#d8d2c2">YARMOUTH · 100% COTTON OXFORD</text>`);
+      }
+      case "lauren": return marco("#123826", "#c9b98d") + T(64, "LAUREN", 46, 'font-family="Georgia,serif" letter-spacing="6"') + T(92, "RALPH LAUREN", 17, 'font-family="Georgia,serif" letter-spacing="4"') + T(122, "MADE IN PHILIPPINES · 100% COTTON", 9.5, 'font-family="Inter" font-weight="600" letter-spacing="1"', "#cfc7ae");
+      case "sport": return marco("#152a5a", "#d9d3c4") + `<g transform="translate(${x + 186 * s},${y + 26 * s})"><rect width="${22 * s}" height="${14 * s}" fill="#f3eee2"/>${[0, 1, 2, 3].map(i => `<rect y="${i * 3.5 * s}" width="${22 * s}" height="${1.75 * s}" fill="#c4141f"/>`).join("")}<rect width="${9 * s}" height="${7 * s}" fill="#1b3a8a"/></g>` + T(44, "POLO SPORT", 28, 'font-family="Inter" font-weight="900" letter-spacing="2"') + T(78, "RALPH LAUREN", 22, 'font-family="Georgia,serif" letter-spacing="3"') + T(104, "EXPLORERS, TRAVELERS &amp; ADVENTURERS · EST. 1967", 8.5, 'font-family="Inter" font-weight="700"', "#cfc9ba");
+      case "rrl": return marco("#1d2233", "#c8b88f") + `<path d="M${x + 40 * s} ${y + 34 * s} q${85 * s} -${22 * s} ${170 * s} 0 l-${8 * s} ${16 * s} q-${77 * s} -${18 * s} -${154 * s} 0 z" fill="#5b2330" stroke="#c8b88f" stroke-width="1.2"/>` + T(39, "EST. 1993", 11, 'font-family="Inter" font-weight="800" letter-spacing="2"', "#e9dfc4") + T(98, "RL", 54, 'font-family="Georgia,serif" font-weight="700" letter-spacing="-10"', "#e6d7b0") + `<text x="${cx + 3 * s}" y="${y + 98 * s}" text-anchor="middle" font-size="${54 * s}" font-family="Georgia,serif" font-weight="700" letter-spacing="-10" fill="none" stroke="#e6d7b0" stroke-width="1.5" opacity=".7">R</text>` + T(124, "RALPH LAUREN", 12, 'font-family="Georgia,serif" letter-spacing="3"', "#e6d7b0");
+      case "purple": return `<defs><linearGradient id="raso" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#5a2a9a"/><stop offset=".45" stop-color="#7a45c2"/><stop offset=".55" stop-color="#5f2fa3"/><stop offset="1" stop-color="#3e1a75"/></linearGradient></defs>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="url(#raso)" stroke="#0b0a10" stroke-width="3"/>` + T(70, "Ralph Lauren", 40, 'font-family="Georgia,serif" font-style="italic"', "#f4effa") + T(104, "Made in England", 20, 'font-family="Georgia,serif" font-style="italic"', "#e6dbf5");
     }
     return "";
   }
   const LINEAS = {
-    polo: { fondo: "#1c2b4f", txt: `<text x="150" y="118" text-anchor="middle" font-family="Georgia,serif" font-size="60" fill="#f4f1ea">Polo</text><text x="150" y="160" text-anchor="middle" font-family="Georgia,serif" font-size="26" fill="#f4f1ea">by Ralph Lauren</text>`, a: "Etiqueta azul marino", b: "Línea principal" },
-    lauren: { fondo: "#f1ede3", txt: `<text x="150" y="112" text-anchor="middle" font-family="Georgia,serif" font-size="50" letter-spacing="8" fill="#1f3b2d">LAUREN</text><text x="150" y="150" text-anchor="middle" font-family="Georgia,serif" font-size="20" letter-spacing="5" fill="#1f3b2d">RALPH LAUREN</text>`, a: "Pone «Lauren»", b: "La más económica" },
-    sport: { fondo: "#0f2a5c", txt: `<rect x="70" y="72" width="160" height="44" fill="#f4f1ea"/><text x="150" y="104" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#0f2a5c">POLO SPORT</text><text x="150" y="150" text-anchor="middle" font-family="Inter" font-weight="700" font-size="20" letter-spacing="3" fill="#f4f1ea">RALPH LAUREN</text>`, a: "Polo Sport", b: "Deportiva de los 90" },
-    rrl: { fondo: "#151515", txt: `<circle cx="150" cy="112" r="46" fill="none" stroke="#d8c49a" stroke-width="4"/><text x="150" y="130" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="48" fill="#d8c49a">RRL</text>`, a: "RRL · Double RL", b: "Premium de trabajo" },
-    purple: { fondo: "#4b2a7b", txt: `<text x="150" y="112" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="44" fill="#f4f1ea">Ralph Lauren</text><text x="150" y="150" text-anchor="middle" font-family="Inter" font-weight="700" font-size="20" letter-spacing="4" fill="#d9c9f2">PURPLE LABEL</text>`, a: "Purple Label", b: "Máximo lujo" },
+    polo: { a: "Etiqueta azul marino", b: "Línea principal" }, lauren: { a: "Pone «Lauren»", b: "La más económica" },
+    sport: { a: "Polo Sport", b: "Deportiva de los 90" }, rrl: { a: "RRL · Double RL", b: "Premium de trabajo" }, purple: { a: "Purple Label", b: "Máximo lujo" },
   };
   function capas2D(t) {
     let html = "", blur = 0;
@@ -147,7 +195,7 @@ function crearExtras(TL, scene, deco, PJ, $) {
           html += `<div style="position:absolute;left:70px;right:70px;top:300px;opacity:${fuera}">` + L.datos.items.filter(it => rel >= it[0]).map(it => {
             const k = POP((rel - it[0]) / 0.3);
             return `<div style="display:flex;align-items:center;gap:22px;background:rgba(255,255,255,.95);border:6px solid #0b0a10;border-radius:30px;padding:20px 30px;margin-bottom:22px;transform:scale(${k});box-shadow:0 12px 0 rgba(0,0,0,.3)">
-              <div style="font:900 50px Inter;color:#e0141e;min-width:150px">${it[1]}</div><div style="font:700 40px/1.15 Inter;color:#14141a">${it[2]}</div></div>`;
+              ${it[3] ? `<img src="${it[3]}" style="width:120px;height:120px;border-radius:50%;border:5px solid #0b0a10;object-fit:cover">` : ""}<div style="font:900 50px Inter;color:#e0141e;min-width:150px">${it[1]}</div><div style="font:700 40px/1.15 Inter;color:#14141a">${it[2]}</div></div>`;
           }).join("") + `</div>`;
         }
       }
@@ -174,7 +222,7 @@ function crearExtras(TL, scene, deco, PJ, $) {
         if (Lx && a >= 0 && a <= d) {
           const fuera = a > d - 0.2 ? (d - a) / 0.2 : 1, s = POP(a / 0.32);
           html += `<div style="position:absolute;left:0;right:0;top:330px;text-align:center;opacity:${fuera}">
-            <div style="display:inline-block;transform:scale(${s}) rotate(${(1 - s) * 8}deg);border:8px solid #0b0a10;border-radius:22px;box-shadow:0 16px 0 rgba(0,0,0,.35);line-height:0"><svg viewBox="0 0 300 210" width="640" height="448"><rect width="300" height="210" rx="10" fill="${Lx.fondo}"/><rect x="12" y="12" width="276" height="186" rx="6" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="6 5"/>${Lx.txt}</svg></div>
+            <div style="display:inline-block;perspective:1200px"><div style="transform:scale(${s}) rotateY(${Math.sin(a * 1.6) * 12}deg) rotateX(${Math.cos(a * 1.3) * 6}deg) rotate(${(1 - s) * 8}deg);filter:drop-shadow(0 18px 0 rgba(0,0,0,.35));line-height:0;position:relative"><svg viewBox="0 0 300 175" width="760" height="443">${etiquetaSVG(L.linea.tipo, 4, 4, 292)}<rect x="${-300 + ((a * 260) % 900)}" y="0" width="120" height="175" fill="url(#brillo)" transform="skewX(-20)"/>${DEFS}</svg></div></div>
             <div style="display:flex;justify-content:space-between;margin:30px 70px 0;font:900 52px/1.05 Inter;color:#fff;-webkit-text-stroke:11px #0b0a10;paint-order:stroke fill;opacity:${EASE((a - 0.25) / 0.3)}"><span style="max-width:440px;text-align:left">${Lx.a}</span><span style="max-width:440px;text-align:right;color:#ffd23c">${Lx.b}</span></div></div>`;
         }
       }

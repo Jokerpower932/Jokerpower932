@@ -184,5 +184,5 @@ function crearAlmacen(TL) {
     lzPant.pinta({ texto: P.texto || "", n, cursor, aviso, titulo: P.titulo });
     vapor.forEach((v, i) => { const k = ((T * 0.5 + i / 3) % 1); v.position.set(Math.sin(T * 2 + i * 2) * 0.012, 0.1 + k * 0.14, Math.cos(T * 1.7 + i) * 0.008); v.scale.setScalar(0.6 + k * 1.4); v.material.opacity = 0.45 * Math.sin(Math.PI * k); });
   }
-  return { g, planos, lugares, actualizar, mesa, port, silla, taza, cajas, est };
+  return { g, planos, lugares, actualizar, mesa, port, silla, taza, cajas, est, paredD };
 }

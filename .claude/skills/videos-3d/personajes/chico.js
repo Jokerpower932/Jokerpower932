@@ -254,10 +254,14 @@ function crearChico() {
     });
   }
   const taco = crearTaco(); taco.visible = false; pecho.add(taco);
+  const cascoPolo = new THREE.Group(); cascoPolo.visible = false; cabeza.add(cascoPolo);       // casco de polo para montar
+  const cupula = malla(new THREE.SphereGeometry(0.152, 30, 16, 0, Math.PI * 2, 0, 1.45), 0xf4f2ec, 0.004); cupula.position.set(0, 0.015, -0.005); cupula.rotation.x = -0.15; cascoPolo.add(cupula);
+  const visera = malla(new THREE.CylinderGeometry(0.12, 0.13, 0.012, 24, 1, false, -0.9, 1.8), 0xf4f2ec, 0.003); visera.position.set(0, 0.03, 0.06); visera.rotation.x = 0.25; cascoPolo.add(visera);
+  const cinta = malla(new THREE.TorusGeometry(0.15, 0.008, 6, 30), 0x1f7566, 0.002); cinta.rotation.x = Math.PI / 2 + 0.15; cinta.position.y = 0.04; cascoPolo.add(cinta);
   const _act = actualizar;
   function actualizar2(e) {
     _act(e);
-    taco.visible = !!e.taco;
+    taco.visible = !!e.taco; cascoPolo.visible = !!e.taco;
     if (e.taco) { const b = brazos[1]; taco.position.copy(b.mano.position); taco.rotation.set(0, 0, -0.5 + Math.sin(e.T * 7) * 0.6); }
   }
   return { g, cabeza, actualizar: actualizar2, objMano, alturaCabeza: 1.75, brazos };

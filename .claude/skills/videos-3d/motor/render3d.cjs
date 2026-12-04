@@ -43,14 +43,15 @@ async function trozo(tl, f0, f1, salida, idx) {
     require("child_process").execFileSync("ffmpeg", ["-v", "error", "-y", "-i", crudo, "-vf", RETRO, path.resolve(destino)]); fs.unlinkSync(crudo);
     await b.close(); return;
   }
-  const N = Math.ceil(tl.dur * tl.fps), W = Math.min(4, Math.max(1, require("os").cpus().length));
+  const t0 = parseFloat(process.argv[4] || "0"), t1 = parseFloat(process.argv[5] || String(tl.dur));   // tramo opcional
+  const F0 = Math.round(t0 * tl.fps), N = Math.ceil(t1 * tl.fps) - F0, W = Math.min(4, Math.max(1, require("os").cpus().length));
   const tam = Math.ceil(N / W), partes = [];
   await Promise.all(Array.from({ length: W }, (_, i) => {
     const s = path.join(dir, `parte${i}.mp4`); partes.push(s);
-    return trozo(tl, i * tam, Math.min(N, (i + 1) * tam), s, i);
+    return trozo(tl, F0 + i * tam, F0 + Math.min(N, (i + 1) * tam), s, i);
   }));
   fs.writeFileSync(path.join(dir, "partes.txt"), partes.map(s => `file '${s}'`).join("\n"));
-  await new Promise((r, j) => spawn("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(dir, "partes.txt"), "-i", path.join(dir, "audio.wav"),
+  await new Promise((r, j) => spawn("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(dir, "partes.txt"), "-ss", String(t0), "-i", path.join(dir, "audio.wav"),
     "-vf", RETRO, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", path.resolve(destino)], { stdio: "inherit" }).on("close", c => c ? j(c) : r()));
   console.log("  vídeo montado");
 })();
