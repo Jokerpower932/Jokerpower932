@@ -137,3 +137,6 @@
 - Entrada: botón 🎁 Regalo solo aparece si al cliente le toca gratis (con texto 'vale X €'). Pago extra solo con regalo. Lola pidió demo con teléfonos reales: NO aquí (privacidad); se ve cuando ella importe en su app.
 - GRATIS (regalo): importe 0, extra auto = max(0, tarifa - valorRegalo), editable. No cuenta para bono.
 - DECIDIDO: SIN fecha en el nombre (revertido). Búsqueda principal = teléfono + Nº cliente. Nº autom. (importa 927 → nuevo 928). Parecidos: '¿Puede ser alguno?' + botón 'No es ninguno: NUEVO' que dice qué nº tendrá. Nº cliente editable en Entrada para buscar.
+- FASE 2 (hecha 1ª versión): pestaña 🛏️ Mapa (primera al entrar). Colores: AMARILLO libre · AZUL ocupada · AZUL FOSFORITO sale en <15 min · ROJO reservada hoy · VERDE FOSFORITO limpiando (15 min, botones "Ya está limpia" / "+10 min"). Tocar = entró/sale/quedan + "Ha salido". Reservas: "Ha llegado"/"No viene"; sin número → elegir hab con ⭐. Lista Hoy + Próximas reservas.
+- Entrada: "▶ Entra YA" / "📅 Reserva (día+hora)". Entra YA pone sola la hab recomendada (orden termos, configurable ORDEN_HAB). Reservas no cuentan para bono hasta que llegan. "Hoy" = de 6:00 a 6:00.
+- PENDIENTE preguntar: regla de los TERMOS (qué orden / qué habs comparten termo). Lola dijo "si quiero una estándar es la 4".

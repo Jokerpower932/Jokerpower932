@@ -103,7 +103,26 @@
   .botones { display:flex; gap:8px; margin-top:12px; } .botones .prim { flex:2; } .botones button:not(.prim) { flex:1; }
   #iFotoPrev { max-width:100%; border-radius:12px; margin-top:8px; }
   .grupo { display:grid; grid-template-columns:repeat(auto-fill, minmax(58px, 1fr)); gap:6px; }
-  .grupo.g3 { grid-template-columns:1fr 1fr 1fr; }
+  .grupo.g3 { grid-template-columns:1fr 1fr 1fr; } .grupo.g2 { grid-template-columns:1fr 1fr; }
+  /* Mapa de habitaciones: amarillo libre · azul ocupada · azul fosforito acaba · rojo reservada · verde fosforito limpiando */
+  .mapa { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin:10px 0; }
+  .mapa button { aspect-ratio:1; border-radius:14px; border:2px solid #d9cfe6; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:3px; font:inherit; position:relative; box-shadow:0 3px 8px #0002; transition:transform .15s; }
+  .mapa button:active { transform:scale(.95); } .mapa button.tocada { outline:3px solid var(--oro); outline-offset:2px; }
+  .mapa b { font-size:30px; line-height:1; font-family:Cinzel, Georgia, serif; } .mapa small { font-size:10px; opacity:.85; } .mapa i { font-style:normal; font-size:12px; font-weight:bold; }
+  .mapa .estrella { position:absolute; top:1px; right:4px; font-size:14px; }
+  .st-libre { background:#ffe066 !important; color:#4a3b00 !important; border-color:#f2c200 !important; }
+  .st-ocupada { background:#1e63d6 !important; color:#fff !important; border-color:#1e63d6 !important; }
+  .st-acaba { background:#00e5ff !important; color:#003a44 !important; border-color:#00b8d4 !important; animation:late 1.2s infinite; }
+  .st-reservada { background:#e53935 !important; color:#fff !important; border-color:#e53935 !important; }
+  .st-limpieza { background:#39ff14 !important; color:#0b3d00 !important; border-color:#2bd60f !important; }
+  .leyenda { display:flex; flex-wrap:wrap; gap:6px; font-size:12px; margin:4px 0; } .leyenda span { padding:3px 9px; border-radius:10px; border:1px solid; }
+  .detalle { padding:12px; border-radius:14px; margin:8px 0; animation:aparece .25s ease-out; } .detalle button { margin:6px 6px 0 0; }
+  .detalle.st-libre, .detalle.st-limpieza { color:#222 !important; }
+  table tr.st-fuera td { color:#555; } .nombreNo { color:#e91e63; font-weight:bold; }
+  .grupo button.h-libre { box-shadow:inset 0 -6px 0 #f2c200; } .grupo button.h-ocupada, .grupo button.h-acaba { box-shadow:inset 0 -6px 0 #1e63d6; opacity:.55; }
+  .grupo button.h-reservada { box-shadow:inset 0 -6px 0 #e53935; } .grupo button.h-limpieza { box-shadow:inset 0 -6px 0 #2bd60f; }
+  nav button[data-v=tablero] .ic { font-size:24px; line-height:30px; } nav button { font-size:10px; }
   #gHab, #gSub { grid-template-columns:repeat(6, 1fr); } #subHab { margin-top:6px; padding:8px; border-radius:12px; background:#f3edf8; animation:aparece .25s ease-out; } #gHoras { grid-template-columns:repeat(5, 1fr); }
   .grupo button { padding:12px 4px; font-size:17px; border-radius:12px; border:1.5px solid var(--borde); background:#fff; min-height:50px; line-height:1.1; }
   .grupo button small { display:block; font-size:10px; font-weight:600; color:var(--suave); }
@@ -131,6 +150,7 @@
 <div id="vApp" class="oculto">
   <header><b id="hUsuaria"></b><button onclick="salir()">Salir</button></header>
   <nav>
+    <button data-v="tablero" onclick="ver('tablero')"><span class="ic">🛏️</span>Mapa</button>
     <button data-v="entrada" onclick="ver('entrada')"><span class="ic"></span>Entrada</button>
     <button data-v="bonos" onclick="ver('bonos')"><span class="ic"></span>Bonos</button>
     <button data-v="incid" onclick="ver('incid')"><span class="ic"></span>Incidencias</button>
@@ -141,6 +161,21 @@
   <main>
     <div id="pinAviso" class="alerta amarilla oculto">Tu PIN es 0000. Cámbialo en Ajustes.</div>
 
+    <!-- MAPA DE HABITACIONES -->
+    <section id="sTablero" class="oculto">
+      <h2>🛏️ Habitaciones <small id="tReloj" class="peq"></small></h2>
+      <div class="leyenda"><span class="st-libre">Libre</span><span class="st-ocupada">Ocupada</span><span class="st-acaba">Sale ya</span><span class="st-reservada">Reservada</span><span class="st-limpieza">Limpiando</span></div>
+      <div id="tRecom" class="peq"></div>
+      <div id="tMapa" class="mapa"></div>
+      <div id="tDetalle"><p class="peq">👆 Toca una habitación para ver cuándo entró, cuándo sale y cuánto le queda.</p></div>
+      <div id="tSinHab"></div>
+      <p><button class="prim" onclick="ver('entrada')">➕ Nueva entrada o reserva</button></p>
+      <h2>Hoy</h2>
+      <div class="scroll"><table><thead><tr><th>Entra</th><th>Hab</th><th>Cliente</th><th>Sale</th></tr></thead><tbody id="tHoy"></tbody></table></div>
+      <h2>Próximas reservas</h2>
+      <div class="scroll"><table><thead><tr><th>Día</th><th>Hora</th><th>Hab</th><th>Cliente</th></tr></thead><tbody id="tFut"></tbody></table></div>
+    </section>
+
     <!-- ENTRADA (formulario tipo Access) -->
     <section id="sEntrada">
       <h2>Nueva entrada</h2>
@@ -150,10 +185,11 @@
         <div class="ancho"><label>Nombre</label><input id="eNom" class="paso" enterkeyhint="next" autocomplete="off" autocapitalize="words"></div>
         <div class="ancho" id="eAvisos"></div>
         <div class="ancho" id="eCand"></div>
-        <div class="ancho"><label>Habitación</label><div class="grupo" id="gHab"></div><input type="hidden" id="eHab"><div id="subHab" class="oculto"><label id="subHabTxt"></label><div class="grupo" id="gSub"></div></div></div>
+        <div class="ancho"><label>¿Cuándo?</label><div class="grupo g2" id="gModo"></div><input type="hidden" id="eModo">
+          <div id="cajaReserva" class="form oculto" style="margin-top:6px"><div><label>Día</label><input id="eFecha" type="date"></div><div><label>Hora</label><input id="eHora" type="time" step="900"></div></div></div>
+        <div class="ancho"><label>Habitación</label><div class="grupo" id="gHab"></div><div id="habTxt" class="peq"></div><input type="hidden" id="eHab"><div id="subHab" class="oculto"><label id="subHabTxt"></label><div class="grupo" id="gSub"></div></div></div>
         <div class="ancho"><label>Horas</label><div class="grupo" id="gHoras"></div><select id="eHoras" class="oculto" onchange="ponerPrecio()"></select></div>
         <div><label>Importe €</label><input id="eImp" class="paso" inputmode="decimal" enterkeyhint="done"><div id="impTxt" class="peq" style="color:#1f7a3a"></div></div>
-        <div><label>Fecha</label><input id="eFecha" class="paso" type="date"></div>
         <div class="ancho"><label>¿Cuenta para el bono?</label><div class="grupo g3" id="gTipo"></div><div id="regaloTxt" class="peq" style="margin-top:4px"></div>
           <select id="eTipo" class="oculto" onchange="ponerPrecio()">
             <option value="promo">Sí, cuenta</option><option value="sinpromo">No (no quiere la promo)</option><option value="regalo">🎁 Usa el REGALO</option>
@@ -260,6 +296,7 @@
 
 <script>
 var TARIFAS = <?!= JSON.stringify(TARIFAS) ?>;
+<?!= [habFisica, conflicto, recomendar].map(String).join('\n') ?>
 var HABITACIONES = <?!= JSON.stringify(HABITACIONES) ?>;
 var ETIQUETAS = <?!= JSON.stringify(ETIQUETAS) ?>;
 var yo = null, cliSel = null, fichaActual = null, incSel = null, fotoLista = null, bonosCache = [];
@@ -311,17 +348,19 @@ function arrancar(s) {
   $('vEntrar').classList.add('oculto'); $('vApp').classList.remove('oculto');
   document.querySelectorAll('.soloDueña').forEach(function (x) { x.classList.toggle('oculto', s.rol !== 'dueña'); });
   $('pinAviso').classList.toggle('oculto', !s.pinPorDefecto);
-  pintarEtiquetas(); limpiarEntrada(); ver('entrada');
+  pintarEtiquetas(); limpiarEntrada(); ver('tablero');
 }
 function salir() { yo = null; try { sessionStorage.removeItem('sesion'); } catch (e) {} $('vApp').classList.add('oculto'); $('vEntrar').classList.remove('oculto'); }
 
 /* ---- Pantallas ---- */
-var PANT = { entrada: 'sEntrada', ficha: 'sFicha', bonos: 'sBonos', incid: 'sIncid', stats: 'sStats', revisar: 'sRevisar', ajustes: 'sAjustes' };
+var PANT = { tablero: 'sTablero', entrada: 'sEntrada', ficha: 'sFicha', bonos: 'sBonos', incid: 'sIncid', stats: 'sStats', revisar: 'sRevisar', ajustes: 'sAjustes' };
 function ver(v) {
   Object.keys(PANT).forEach(function (k) { $(PANT[k]).classList.toggle('oculto', k !== v); });
   document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v === 'ficha' && b.dataset.v === 'entrada')); });
   window.scrollTo(0, 0);
   if (v === 'entrada' && !cliSel) $('eTel').focus();
+  clearInterval(tabTimer);
+  if (v === 'tablero' || v === 'entrada') { cargarTablero(); tabTimer = setInterval(cargarTablero, 30000); }
   if (v === 'bonos') api('api_listaBonos', [], function (l) { bonosCache = l; pintarBonos(); });
   if (v === 'stats') api('api_estadisticas', [], pintarStats);
   if (v === 'revisar') api('api_duplicados', [], pintarDuplicados);
@@ -406,7 +445,8 @@ function limpiarEntrada() {
   $('eHab').value = 'E';
   $('eHoras').innerHTML = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return '<option value="' + h + '">' + String(h).replace('.', ',') + ' h</option>'; }).join('');
   $('eHoras').value = '2';
-  $('eFecha').value = new Date().toISOString().slice(0, 10); $('eExtra').value = 0;
+  var hoy = new Date(); $('eFecha').value = hoy.getFullYear() + '-' + dos(hoy.getMonth() + 1) + '-' + dos(hoy.getDate()); $('eHora').value = ''; $('eExtra').value = 0;
+  $('eModo').value = 'ahora'; botonera('gModo', 'eModo', [['ahora', '▶ Entra YA'], ['reserva', '📅 Reserva']]);
   botonera('gHab', 'eHab', [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],
     ['E','E<small>estánd.</small>'],['D','D<small>diván</small>'],['C','C<small>columpio</small>'],['B','B<small>básica</small>'],['7','7<small>premium</small>']]);
   botonera('gHoras', 'eHoras', [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return [String(h), String(h).replace('.', ',') + '<small>h</small>']; }));
@@ -447,6 +487,14 @@ $('gSub').onclick = function (e) {
   ponerPrecio();
 };
 function ponerPrecio() {
+  var modo = $('eModo').value, ahoraT = ahoraTab();
+  $('cajaReserva').classList.toggle('oculto', modo !== 'reserva');
+  marcar('gModo', 'eModo');
+  // Entra YA + solo letra (E/D/C) → se pone sola la habitación recomendada
+  if (TAB && modo === 'ahora' && /^[EDC]$/.test($('eHab').value)) {
+    var rec = recomendar(TAB.habs, $('eHab').value, $('eHoras').value, ahoraT);
+    if (rec && rec !== '7' && rec !== 'B') $('eHab').value = $('eHab').value + rec;
+  }
   ['gHab:eHab', 'gHoras:eHoras', 'gTipo:eTipo'].forEach(function (x) { var p = x.split(':'); if ($(p[0]).children.length) marcar(p[0], p[1]); });
   // El botón 🎁 Regalo SOLO sale si a este cliente le toca gratis
   var bono = cliSel && cliSel.bono, rg = !!(bono && bono.regaloPendiente);
@@ -468,11 +516,20 @@ function ponerPrecio() {
     $('impTxt').innerHTML = ''; $('eExtra').value = 0;
   }
   $('eImp').disabled = tipo === 'regalo';
+  pintarHabsEntrada();
 }
 function guardarEntrada() {
-  var v = { habitacion: $('eHab').value, horas: $('eHoras').value, importe: $('eImp').value, fecha: $('eFecha').value,
-    tipo: $('eTipo').value, pagoExtra: $('eExtra').value };
-  function hecho() { aviso('✅ Entrada guardada'); limpiarEntrada(); }
+  var v = { habitacion: $('eHab').value, horas: $('eHoras').value, importe: $('eImp').value, fecha: $('eFecha').value, hora: $('eHora').value,
+    modo: $('eModo').value, tipo: $('eTipo').value, pagoExtra: $('eExtra').value };
+  if (v.modo === 'reserva' && !v.hora) return aviso('Pon la HORA de la reserva');
+  if (v.modo === 'ahora') {
+    var f = habFisica(v.habitacion);
+    if (!f) return aviso('Elige el número de habitación');
+    var c = TAB && conflicto(TAB.habs, f, v.horas, ahoraTab());
+    if (c && c.duro) return aviso('⛔ ' + c.msg);
+    if (c) { if (!confirm('⚠ ' + c.msg + '. ¿Meterlo igualmente?')) return; v.forzar = true; }
+  }
+  function hecho() { aviso(v.modo === 'reserva' ? '✅ Reserva guardada' : '✅ Entrada guardada: hab. ' + v.habitacion); limpiarEntrada(); ver('tablero'); }
   if (cliSel) {
     if (cliSel.estado === 'prohibido' && !confirm('⛔ Este cliente está PROHIBIDO. ¿Lo ha autorizado la dueña?')) return;
     return api('api_agregarVisita', [cliSel.id, v], hecho);
@@ -617,6 +674,102 @@ function pintarUsuarias(l) {
       esc(u.nombre) + '</td><td>' + (u.rol === 'dueña' ? '👑 Admin' : 'Trabajador/a') + '</td><td>' + (u.activo ? 'sí' : 'no') + '</td></tr>';
   }).join('');
 }
+/* ---- MAPA DE HABITACIONES ---- */
+var TAB = null, tabTimer = null, tabDesfase = 0, habTocada = '';
+function dos(n) { return ('0' + n).slice(-2); }
+function hm(ms) { var d = new Date(ms); return dos(d.getHours()) + ':' + dos(d.getMinutes()); }
+function ahoraTab() { return Date.now() + tabDesfase; }
+function cuanto(min) { min = Math.round(min); return min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min'; }
+function cargarTablero() { api('api_tablero', [], ponerTablero); }
+function ponerTablero(t) {
+  TAB = t; tabDesfase = t.ahora - Date.now();
+  if (!$('sEntrada').classList.contains('oculto')) ponerPrecio();
+  if (!$('sTablero').classList.contains('oculto')) pintarTablero();
+}
+function pintarTablero() {
+  var t = TAB, ahora = ahoraTab();
+  $('tReloj').textContent = '· ' + hm(ahora);
+  var recE = recomendar(t.habs, 'E', 2, ahora);
+  $('tRecom').innerHTML = '⭐ Para meter a alguien YA: <b>Estándar ' + (recE || '—') + '</b> · Diván ' + (recomendar(t.habs, 'D', 2, ahora) || '—') +
+    ' · Columpio ' + (recomendar(t.habs, 'C', 2, ahora) || '—') + ' · 7: ' + (recomendar(t.habs, '7', 2, ahora) ? 'libre' : 'no') + ' · B: ' + (recomendar(t.habs, 'B', 2, ahora) ? 'libre' : 'no');
+  $('tMapa').innerHTML = t.habs.map(function (h) {
+    var txt = { libre: 'libre', ocupada: h.visita && 'sale ' + hm(h.visita.sale), acaba: h.visita && (h.visita.sale > ahora ? 'quedan ' + cuanto((h.visita.sale - ahora) / 6e4) : '⏰ se pasa'),
+      reservada: h.reserva && '📅 ' + hm(h.reserva.entra), limpieza: h.limpieza && '🧹 ' + cuanto(Math.max(0, h.limpieza.limpiaHasta - ahora) / 6e4) }[h.color] || '';
+    return '<button type="button" class="st-' + h.color + (habTocada === h.hab ? ' tocada' : '') + '" onclick="tocarHab(\'' + h.hab + '\')">' +
+      (h.hab === recE ? '<span class="estrella">⭐</span>' : '') + '<b>' + h.hab + '</b><small>' + h.tipo + '</small><i>' + txt + '</i></button>';
+  }).join('');
+  if (habTocada) tocarHab(habTocada, true);
+  $('tSinHab').innerHTML = t.sinHab.length ? '<h2>📅 Reservas de hoy sin habitación</h2>' + t.sinHab.map(function (v) {
+    return '<div class="detalle st-reservada">' + hm(v.entra) + ' · ' + esc(v.hab) + ' · <b>' + esc(v.nombre) + '</b> · ' + v.horas + ' h' +
+      '<div id="eleg_' + v.id + '"><button onclick="elegirParaLlegada(\'' + v.id + '\')">✅ Ha llegado</button><button onclick="noViene(\'' + v.id + '\')">✖ No viene</button></div></div>';
+  }).join('') : '';
+  $('tHoy').innerHTML = t.hoy.map(function (v) {
+    return '<tr class="st-' + v.color + '"><td>' + hm(v.entra) + '</td><td>' + esc(v.hab || '?') + '</td><td class="' + (v.tipo === 'sinpromo' ? 'nombreNo' : '') + '">' + esc(v.nombre) +
+      (v.tipo === 'regalo' ? ' 🎁' : '') + '</td><td>' + (v.estado === 'fuera' && v.salida ? hm(v.salida) : hm(v.sale)) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="peq">Nada todavía</td></tr>';
+  var dias = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  $('tFut').innerHTML = t.futuras.map(function (v) {
+    var d = new Date(v.entra);
+    return '<tr><td>' + dias[d.getDay()] + ' ' + dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '</td><td>' + hm(v.entra) + '</td><td>' + esc(v.hab || '?') + '</td><td>' + esc(v.nombre) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="peq">No hay</td></tr>';
+}
+function tocarHab(n, sinScroll) {
+  habTocada = n;
+  var h = TAB.habs.filter(function (x) { return x.hab === n; })[0], ahora = ahoraTab(), s = '';
+  if (!sinScroll) document.querySelectorAll('#tMapa button').forEach(function (b) { b.classList.toggle('tocada', b.querySelector('b').textContent === n); });
+  s += '<h3 style="margin:0">Habitación ' + n + ' · ' + h.tipo + '</h3>';
+  if (h.visita) {
+    var v = h.visita, queda = (v.sale - ahora) / 6e4;
+    s += '<p><b>' + esc(v.nombre) + '</b><br>Entró a las <b>' + hm(v.entra) + '</b> · Sale a las <b>' + hm(v.sale) + '</b> (' + v.horas + ' h)<br>' +
+      (queda >= 0 ? 'Quedan <b>' + cuanto(queda) + '</b>' : '⏰ Se ha pasado <b>' + cuanto(-queda) + '</b>') + '</p>' +
+      '<button class="prim" onclick="accionTab(\'api_salida\',[\'' + v.id + '\'])">🚪 Ha salido</button>';
+  } else if (h.limpieza) {
+    s += '<p>🧹 Limpiando hasta las <b>' + hm(h.limpieza.limpiaHasta) + '</b> (quedan ' + cuanto(Math.max(0, h.limpieza.limpiaHasta - ahora) / 6e4) + ')</p>' +
+      '<button class="prim" onclick="accionTab(\'api_limpieza\',[\'' + h.limpieza.id + '\',0])">✔ Ya está limpia</button>' +
+      '<button onclick="accionTab(\'api_limpieza\',[\'' + h.limpieza.id + '\',10])">+10 min (ventilar)</button>';
+  } else s += '<p>✅ Libre ahora.</p>';
+  if (h.reserva) {
+    var r = h.reserva;
+    s += '<p>📅 Reserva hoy a las <b>' + hm(r.entra) + '</b>: <b>' + esc(r.nombre) + '</b> (' + r.horas + ' h)' + (r.entra < ahora ? ' · ⏰ llega tarde' : '') + '</p>' +
+      (h.visita ? '' : '<button class="prim" onclick="llegada(\'' + r.id + '\',\'\')">✅ Ha llegado</button>') +
+      '<button onclick="noViene(\'' + r.id + '\')">✖ No viene</button>';
+  }
+  $('tDetalle').innerHTML = '<div class="detalle st-' + h.color + '">' + s + '</div>';
+}
+function accionTab(fn, args) { api(fn, args, function (t) { aviso('✅ Hecho'); ponerTablero(t); }); }
+function llegada(id, hab, forzar) {
+  google.script.run.withSuccessHandler(function (t) { aviso('✅ Ha llegado'); ponerTablero(t); }).withFailureHandler(function (e) {
+    var m = (e && e.message) || String(e);
+    if (!forzar && /limpiando|RESERVA/.test(m) && confirm('⚠ ' + m + '. ¿Meterlo igualmente?')) return llegada(id, hab, true);
+    aviso('⚠️ ' + m);
+  }).api_llegada(yo.token, id, hab, !!forzar);
+}
+function noViene(id) { if (confirm('¿Seguro que NO viene? Se anula la reserva.')) accionTab('api_anularReserva', [id]); }
+function elegirParaLlegada(id) {
+  var v = TAB.sinHab.filter(function (x) { return x.id === id; })[0], letra = (v.hab || 'E').charAt(0).toUpperCase();
+  var grupos = { E: ['1', '2', '3', '4', '5', '6'], D: ['1', '2', '4', '5'], C: ['3', '6'] }, rec = recomendar(TAB.habs, letra, v.horas, ahoraTab());
+  $('eleg_' + id).innerHTML = '<p class="peq">¿A qué habitación va? ⭐ = la recomendada</p><div class="grupo">' + (grupos[letra] || grupos.E).map(function (n) {
+    var h = TAB.habs.filter(function (x) { return x.hab === n; })[0];
+    return '<button type="button" class="h-' + h.color + '" onclick="llegada(\'' + id + '\',\'' + letra + n + '\')">' + letra + n + (n === rec ? ' ⭐' : '') + '</button>';
+  }).join('') + '</div>';
+}
+/** En la pantalla de Entrada: cada botón de habitación con una rayita del color de cómo está. */
+function pintarHabsEntrada() {
+  if (!TAB) return;
+  var ahora = ahoraTab(), modo = $('eModo').value, col = {};
+  TAB.habs.forEach(function (h) { col[h.hab] = h.color; });
+  var marcarBoton = function (b, n) { ['libre', 'ocupada', 'acaba', 'reservada', 'limpieza'].forEach(function (c) { b.classList.toggle('h-' + c, modo === 'ahora' && col[n] === c); }); };
+  $('gHab').querySelectorAll('button').forEach(function (b) { if (col[b.dataset.v]) marcarBoton(b, b.dataset.v); });
+  $('gSub').querySelectorAll('button').forEach(function (b) { marcarBoton(b, b.dataset.v); });
+  var f = habFisica($('eHab').value), txt = '';
+  if (modo === 'ahora') {
+    if (!f) txt = 'Elige el número de habitación';
+    else { var c = conflicto(TAB.habs, f, $('eHoras').value, ahora); txt = c ? '<span style="color:#c62828">⚠ ' + esc(c.msg) + '</span>' : '✅ La ' + f + ' está libre'; }
+    txt += ' · <span class="peq">Raya amarilla = libre · azul = ocupada · roja = reservada · verde = limpiando</span>';
+  }
+  $('habTxt').innerHTML = txt;
+}
+
 function guardarUsuaria() {
   api('api_guardarUsuaria', [$('uNombre').value, $('uPin').value, $('uRol').value, $('uActiva').checked], function () { aviso('✅ Guardado'); $('uPin').value = ''; ver('ajustes'); });
 }

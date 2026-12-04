@@ -7,7 +7,7 @@
 
 var HOJAS = {
   CLIENTES: ['id', 'nombre', 'alias', 'telefonos', 'fechaAlta', 'vip', 'estado', 'etiquetas', 'motivo', 'notas', 'actualizado'],
-  VISITAS: ['id', 'clienteId', 'fecha', 'horas', 'importe', 'tipo', 'pagoExtra', 'habitacion', 'empleada', 'creado'],
+  VISITAS: ['id', 'clienteId', 'fecha', 'horas', 'importe', 'tipo', 'pagoExtra', 'habitacion', 'empleada', 'creado', 'estado', 'salida', 'limpiaHasta'],
   USUARIOS: ['nombre', 'pin', 'rol', 'activo'],
   REGISTRO: ['fecha', 'usuaria', 'accion', 'detalle'],
   INCIDENCIAS: ['id', 'clienteId', 'fecha', 'empleada', 'texto', 'etiquetas', 'fotoId'],
@@ -23,15 +23,14 @@ function instalar() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(HOJAS).forEach(function (n) {
     var h = ss.getSheetByName(n) || ss.insertSheet(n);
-    if (h.getLastRow() === 0) {
-      h.getRange(1, 1, 1, HOJAS[n].length).setValues([HOJAS[n]]).setFontWeight('bold');
-      h.setFrozenRows(1);
-    }
+    // cabecera siempre al día (si se añaden columnas nuevas, se ponen solas)
+    h.getRange(1, 1, 1, HOJAS[n].length).setValues([HOJAS[n]]).setFontWeight('bold');
+    h.setFrozenRows(1);
   });
   var u = ss.getSheetByName('USUARIOS');
   if (u.getLastRow() < 2) u.appendRow(['LOLA', hashPin_('0000'), 'dueña', true]);
   ss.getSheetByName('CLIENTES').getRange('D:D').setNumberFormat('@'); // teléfonos como texto
-  return 'Instalado. Usuaria "Dueña" con PIN 0000: cámbialo en Ajustes.';
+  return 'Instalado. Usuaria "LOLA" con PIN 0000: cámbialo en Ajustes.';
 }
 
 /* ---------------- WEB ---------------- */
@@ -227,9 +226,10 @@ function api_agregarVisita(token, clienteId, v) {
     var horas = Number(v.horas), importe = v.tipo === 'regalo' ? 0 : Number(v.importe);
     if (!(horas >= 1 && horas <= 5)) throw new Error('Las horas van de 1 a 5');
     if (isNaN(importe) || importe < 0) throw new Error('Importe no válido');
+    var pv = prepararVisita(v, Date.now(), v.modo === 'ahora' ? tableroAhora_().habs : []);
     var fila = {
-      id: Utilities.getUuid().slice(0, 8), clienteId: clienteId,
-      fecha: v.fecha ? new Date(v.fecha + 'T12:00:00') : new Date(), horas: horas, importe: importe,
+      id: Utilities.getUuid().slice(0, 8), clienteId: clienteId, estado: pv.estado,
+      fecha: pv.fecha, horas: horas, importe: importe,
       tipo: v.tipo, pagoExtra: Number(v.pagoExtra || 0), habitacion: v.habitacion || '',
       empleada: s.nombre, creado: new Date()
     };
@@ -237,6 +237,79 @@ function api_agregarVisita(token, clienteId, v) {
     registrar_(s.nombre, 'visita', c.nombre + ' ' + horas + 'h ' + importe + '€ ' + v.tipo);
     return true;
   });
+}
+
+/* ---------------- TABLERO DE HABITACIONES ---------------- */
+
+function ordenHab_() { return ordenValido(PropertiesService.getScriptProperties().getProperty('ORDEN_HAB')); }
+
+/** Solo lo que importa para el tablero: lo de los 3 últimos días, reservas y gente dentro. */
+function tableroAhora_(sinId) {
+  var ahora = Date.now(), desde = ahora - 3 * 864e5, nombres = {};
+  leer_('CLIENTES').forEach(function (c) { nombres[c.id] = c.nombre; });
+  var vs = leer_('VISITAS').filter(function (v) {
+    if (sinId && String(v.id) === String(sinId)) return false;
+    return v.estado === 'reserva' || v.estado === 'dentro' || aMs(v.fecha) >= desde;
+  }).map(function (v) { v.nombre = nombres[v.clienteId] || ''; v.fecha = aMs(v.fecha); v.salida = aMs(v.salida); v.limpiaHasta = aMs(v.limpiaHasta); delete v.creado; return v; });
+  return tablero(vs, ahora, ordenHab_());
+}
+
+function api_tablero(token) { sesion_(token); return tableroAhora_(); }
+
+function cambiarVisita_(token, id, fn, accion) {
+  var s = sesion_(token);
+  return conBloqueo_(function () {
+    var v = leer_('VISITAS').filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!v) throw new Error('No encuentro esa entrada');
+    fn(v);
+    hoja_('VISITAS').getRange(v._fila, 1, 1, HOJAS.VISITAS.length).setValues([filaDe_('VISITAS', v)]);
+    registrar_(s.nombre, accion, v.clienteId + ' hab ' + v.habitacion);
+    return tableroAhora_();
+  });
+}
+
+/** El cliente de una reserva ha llegado. hab: número si la reserva no lo tenía (ej. 'D4'). */
+function api_llegada(token, id, hab, forzar) {
+  return cambiarVisita_(token, id, function (v) {
+    if (v.estado !== 'reserva') throw new Error('Esa reserva ya no está pendiente');
+    if (hab) v.habitacion = hab;
+    var f = habFisica(v.habitacion);
+    if (!f) throw new Error('Elige el número de habitación');
+    var c = conflicto(tableroAhora_(v.id).habs, f, v.horas, Date.now()); // sin contar esta misma reserva
+    if (c && (c.duro || !forzar)) throw new Error(c.msg);
+    v.estado = 'dentro'; v.fecha = new Date();
+  }, 'llegada');
+}
+
+function api_salida(token, id) {
+  return cambiarVisita_(token, id, function (v) {
+    if (v.estado !== 'dentro') throw new Error('Ese cliente no está dentro');
+    v.estado = 'fuera'; v.salida = new Date(); v.limpiaHasta = new Date(Date.now() + MIN_LIMPIEZA * 6e4);
+  }, 'salida');
+}
+
+/** minutos = 0 → ya está limpia · minutos > 0 → alargar la limpieza (ventilar). */
+function api_limpieza(token, id, minutos) {
+  return cambiarVisita_(token, id, function (v) {
+    var base = Math.max(Date.now(), aMs(v.limpiaHasta) || 0);
+    v.limpiaHasta = new Date(Number(minutos) > 0 ? base + Number(minutos) * 6e4 : Date.now());
+  }, 'limpieza');
+}
+
+function api_anularReserva(token, id) {
+  return cambiarVisita_(token, id, function (v) {
+    if (v.estado !== 'reserva') throw new Error('Esa reserva ya no está pendiente');
+    v.estado = 'anulada';
+  }, 'no viene');
+}
+
+function api_guardarOrden(token, texto) {
+  sesion_(token, true);
+  var o = ordenValido(texto);
+  if (o.join(',') !== String(texto).toUpperCase().split(/[,;\s]+/).filter(String).join(','))
+    throw new Error('Pon las 8 habitaciones, sin repetir: 1,2,3,4,5,6,7,B');
+  PropertiesService.getScriptProperties().setProperty('ORDEN_HAB', o.join(','));
+  return o;
 }
 
 function api_listaBonos(token) {

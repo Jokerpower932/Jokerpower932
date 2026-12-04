@@ -29,6 +29,24 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   ['Pepe', 'Paco', 'Juan Taxi', 'Manolo', 'Carlos Barba', 'Sergio Alto', 'Pablo', 'Javier Rubio', 'Miguel', 'David', 'Laura', 'Marta', 'Sara', 'Lucía'].forEach(function (x, i) {
     nuevo(x + ' Prueba', ['6' + String(10000000 + i * 7919123).slice(0, 8)], {}, (i * 3) % 10, [25, 30, 40][i % 3]);
   });
+  // ---- Habitaciones de prueba, relativas a la hora de ahora ----
+  var vid = 0, ORDEN = HAB_FISICAS.slice(), AH = Date.now(), MI = 6e4;
+  C.forEach(function (c) { c.visitas.forEach(function (v) { v.id = 'v' + (++vid); v.estado = 'fuera'; }); });
+  function porNombre(x) { return C.filter(function (c) { return c.nombre.indexOf(x) === 0; })[0]; }
+  function hoyA(h, m) { var d = new Date(AH); d.setHours(h, m, 0, 0); return d; }
+  function pon(nombre, extra) { var c = porNombre(nombre);
+    c.visitas.push(Object.assign({ id: 'v' + (++vid), horas: 2, importe: 30, tipo: 'promo', pagoExtra: 0, empleada: 'MB' }, extra)); }
+  pon('Antonio Gafas', { fecha: new Date(AH - 40 * MI), habitacion: 'D4', estado: 'dentro' });
+  pon('Manolo', { fecha: new Date(AH - 110 * MI), habitacion: '7', estado: 'dentro', importe: 45 });
+  pon('Paco', { fecha: new Date(AH - 125 * MI), habitacion: 'D2', estado: 'fuera', salida: new Date(AH - 5 * MI), limpiaHasta: new Date(AH + 10 * MI) });
+  pon('Pepe', { fecha: new Date(AH - 4 * 36e5), habitacion: 'E3', estado: 'fuera', salida: new Date(AH - 2 * 36e5), limpiaHasta: new Date(AH - 105 * MI), tipo: 'sinpromo' });
+  pon('Juan Taxi', { fecha: new Date(AH + 75 * MI), habitacion: 'D1', estado: 'reserva' });
+  pon('Marta', { fecha: new Date(AH + 3 * 36e5), habitacion: 'E', estado: 'reserva' });
+  pon('Sara', { fecha: new Date(hoyA(18, 0).getTime() + 864e5), habitacion: 'D', estado: 'reserva' });
+  pon('Pablo', { fecha: new Date(hoyA(20, 30).getTime() + 7 * 864e5), habitacion: 'B', estado: 'reserva' });
+  function todas() { var l = []; C.forEach(function (c) { c.visitas.forEach(function (v) { l.push(Object.assign({ clienteId: c.id, nombre: c.nombre }, v)); }); }); return l; }
+  function tab(sinId) { return tablero(todas().filter(function (v) { return v.id !== sinId; }), Date.now(), ORDEN); }
+  function visita(id) { var r = null; C.forEach(function (c) { c.visitas.forEach(function (v) { if (v.id === id) r = v; }); }); if (!r) throw new Error('No encuentro esa entrada'); return r; }
   var yo = null, INC = { '1': [{ fecha: '03/11/2026 18:40', empleada: 'MB', texto: 'Colillas en la cama y olor a tabaco. 25 min ventilando.', etiquetas: 'Fuma', foto: '' }] };
   function cli(id) { var c = C.filter(function (x) { return x.id === id; })[0]; if (!c) throw new Error('No existe ese cliente'); return c; }
   function res(c, con) {
@@ -65,7 +83,8 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
       if (v.tipo === 'promo' && e.regaloPendiente) throw new Error('Tiene el REGALO pendiente: marca "GRATIS" o "No"');
       var imp = v.tipo === 'regalo' ? 0 : Number(v.importe);
       if (isNaN(imp) || imp < 0) throw new Error('Importe no válido');
-      c.visitas.push({ fecha: v.fecha ? new Date(v.fecha + 'T12:00:00') : new Date(), horas: Number(v.horas), importe: imp, tipo: v.tipo, pagoExtra: Number(v.pagoExtra || 0), empleada: yo.nombre });
+      var pv = prepararVisita(v, Date.now(), tab().habs);
+      c.visitas.push({ id: 'v' + (++vid), fecha: pv.fecha, estado: pv.estado, habitacion: v.habitacion, horas: Number(v.horas), importe: imp, tipo: v.tipo, pagoExtra: Number(v.pagoExtra || 0), empleada: yo.nombre });
       return true;
     },
     api_listaBonos: function () { return C.map(function (c) { return res(c); }).filter(function (c) { return c.bono.totalVisitas > 0; })
@@ -89,6 +108,16 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
       var c = cli(id); (INC[id] = INC[id] || []).push({ fecha: f(new Date()), empleada: yo.nombre, texto: texto, etiquetas: (et || []).join(', '),
         foto: foto && foto.datos ? 'data:image/jpeg;base64,' + foto.datos : '' });
       (et || []).forEach(function (e) { if (c.etiquetas.indexOf(e) === -1) c.etiquetas.push(e); }); return true; },
+    api_tablero: function () { return tab(); },
+    api_llegada: function (t, id, hab, forzar) { var v = visita(id); if (v.estado !== 'reserva') throw new Error('Esa reserva ya no está pendiente');
+      var h = hab || v.habitacion, f = habFisica(h); if (!f) throw new Error('Elige el número de habitación');
+      var c = conflicto(tab(id).habs, f, v.horas, Date.now()); if (c && (c.duro || !forzar)) throw new Error(c.msg);
+      v.habitacion = h; v.estado = 'dentro'; v.fecha = new Date(); return tab(); },
+    api_salida: function (t, id) { var v = visita(id); v.estado = 'fuera'; v.salida = new Date(); v.limpiaHasta = new Date(Date.now() + MIN_LIMPIEZA * MI); return tab(); },
+    api_limpieza: function (t, id, m) { var v = visita(id), base = Math.max(Date.now(), v.limpiaHasta ? v.limpiaHasta.getTime() : 0);
+      v.limpiaHasta = new Date(m > 0 ? base + m * MI : Date.now()); return tab(); },
+    api_anularReserva: function (t, id) { visita(id).estado = 'anulada'; return tab(); },
+    api_guardarOrden: function (t, o) { dueña(); ORDEN = ordenValido(o); return ORDEN; },
     api_estadoCliente: function (t, id, est, mot) { dueña(); if (est !== 'normal' && !String(mot || '').trim()) throw new Error('Pon el motivo');
       var c = cli(id); c.estado = est; c.motivo = mot || ''; return true; }
   };
@@ -103,7 +132,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
 })();
 `;
 
-html = html.replace('<?!= JSON.stringify(TARIFAS) ?>', 'TARIFAS').replace('<?!= JSON.stringify(HABITACIONES) ?>', 'HABITACIONES')
+html = html.replace("<?!= [habFisica, conflicto, recomendar].map(String).join('\\n') ?>", '').replace('<?!= JSON.stringify(TARIFAS) ?>', 'TARIFAS').replace('<?!= JSON.stringify(HABITACIONES) ?>', 'HABITACIONES')
   .replace('<?!= JSON.stringify(ETIQUETAS) ?>', 'ETIQUETAS')
   .replace('<head>', '<head><title>Different Rooms (demo)</title>')
   .replace('<div id="vEntrar">', '<div style="background:#fff4d6;padding:8px;text-align:center;font-size:14px">DEMO: clientes inventados, lo que guardes se pierde al cerrar. Prueba 612345678 o "luis".</div><div id="vEntrar">')

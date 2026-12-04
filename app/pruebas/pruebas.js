@@ -131,4 +131,44 @@ t('buscador: por nº de cliente', () => {
   assert.strictEqual(L.buscarClientes(cs, '999', '').length, 0);
 });
 
+t('tablero: colores, recomendada y choques', () => {
+  const ahora = new Date(2026, 11, 4, 17, 0).getTime(), h = 36e5, m = 6e4;
+  const vs = [
+    { id: 'a', nombre: 'Ocupa4', fecha: ahora - 40 * m, horas: 2, habitacion: 'D4', estado: 'dentro' },
+    { id: 'b', nombre: 'Acaba7', fecha: ahora - 110 * m, horas: 2, habitacion: '7', estado: 'dentro' },
+    { id: 'c', nombre: 'Salio2', fecha: ahora - 2 * h, horas: 2, habitacion: '2', estado: 'fuera', salida: ahora - 5 * m, limpiaHasta: ahora + 10 * m },
+    { id: 'd', nombre: 'Reserva1', fecha: ahora + h, horas: 2, habitacion: 'D1', estado: 'reserva' },
+    { id: 'e', nombre: 'ResE', fecha: ahora + 3 * h, horas: 2, habitacion: 'E', estado: 'reserva' },
+    { id: 'f', nombre: 'Manana', fecha: ahora + 25 * h, horas: 2, habitacion: 'B', estado: 'reserva' },
+    { id: 'g', nombre: 'NoVino', fecha: ahora - h, horas: 2, habitacion: '5', estado: 'anulada' },
+    { id: 'i', nombre: 'Antiguo', fecha: ahora - 50 * h, horas: 2, habitacion: '6' }
+  ];
+  const t = L.tablero(vs, ahora);
+  const col = Object.fromEntries(t.habs.map(x => [x.hab, x.color]));
+  assert.deepStrictEqual(col, { 1: 'reservada', 2: 'limpieza', 3: 'libre', 4: 'ocupada', 5: 'libre', 6: 'libre', 7: 'acaba', B: 'libre' });
+  assert.deepStrictEqual(t.sinHab.map(x => x.nombre), ['ResE']);
+  assert.deepStrictEqual(t.futuras.map(x => x.nombre), ['Manana']);
+  assert.deepStrictEqual(t.hoy.map(x => x.nombre), ['Salio2', 'Acaba7', 'Ocupa4', 'Reserva1', 'ResE']);
+  // D: la 1 tiene reserva en 1 h (no caben 2 h), la 2 limpiando, la 4 ocupada → la 5
+  assert.strictEqual(L.recomendar(t.habs, 'D', 2, ahora), '5');
+  assert.strictEqual(L.recomendar(t.habs, 'D', 0.5, ahora), '1'); // 30 min + 15 limpieza caben antes de la reserva
+  assert.strictEqual(L.recomendar(t.habs, 'E', 2, ahora), '3');
+  assert.strictEqual(L.recomendar(t.habs, '7', 2, ahora), '');
+  // orden de los termos
+  assert.strictEqual(L.recomendar(L.tablero(vs, ahora, '6,5,4,3,2,1,7,B').habs, 'E', 2, ahora), '6');
+  assert.strictEqual(L.conflicto(t.habs, '4', 2, ahora).duro, true);
+  assert.strictEqual(L.conflicto(t.habs, '2', 2, ahora).duro, false);
+  assert.match(L.conflicto(t.habs, '1', 2, ahora).msg, /RESERVA a las 18:00/);
+  assert.strictEqual(L.conflicto(t.habs, '3', 2, ahora), null);
+  assert.strictEqual(L.habFisica('d4'), '4'); assert.strictEqual(L.habFisica('E'), ''); assert.strictEqual(L.habFisica('B'), 'B');
+  // las reservas no cuentan para el bono hasta que llegan
+  assert.strictEqual(L.estadoBono([{ tipo: 'promo', importe: 30, estado: 'reserva' }, { tipo: 'promo', importe: 30 }]).visitasBono, 1);
+  // prepararVisita
+  assert.throws(() => L.prepararVisita({ modo: 'ahora', habitacion: 'D', horas: 2 }, ahora, t.habs), /número de habitación/);
+  assert.throws(() => L.prepararVisita({ modo: 'ahora', habitacion: '2', horas: 2 }, ahora, t.habs), /limpiando/);
+  assert.strictEqual(L.prepararVisita({ modo: 'ahora', habitacion: '2', horas: 2, forzar: true }, ahora, t.habs).estado, 'dentro');
+  assert.strictEqual(L.prepararVisita({ modo: 'reserva', fecha: '2026-12-05', hora: '18:00' }, ahora, t.habs).estado, 'reserva');
+  assert.strictEqual(L.prepararVisita({ modo: 'reserva', fecha: '2026-12-01', hora: '18:00' }, ahora, t.habs).estado, 'fuera');
+});
+
 console.log('\nTODO BIEN: ' + ok + ' pruebas');
