@@ -2086,7 +2086,7 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
     b.fillStyle = '#fff'; b.beginPath(); b.arc(x, y, 24 * s, 0, 7); b.arc(x + 28 * s, y - 12 * s, 30 * s, 0, 7); b.arc(x + 58 * s, y, 22 * s, 0, 7); b.fill();
   }
   // edificios del paseo: balcones, toldos, depósitos y antenas
-  const bcol = ['#fffaf0', '#f6efe1', '#f2e2c4', '#ffe8d6', '#e9edf2', '#f7d9c4', '#fde2b8', '#e8d5c4'], awn = ['#e63946', '#1982c4', '#2a9d8f', '#f4a261'];
+  const bcol = ['#e9b872', '#f2c48d', '#e8a87c', '#f6e3c6', '#f3d9a4', '#dba06a', '#fbeedd', '#efc79a'], awn = ['#e63946', '#1982c4', '#2a9d8f', '#f4a261'];
   const block = (x, w, h, col, far) => {
     const y = 446 - h;
     b.beginPath(); b.rect(x, y, w, h); fs(col, far ? 1.5 : 2.5, b);
@@ -2107,6 +2107,10 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
   const row = (x0, x1, h0, h1, far) => { for (let x = x0; x < x1;) { const w = rnd(36, 62); block(x, w, rnd(h0, h1), pick(bcol), far); x += w + rnd(-3, 5); } };
   b.globalAlpha = .6; row(-20, 310, 110, 165, true); row(560, 740, 100, 150, true); b.globalAlpha = 1;
   row(-10, 300, 45, 105); row(580, 730, 40, 95);
+  block(610, 46, 175, '#f0c75e'); block(660, 40, 150, '#e9b04f');
+  const mini = (px, h) => { b.strokeStyle = '#7a5230'; b.lineWidth = 3; b.beginPath(); b.moveTo(px, 446); b.lineTo(px + 2, 446 - h); b.stroke(); for (let k = 0; k < 6; k++) { const an = -Math.PI + k * .63; b.strokeStyle = k % 2 ? '#2d7d1b' : '#3a9d23'; b.lineWidth = 3; b.beginPath(); b.moveTo(px + 2, 446 - h); b.quadraticCurveTo(px + 2 + Math.cos(an) * 9, 446 - h - 8, px + 2 + Math.cos(an) * 16, 446 - h + 6); b.stroke(); } };
+  for (let px = 8; px < 300; px += rnd(16, 24)) mini(px, rnd(30, 44));
+  b.beginPath(); b.rect(-2, 438, 304, 8); fs('#f8f8f4', 1.5, b);   // muro blanco del paseo
   // mar: azul profundo → turquesa en la orilla
   const sea = b.createLinearGradient(0, 446, 0, 660); sea.addColorStop(0, '#0b5f94'); sea.addColorStop(.45, '#1d9bc0'); sea.addColorStop(.8, '#4fc9cf'); sea.addColorStop(1, '#a6eadb');
   b.fillStyle = sea; b.fillRect(0, 446, W, 220);
@@ -2116,7 +2120,7 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
   // puerto: mástiles de los veleros detrás del dique de poniente, y su faro
   b.strokeStyle = 'rgba(60,60,60,.75)'; b.lineWidth = 1.5;
   for (let i = 0; i < 15; i++) { const mx = 330 + i * 16 + rnd(-4, 4), mh = rnd(26, 52); b.beginPath(); b.moveTo(mx, 446); b.lineTo(mx, 446 - mh); b.stroke(); b.fillStyle = pick(['#e63946', '#fff', '#1982c4']); b.fillRect(mx, 446 - mh, 6, 3); }
-  for (let x = 296; x < 596; x += 11) ell(x, 445 + rnd(-1, 1), 8, 6, 0, pick(['#9a9a9a', '#a8a39a', '#8f8f8f']), 1.8, b);
+  for (let x = 296; x < 600; x += 13) ell(x, 444 + rnd(-1, 1), 10, 7, rnd(-.3, .3), pick(['#cfc6b4', '#bdb39f', '#d9d1c0']), 1.8, b);
   b.beginPath(); b.rect(570, 394, 16, 50); fs('#fff', 2.5, b);
   for (const yy of [402, 420]) { b.beginPath(); b.rect(570, yy, 16, 8); fs('#e63946', 0, b); }
   b.beginPath(); b.rect(568, 385, 20, 10); fs('#ffd166', 2, b);
@@ -2129,19 +2133,24 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
   slab([[-10, 562], [110, 552], [205, 566], [262, 590], [244, 610], [150, 616], [-10, 620]], '#dcb874', '#a97c3f');
   slab([[-10, 618], [95, 610], [176, 622], [206, 640], [120, 650], [-10, 652]], '#d4ab62', '#9a6e35');
   for (const [x, y, rx, ry] of [[60, 590, 9, 4], [140, 595, 6, 3], [200, 596, 7, 3], [40, 632, 7, 3], [150, 634, 5, 2]]) ell(x, y, rx, ry, 0, '#b08848', 0, b);
-  // Las Columnas: monumento a las culturas del Mediterráneo, en la punta
-  const cy0 = 572;
-  b.beginPath(); b.rect(22, cy0 - 8, 200, 10); fs('#e8dfcf', 2.5, b);
-  for (let i = 0; i < 6; i++) {
-    const x = 32 + i * 36;
-    b.beginPath(); b.rect(x, cy0 - 72, 13, 64); fs('#f6f1e7', 2.5, b);
-    b.fillStyle = 'rgba(120,100,80,.2)'; b.fillRect(x + 9, cy0 - 71, 3, 62);
-    b.strokeStyle = 'rgba(120,100,80,.35)'; b.lineWidth = 1; b.beginPath(); b.moveTo(x + 4, cy0 - 70); b.lineTo(x + 4, cy0 - 10); b.stroke();
-    b.beginPath(); b.rect(x - 3, cy0 - 78, 19, 6); fs('#f6f1e7', 2, b);
-    b.beginPath(); b.rect(x - 3, cy0 - 12, 19, 5); fs('#f6f1e7', 2, b);
-  }
-  b.beginPath(); b.rect(18, cy0 - 92, 208, 14); fs('#f6f1e7', 2.5, b);
-  b.beginPath(); b.rect(12, cy0 - 100, 220, 8); fs('#ece4d4', 2.5, b);
+  // Las Columnas (monumento a las culturas del Mediterráneo): pilares de piedra sueltos sobre un círculo de césped con borde de rocas
+  b.beginPath(); b.ellipse(128, 566, 118, 20, 0, 0, 7); fs('#7cab4a', 2.5, b);
+  b.fillStyle = 'rgba(40,90,20,.25)'; for (let i = 0; i < 40; i++) b.fillRect(rnd(20, 236), rnd(552, 576), 3, 2);
+  for (let x = 12; x < 246; x += rnd(18, 26)) { b.beginPath(); rr(b, x, 572 + rnd(-2, 3), rnd(18, 26), rnd(14, 19), 6); fs(pick(['#d8c9a8', '#cbb894', '#e2d4b5']), 2, b); }
+  b.save(); b.globalAlpha = .9;   // arbolito de hojas rojizas
+  for (const [dx, dy, r] of [[0, 0, 22], [-16, 8, 16], [16, 6, 17], [0, -16, 15]]) circ(150 + dx, 528 + dy, r, '#9c4a2e', 0, b);
+  for (const [dx, dy] of [[-8, -4], [10, -10], [4, 10], [-14, 12]]) circ(150 + dx, 528 + dy, 6, '#c26a3d', 0, b);
+  b.restore(); poly([[150, 566], [150, 540]], 4, '#6b4423', b, 3);
+  const pilar = (x, top, w, k) => {
+    b.beginPath(); b.moveTo(x - w / 2, 566); b.lineTo(x - w / 2 + 1, top + 6); b.lineTo(x - w / 2 + 3, top); b.lineTo(x + w / 2 - 2, top + 2); b.lineTo(x + w / 2, top + 8); b.lineTo(x + w / 2 - 1, 566); b.closePath(); fs('#c9b48e', 2.5, b);
+    b.fillStyle = 'rgba(90,70,40,.25)'; b.fillRect(x + w * .18, top + 6, w * .3, 560 - top);
+    b.strokeStyle = 'rgba(90,70,40,.55)'; b.lineWidth = 1.5;
+    for (let y = top + 18; y < 556; y += k ? 16 : 24) { b.beginPath(); b.moveTo(x - w / 2 + 2, y); b.lineTo(x + w / 2 - 2, y + (k ? 2 : 0)); b.stroke(); }
+    if (k === 1) { circ(x, top + 40, w * .32, '#b59c72', 1.5, b); circ(x, top + 40, w * .14, '#8f7a52', 0, b); }
+    if (k === 2) { b.beginPath(); b.rect(x - w / 2 - 3, top - 6, w + 6, 8); fs('#c9b48e', 2, b); }
+  };
+  pilar(58, 432, 18, 1); pilar(102, 468, 15, 0); pilar(196, 446, 19, 2); pilar(228, 488, 13, 0);
+  poly([[244, 566], [244, 478]], 3, '#555', b, 3); b.beginPath(); b.rect(237, 470, 14, 8); fs('#ddd', 2, b);   // farola del paseo
   // bandera azul en su mástil
   poly([[272, 662], [272, 560]], 4, '#ddd', b, 4);
   b.beginPath(); b.moveTo(274, 562); b.quadraticCurveTo(292, 556, 308, 566); b.lineTo(308, 584); b.quadraticCurveTo(292, 574, 274, 580); b.closePath(); fs('#1d6fd1', 2, b);
