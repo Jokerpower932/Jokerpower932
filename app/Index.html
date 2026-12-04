@@ -5,59 +5,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --azul:#4a86e8; --rojo:#e53935; --verde:#b6d7a8; --lila:#d9d2e9; --gris:#f3f3f3; --borde:#ddd; --texto:#222; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: Arial, sans-serif; font-size:17px; color:var(--texto); background:#fff; }
-  header { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--gris); border-bottom:1px solid var(--borde); }
-  nav { display:flex; gap:4px; padding:6px; overflow-x:auto; border-bottom:1px solid var(--borde); }
-  nav button { flex:0 0 auto; }
-  main { padding:12px; max-width:900px; margin:0 auto; }
-  button { font-size:17px; padding:10px 14px; border:1px solid #bbb; border-radius:8px; background:#fff; cursor:pointer; }
-  button.prim { background:var(--azul); color:#fff; border-color:var(--azul); }
-  button.on { background:#333; color:#fff; }
-  input, select, textarea { font-size:18px; padding:10px; border:1px solid #bbb; border-radius:8px; width:100%; }
-  label { display:block; margin:10px 0 4px; font-weight:bold; font-size:15px; }
-  .fila2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  table { border-collapse:collapse; width:100%; font-size:15px; }
-  th, td { border:1px solid var(--borde); padding:6px; text-align:left; }
-  th { background:var(--gris); }
-  .scroll { overflow-x:auto; }
-  .res { border:1px solid var(--borde); border-radius:8px; padding:10px; margin:8px 0; cursor:pointer; }
-  .lila { background:var(--lila); } .verde { background:var(--verde); }
-  .prohibido { background:#ffd6d6; border-color:var(--rojo); }
-  .chip { display:inline-block; padding:2px 8px; border-radius:10px; font-size:13px; margin:2px; background:#eee; }
-  .chip.rojo { background:var(--rojo); color:#fff; } .chip.vip { background:#f1c232; } .chip.azul { background:#cfe2f3; }
-  .alerta { padding:12px; border-radius:8px; margin:8px 0; font-weight:bold; }
-  .alerta.roja { background:var(--rojo); color:#fff; font-size:20px; }
-  .alerta.verde { background:var(--verde); } .alerta.lila { background:var(--lila); } .alerta.amarilla { background:#fff2cc; }
+  :root { --marca:#4a2545; --marca2:#7b3f6e; --oro:#e0b04a; --fondo:#f4f1f6; --tarjeta:#fff; --texto:#2a2230; --suave:#7a6f80;
+          --borde:#e4dde8; --rojo:#d93636; --verde:#b6d7a8; --lila:#d9d2e9; --azul:#4a86e8; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Segoe UI", Roboto, Arial, sans-serif; font-size:17px; color:var(--texto); background:var(--fondo); }
+  header { position:sticky; top:0; z-index:5; display:flex; justify-content:space-between; align-items:center; padding:12px 16px;
+           background:linear-gradient(120deg, var(--marca), var(--marca2)); color:#fff; box-shadow:0 2px 10px #4a254540; }
+  header b { font-size:18px; } header b::before { content:"👤 "; }
+  header button { background:#ffffff26; color:#fff; border:0; padding:8px 12px; }
+  nav { position:fixed; bottom:0; left:0; right:0; z-index:5; display:flex; justify-content:space-around; background:#fff;
+        border-top:1px solid var(--borde); box-shadow:0 -2px 12px #0000000f; padding:4px 2px calc(4px + env(safe-area-inset-bottom)); overflow-x:auto; }
+  nav button { flex:1 1 0; min-width:0; border:0; background:none; font-size:11px; color:var(--suave); padding:6px 2px; border-radius:12px; white-space:nowrap; line-height:1.5; }
+  nav button .ic { display:block; font-size:22px; }
+  nav button.on { color:var(--marca); background:#4a25451a; font-weight:bold; }
+  main { padding:14px 14px 90px; max-width:900px; margin:0 auto; }
+  section { background:var(--tarjeta); border-radius:18px; padding:16px; box-shadow:0 2px 14px #4a25450f; }
+  button { font-size:17px; padding:11px 16px; border:1px solid var(--borde); border-radius:12px; background:#fff; color:var(--texto); cursor:pointer; }
+  button.prim { background:linear-gradient(120deg, var(--marca), var(--marca2)); color:#fff; border:0; font-weight:bold; box-shadow:0 3px 10px #4a254540; }
+  button:active { transform:scale(.98); }
+  label button { padding:2px 10px; font-size:15px; margin-left:6px; }
+  input, select, textarea { font-size:18px; padding:12px; border:1.5px solid var(--borde); border-radius:12px; width:100%; background:#fcfbfd; color:var(--texto); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--marca2); box-shadow:0 0 0 3px #7b3f6e26; background:#fff; }
+  label { display:block; margin:12px 0 5px; font-weight:600; font-size:14px; color:var(--suave); }
+  .fila2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  table { border-collapse:separate; border-spacing:0; width:100%; font-size:15px; }
+  th, td { border-bottom:1px solid var(--borde); padding:9px 8px; text-align:left; white-space:nowrap; }
+  th { background:#f8f5fa; color:var(--suave); font-size:13px; position:sticky; top:0; }
+  tbody tr { cursor:pointer; }
+  .scroll { overflow-x:auto; border:1px solid var(--borde); border-radius:12px; }
+  .res { border:1px solid var(--borde); border-left:6px solid var(--marca2); border-radius:14px; padding:12px 14px; margin:10px 0; cursor:pointer; background:#fff; box-shadow:0 1px 6px #0000000a; }
+  .res b { font-size:18px; }
+  .lila { background:var(--lila) !important; } .verde { background:var(--verde) !important; }
+  .res.lila { border-left-color:#8e7cc3; } .res.verde { border-left-color:#6aa84f; }
+  .prohibido { background:#ffe3e3 !important; border-left-color:var(--rojo) !important; }
+  .chip { display:inline-block; padding:3px 10px; border-radius:20px; font-size:13px; margin:3px 2px 0; background:#f0ebf3; color:var(--texto); }
+  .chip.rojo { background:var(--rojo); color:#fff; font-weight:bold; } .chip.vip { background:var(--oro); font-weight:bold; } .chip.azul { background:#d6e6fb; }
+  .alerta { padding:14px; border-radius:14px; margin:10px 0; font-weight:bold; }
+  .alerta.roja { background:var(--rojo); color:#fff; font-size:20px; box-shadow:0 4px 14px #d9363655; }
+  .alerta.verde { background:var(--verde); } .alerta.lila { background:var(--lila); } .alerta.amarilla { background:#fff4d6; }
   .oculto { display:none !important; }
-  #msg { position:fixed; bottom:10px; left:10px; right:10px; padding:12px; border-radius:8px; background:#333; color:#fff; text-align:center; }
-  .pin { letter-spacing:8px; text-align:center; font-size:26px; }
-  h2 { margin:8px 0; font-size:20px; }
+  #msg { position:fixed; bottom:80px; left:16px; right:16px; z-index:9; padding:14px; border-radius:14px; background:var(--marca); color:#fff; text-align:center; box-shadow:0 6px 20px #0004; }
+  .pin { letter-spacing:10px; text-align:center; font-size:28px; }
+  h2 { margin:18px 0 8px; font-size:19px; color:var(--marca); } section > h2:first-child { margin-top:0; }
+  #vEntrar { min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:20px;
+             background:linear-gradient(160deg, var(--marca), var(--marca2) 60%, #b5838d); }
+  .caja-entrar { background:#fff; border-radius:22px; padding:24px; max-width:380px; width:100%; margin:0 auto; box-shadow:0 10px 40px #0005; }
+  .logo { text-align:center; color:#fff; margin-bottom:18px; } .logo div { font-size:46px; } .logo b { font-size:24px; letter-spacing:1px; }
 </style>
 </head>
 <body>
 
 <!-- ENTRAR -->
-<div id="vEntrar" style="max-width:360px;margin:40px auto;padding:12px">
+<div id="vEntrar">
+  <div class="logo"><div>🗝️</div><b>Gestión</b></div>
+  <div class="caja-entrar">
   <h2>Entrar</h2>
   <label>¿Quién eres?</label>
   <select id="eNombre"></select>
   <label>PIN</label>
   <input id="ePin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
   <p><button class="prim" style="width:100%" onclick="entrar()">Entrar</button></p>
+  </div>
 </div>
 
 <!-- APP -->
 <div id="vApp" class="oculto">
   <header><b id="hUsuaria"></b><button onclick="salir()">Salir</button></header>
   <nav>
-    <button data-v="buscar" onclick="ver('buscar')">🔍 Buscar</button>
-    <button data-v="bonos" onclick="ver('bonos')">🎁 Bonos</button>
-    <button data-v="nuevo" onclick="nuevoCliente()">➕ Cliente</button>
-    <button data-v="stats" class="soloDueña" onclick="ver('stats')">📊 Mejores</button>
-    <button data-v="revisar" class="soloDueña" onclick="ver('revisar')">🧹 Revisar</button>
-    <button data-v="ajustes" class="soloDueña" onclick="ver('ajustes')">⚙️ Ajustes</button>
+    <button data-v="buscar" onclick="ver('buscar')"><span class="ic">🔍</span>Buscar</button>
+    <button data-v="bonos" onclick="ver('bonos')"><span class="ic">🎁</span>Bonos</button>
+    <button data-v="nuevo" onclick="nuevoCliente()"><span class="ic">➕</span>Cliente</button>
+    <button data-v="stats" class="soloDueña" onclick="ver('stats')"><span class="ic">📊</span>Mejores</button>
+    <button data-v="revisar" class="soloDueña" onclick="ver('revisar')"><span class="ic">🧹</span>Revisar</button>
+    <button data-v="ajustes" class="soloDueña" onclick="ver('ajustes')"><span class="ic">⚙️</span>Ajustes</button>
   </nav>
   <main>
     <div id="pinAviso" class="alerta amarilla oculto">Tu PIN es 0000. Cámbialo en ⚙️ Ajustes.</div>
@@ -165,7 +185,7 @@ var HABITACIONES = <?!= JSON.stringify(HABITACIONES) ?>;
 var ETIQUETAS = <?!= JSON.stringify(ETIQUETAS) ?>;
 var yo = null, fichaActual = null, bonosCache = [];
 // Como en la hoja: E cualquier estándar, D diván (1,2,4,5), C columpio (3,6), B básica, 7 premium
-var CODIGOS_HAB = [['E','E · cualquier estándar'],['D','D · con diván'],['C','C · con columpio'],['B','B · básica'],['7','7 · premium'],
+var CODIGOS_HAB = [['E','E (estándar)'],['D','D (diván)'],['C','C (columpio)'],['B','B (básica)'],['7','7 (premium)'],
   ['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6']];
 function tipoHab(c) { return c === 'B' ? 'Básica' : (c === '7' ? 'Premium' : 'Standard'); }
 /** Micrófono: dicta y lo escribe. Si el móvil no deja, usar el micro del teclado. */
