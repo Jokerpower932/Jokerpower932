@@ -75,3 +75,10 @@
 - Fotos/vídeos de incidencias: dentro de la app, en la ficha del cliente (hoy se pierden algunos)
 - Estadísticas solo para la dueña: clientes que más vienen y más gastan
 - Frase de privacidad que propone: "guardamos tu teléfono para tu bono y se borra al completar la promoción" -> choca con guardar incidencias/prohibidos/estadísticas. Avisado.
+
+## Archivo CLIENTES.xlsx recibido (anonimizado, copia en scratchpad, NO subir al repo)
+- Hojas: BONOS PRUEBA (~990 filas, 2005 visitas) y BONOS CANCELADOS PRUEBA
+- Columnas: NOMBRE, NUM TEL, 10x(FECHA, HORAS, IMPORTE), TOTAL HR, TOTAL IMP, MEDIA HR (=total/10), MEDIA IMP (=total/10), RESERVA GRATUITA (FECHA, HORAS, IMPORTE). CANCELADOS tiene además PAGO EXTRA (preguntar qué es)
+- Regalo = media de importe de las 10 visitas (TOTAL IMP/10)
+- Colores: lila D9D2E9 = 9 visitas | verde B6D7A8 = 10 visitas | amarillo FFE599 = descartar
+- Errores encontrados: 26 fechas escritas como texto sin año ("10-11"), 3 casillas de HORAS con una fecha, 1 vacía
