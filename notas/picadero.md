@@ -125,3 +125,6 @@
 - Etiquetas con mayúscula; "Otro" pide escribir qué
 - Botón 🎤 para dictar motivo/notas (Maribel todo por voz). Si el móvil no deja: micro del teclado
 - Pantalla Revisar era confusa -> reescrita. Ajustes: pulir más adelante
+- Dueña quiere ver TODAS las fechas de visita de un cliente y "cuándo vino la última vez" (solo ella). HECHO en ficha. Cuando exista la agenda, cada reserva se suma sola al historial
+- Sus archivos diarios antiguos (desde 2024) podrían importarse al historial más adelante (pega: teléfonos mal apuntados)
+- PARA FASE 2 (agenda): E/D/C = reserva futura sin habitación asignada; al llegar se pone el número (ej. D1, C3, C6). "4*" = el cliente quiere ESA habitación sí o sí

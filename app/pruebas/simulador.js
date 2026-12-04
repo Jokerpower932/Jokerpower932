@@ -179,3 +179,12 @@ t('datos de prueba (900 inventados) y lista de bonos', () => {
 });
 
 console.log('\nTODO BIEN: ' + ok + ' pruebas del servidor');
+// Historial solo para la dueña
+{
+  const d = ctx.api_entrar('Dueña', '0000'), e = ctx.api_entrar('Otra', '1234');
+  const id = ctx.api_listaBonos(d.token)[0].id;
+  assert.ok(ctx.api_cliente(d.token, id).visitas.length > 0 && ctx.api_cliente(d.token, id).ultimaVisita);
+  assert.strictEqual(ctx.api_cliente(e.token, id).visitas.length, 0);
+  assert.strictEqual(ctx.api_cliente(e.token, id).ultimaVisita, undefined);
+  console.log('✔ historial y última visita solo para la dueña');
+}

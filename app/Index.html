@@ -108,8 +108,8 @@
       </div>
       <p><button class="prim" style="width:100%" onclick="guardarCliente()">Guardar datos</button></p>
 
-      <h2>Historial</h2>
-      <div class="scroll"><table><thead><tr><th>Fecha</th><th>Horas</th><th>€</th><th>Tipo</th><th>Quién</th></tr></thead><tbody id="fVisitas"></tbody></table></div>
+      <h2 class="soloDueña">Todas sus visitas (solo tú lo ves)</h2>
+      <div class="scroll soloDueña"><table><thead><tr><th>Fecha</th><th>Horas</th><th>€</th><th>Tipo</th><th>Quién</th></tr></thead><tbody id="fVisitas"></tbody></table></div>
     </section>
 
     <!-- BONOS -->
@@ -293,7 +293,8 @@ function pintarFicha() {
   $('fAvisos').innerHTML = a;
   $('fTitulo').textContent = c.id ? c.nombre : 'Cliente nuevo';
   $('fDatos').innerHTML = c.id ? (chips(c) + '<p>Alta: ' + esc(c.fechaAlta) + ' · Visitas totales: ' + c.bono.totalVisitas +
-    ' · Vueltas completas: ' + c.bono.ciclosCompletados + '</p>') : '';
+    ' · Vueltas completas: ' + c.bono.ciclosCompletados + '</p>' +
+    (c.ultimaVisita ? '<div class="alerta amarilla">Última visita: ' + esc(c.ultimaVisita) + ' (hace ' + c.diasDesdeUltima + ' días)</div>' : '')) : '';
   $('cNombre').value = c.nombre || ''; $('cAlias').value = c.alias || '';
   $('cTels').value = (c.telefonos || []).join(', '); $('cNotas').value = c.notas || '';
   $('cVip').checked = !!c.vip; $('cEstado').value = c.estado || 'normal'; $('cMotivo').value = c.motivo || '';

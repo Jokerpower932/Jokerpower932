@@ -135,6 +135,11 @@ function resumen_(c, conVisitas) {
   };
   e.fechas = (e.fechas || []).map(function (f) { return f ? Utilities.formatDate(new Date(f), 'Europe/Madrid', 'dd/MM/yy') : '?'; });
   if (conVisitas) {
+    var ult = c.visitas.filter(function (v) { return v.fecha; }).slice(-1)[0];
+    if (ult) {
+      r.ultimaVisita = Utilities.formatDate(new Date(ult.fecha), 'Europe/Madrid', 'dd/MM/yyyy');
+      r.diasDesdeUltima = Math.floor((new Date() - new Date(ult.fecha)) / 86400000);
+    }
     r.visitas = c.visitas.map(function (v) {
       return { fecha: v.fecha ? Utilities.formatDate(new Date(v.fecha), 'Europe/Madrid', 'dd/MM/yyyy') : '?',
         horas: v.horas, importe: v.importe, tipo: v.tipo, pagoExtra: v.pagoExtra, habitacion: v.habitacion,
@@ -158,10 +163,12 @@ function api_buscar(token, telefono, nombre) {
 }
 
 function api_cliente(token, id) {
-  sesion_(token);
+  var s = sesion_(token);
   var c = clientesConVisitas_().filter(function (x) { return String(x.id) === String(id); })[0];
   if (!c) throw new Error('No existe ese cliente');
-  return resumen_(c, true);
+  var r = resumen_(c, s.rol === 'dueña'); // el historial con fechas: solo la dueña
+  if (s.rol !== 'dueña') r.visitas = [];
+  return r;
 }
 
 function api_guardarCliente(token, datos) {
