@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --azul:#4a86e8; --rojo:#e53935; --verde:#b6d7a8; --lila:#d9d2e9; --gris:#f3f3f3; --borde:#ddd; --texto:#222; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, sans-serif; font-size:17px; color:var(--texto); background:#fff; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--gris); border-bottom:1px solid var(--borde); }
+  nav { display:flex; gap:4px; padding:6px; overflow-x:auto; border-bottom:1px solid var(--borde); }
+  nav button { flex:0 0 auto; }
+  main { padding:12px; max-width:900px; margin:0 auto; }
+  button { font-size:17px; padding:10px 14px; border:1px solid #bbb; border-radius:8px; background:#fff; cursor:pointer; }
+  button.prim { background:var(--azul); color:#fff; border-color:var(--azul); }
+  button.on { background:#333; color:#fff; }
+  input, select, textarea { font-size:18px; padding:10px; border:1px solid #bbb; border-radius:8px; width:100%; }
+  label { display:block; margin:10px 0 4px; font-weight:bold; font-size:15px; }
+  .fila2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  th, td { border:1px solid var(--borde); padding:6px; text-align:left; }
+  th { background:var(--gris); }
+  .scroll { overflow-x:auto; }
+  .res { border:1px solid var(--borde); border-radius:8px; padding:10px; margin:8px 0; cursor:pointer; }
+  .lila { background:var(--lila); } .verde { background:var(--verde); }
+  .prohibido { background:#ffd6d6; border-color:var(--rojo); }
+  .chip { display:inline-block; padding:2px 8px; border-radius:10px; font-size:13px; margin:2px; background:#eee; }
+  .chip.rojo { background:var(--rojo); color:#fff; } .chip.vip { background:#f1c232; } .chip.azul { background:#cfe2f3; }
+  .alerta { padding:12px; border-radius:8px; margin:8px 0; font-weight:bold; }
+  .alerta.roja { background:var(--rojo); color:#fff; font-size:20px; }
+  .alerta.verde { background:var(--verde); } .alerta.lila { background:var(--lila); } .alerta.amarilla { background:#fff2cc; }
+  .oculto { display:none !important; }
+  #msg { position:fixed; bottom:10px; left:10px; right:10px; padding:12px; border-radius:8px; background:#333; color:#fff; text-align:center; }
+  .pin { letter-spacing:8px; text-align:center; font-size:26px; }
+  h2 { margin:8px 0; font-size:20px; }
+</style>
+</head>
+<body>
+
+<!-- ENTRAR -->
+<div id="vEntrar" style="max-width:360px;margin:40px auto;padding:12px">
+  <h2>Entrar</h2>
+  <label>¿Quién eres?</label>
+  <select id="eNombre"></select>
+  <label>PIN</label>
+  <input id="ePin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+  <p><button class="prim" style="width:100%" onclick="entrar()">Entrar</button></p>
+</div>
+
+<!-- APP -->
+<div id="vApp" class="oculto">
+  <header><b id="hUsuaria"></b><button onclick="salir()">Salir</button></header>
+  <nav>
+    <button data-v="buscar" onclick="ver('buscar')">🔍 Buscar</button>
+    <button data-v="bonos" onclick="ver('bonos')">🎁 Bonos</button>
+    <button data-v="nuevo" onclick="nuevoCliente()">➕ Cliente</button>
+    <button data-v="stats" class="soloDueña" onclick="ver('stats')">📊 Mejores</button>
+    <button data-v="revisar" class="soloDueña" onclick="ver('revisar')">🧹 Revisar</button>
+    <button data-v="ajustes" class="soloDueña" onclick="ver('ajustes')">⚙️ Ajustes</button>
+  </nav>
+  <main>
+    <div id="pinAviso" class="alerta amarilla oculto">Tu PIN es 0000. Cámbialo en ⚙️ Ajustes.</div>
+
+    <!-- BUSCAR -->
+    <section id="sBuscar">
+      <div class="fila2">
+        <div><label>Teléfono</label><input id="bTel" inputmode="tel" autocomplete="off"></div>
+        <div><label>Nombre o apodo</label><input id="bNom" autocomplete="off"></div>
+      </div>
+      <p><button class="prim" style="width:100%" onclick="buscar()">Buscar</button></p>
+      <div id="bRes"></div>
+    </section>
+
+    <!-- FICHA -->
+    <section id="sFicha" class="oculto">
+      <div id="fAvisos"></div>
+      <h2 id="fTitulo"></h2>
+      <div id="fDatos"></div>
+
+      <h2>Nueva visita</h2>
+      <div class="fila2">
+        <div><label>Habitación</label><select id="vHab" onchange="ponerPrecio()"></select></div>
+        <div><label>Horas</label><select id="vHoras" onchange="ponerPrecio()"></select></div>
+        <div><label>Importe €</label><input id="vImporte" inputmode="decimal"></div>
+        <div><label>Fecha</label><input id="vFecha" type="date"></div>
+      </div>
+      <label>Bono</label>
+      <select id="vTipo" onchange="ponerPrecio()">
+        <option value="promo">Cuenta para el bono</option>
+        <option value="sinpromo">No quiere la promo</option>
+        <option value="regalo">Usa el REGALO</option>
+      </select>
+      <div id="vExtraCaja" class="oculto"><label>Pago extra € (si se queda más horas que el regalo)</label><input id="vExtra" inputmode="decimal" value="0"></div>
+      <p><button class="prim" style="width:100%" onclick="guardarVisita()">Guardar visita</button></p>
+
+      <h2>Datos del cliente</h2>
+      <label>Nombre</label><input id="cNombre">
+      <label>Apodos / otros nombres</label><input id="cAlias">
+      <label>Teléfonos (separados por coma)</label><input id="cTels" inputmode="tel">
+      <label>Notas</label><textarea id="cNotas" rows="2"></textarea>
+      <div class="soloDueña">
+        <label><input type="checkbox" id="cVip" style="width:auto"> VIP (puede pagar aquí, sin adelantar)</label>
+        <label>Estado</label>
+        <select id="cEstado"><option value="normal">Normal</option><option value="prohibido">⛔ PROHIBIDO</option><option value="rehabilitado">Rehabilitado</option></select>
+        <label>Etiquetas</label><div id="cEtiquetas"></div>
+        <label>Motivo (qué pasó y cuándo)</label><textarea id="cMotivo" rows="2"></textarea>
+      </div>
+      <p><button class="prim" style="width:100%" onclick="guardarCliente()">Guardar datos</button></p>
+
+      <h2>Historial</h2>
+      <div class="scroll"><table><thead><tr><th>Fecha</th><th>Horas</th><th>€</th><th>Tipo</th><th>Quién</th></tr></thead><tbody id="fVisitas"></tbody></table></div>
+    </section>
+
+    <!-- BONOS -->
+    <section id="sBonos" class="oculto">
+      <input id="bonosFiltro" placeholder="Filtrar por nombre o teléfono" oninput="pintarBonos()">
+      <p>Lila = 9 visitas · Verde = la próxima es GRATIS</p>
+      <div class="scroll"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Visitas</th><th>Regalo</th><th>Vueltas</th></tr></thead><tbody id="bonosTabla"></tbody></table></div>
+    </section>
+
+    <!-- MEJORES CLIENTES -->
+    <section id="sStats" class="oculto">
+      <h2>Los 30 que más vienen</h2>
+      <div class="scroll"><table><thead><tr><th>Nombre</th><th>Visitas</th><th>Gastado</th><th>Vueltas</th></tr></thead><tbody id="statsTabla"></tbody></table></div>
+    </section>
+
+    <!-- REVISAR -->
+    <section id="sRevisar" class="oculto">
+      <h2>¿Son el mismo cliente?</h2>
+      <p>La app NO junta clientes sola. Tú decides.</p>
+      <div id="dupLista"></div>
+      <h2>Importar la hoja BONOS de verdad</h2>
+      <p>Pega el enlace de tu hoja de Google. Los datos no salen de tu cuenta.</p>
+      <input id="impEnlace" placeholder="https://docs.google.com/spreadsheets/...">
+      <p><button onclick="importar()">Importar</button></p>
+      <div id="impRes"></div>
+      <h2>Pruebas</h2>
+      <p><button onclick="datosPrueba()">Meter 900 clientes inventados</button></p>
+      <p><button onclick="vaciar()">Borrar todos los clientes y visitas</button></p>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="sAjustes" class="oculto">
+      <h2>Usuarias</h2>
+      <div class="scroll"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Activa</th></tr></thead><tbody id="usuTabla"></tbody></table></div>
+      <h2>Añadir o cambiar</h2>
+      <label>Nombre</label><input id="uNombre">
+      <label>PIN nuevo (4-6 números; vacío = no cambiar)</label><input id="uPin" class="pin" inputmode="numeric" maxlength="6">
+      <label>Rol</label><select id="uRol"><option value="empleada">Empleada</option><option value="dueña">Dueña</option></select>
+      <label><input type="checkbox" id="uActiva" checked style="width:auto"> Activa</label>
+      <p><button class="prim" onclick="guardarUsuaria()">Guardar</button></p>
+    </section>
+  </main>
+</div>
+<div id="msg" class="oculto"></div>
+
+<script>
+var TARIFAS = <?!= JSON.stringify(TARIFAS) ?>;
+var HABITACIONES = <?!= JSON.stringify(HABITACIONES) ?>;
+var ETIQUETAS = <?!= JSON.stringify(ETIQUETAS) ?>;
+var yo = null, fichaActual = null, bonosCache = [];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function aviso(t) { var m = $('msg'); m.textContent = t; m.classList.remove('oculto'); clearTimeout(m._t); m._t = setTimeout(function () { m.classList.add('oculto'); }, 3500); }
+
+/** Llama al servidor. Si la sesión caduca, vuelve a la pantalla de entrar. */
+function api(fn, args, ok) {
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+    var t = (e && e.message) || String(e);
+    if (t.indexOf('SESION_CADUCADA') !== -1) { salir(); aviso('Vuelve a entrar'); return; }
+    aviso('⚠️ ' + t);
+  });
+  r[fn].apply(r, [yo && yo.token].concat(args || []));
+}
+
+/* ---- Entrar ---- */
+google.script.run.withSuccessHandler(function (ns) {
+  $('eNombre').innerHTML = ns.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+  try { var ult = localStorage.getItem('ultimaUsuaria'); if (ult) $('eNombre').value = ult; } catch (e) {}
+}).api_nombresUsuarias();
+try { var guardada = JSON.parse(sessionStorage.getItem('sesion') || 'null'); if (guardada) arrancar(guardada); } catch (e) {}
+$('ePin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
+
+function entrar() {
+  google.script.run.withSuccessHandler(function (s) {
+    try { localStorage.setItem('ultimaUsuaria', s.nombre); sessionStorage.setItem('sesion', JSON.stringify(s)); } catch (e) {}
+    $('ePin').value = '';
+    arrancar(s);
+  }).withFailureHandler(function (e) { aviso('⚠️ ' + e.message); $('ePin').value = ''; })
+    .api_entrar($('eNombre').value, $('ePin').value);
+}
+function arrancar(s) {
+  yo = s;
+  $('hUsuaria').textContent = s.nombre;
+  $('vEntrar').classList.add('oculto'); $('vApp').classList.remove('oculto');
+  document.querySelectorAll('.soloDueña').forEach(function (x) { x.classList.toggle('oculto', s.rol !== 'dueña'); });
+  $('pinAviso').classList.toggle('oculto', !s.pinPorDefecto);
+  ver('buscar');
+}
+function salir() {
+  yo = null; try { sessionStorage.removeItem('sesion'); } catch (e) {}
+  $('vApp').classList.add('oculto'); $('vEntrar').classList.remove('oculto');
+}
+
+/* ---- Pantallas ---- */
+function ver(v) {
+  ['buscar', 'ficha', 'bonos', 'stats', 'revisar', 'ajustes'].forEach(function (x) {
+    $('s' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('oculto', x !== v);
+  });
+  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+  if (v === 'buscar') $('bTel').focus();
+  if (v === 'bonos') api('api_listaBonos', [], function (l) { bonosCache = l; pintarBonos(); });
+  if (v === 'stats') api('api_estadisticas', [], pintarStats);
+  if (v === 'revisar') api('api_duplicados', [], pintarDuplicados);
+  if (v === 'ajustes') api('api_usuarias', [], pintarUsuarias);
+}
+
+/* ---- Buscar ---- */
+$('bTel').addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
+// Formulario tipo Access: al llegar a 9 números busca solo, sin pulsar nada
+$('bTel').addEventListener('input', function () {
+  clearTimeout(this._t);
+  if (this.value.replace(/\D/g, '').length >= 9) this._t = setTimeout(buscar, 400);
+});
+$('bNom').addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
+function buscar() {
+  var tel = $('bTel').value, nom = $('bNom').value;
+  if (!tel.replace(/\D/g, '') && !nom.trim()) return aviso('Escribe un teléfono o un nombre');
+  $('bRes').innerHTML = 'Buscando…';
+  api('api_buscar', [tel, nom], function (rs) {
+    if (!rs.length) {
+      $('bRes').innerHTML = '<div class="alerta amarilla">No hay nadie parecido. ¿Cliente nuevo?</div>' +
+        '<button class="prim" onclick="nuevoCliente()">➕ Crear cliente nuevo</button>';
+      return;
+    }
+    $('bRes').innerHTML = rs.map(function (c) {
+      var cls = c.estado === 'prohibido' ? 'prohibido' : c.bono.color;
+      var exact = c.fallos === 0 ? '<span class="chip azul">MISMO NÚMERO</span>' :
+        (c.fallos ? '<span class="chip">parecido (' + c.fallos + ' fallo' + (c.fallos > 1 ? 's' : '') + ')</span>' : '');
+      return '<div class="res ' + cls + '" onclick="abrir(\'' + esc(c.id) + '\')"><b>' + esc(c.nombre) + '</b> ' +
+        (c.alias ? '<small>(' + esc(c.alias) + ')</small> ' : '') + '<br>' + esc(c.telefonoEncontrado) + ' ' + exact +
+        chips(c) + '</div>';
+    }).join('');
+  });
+}
+function chips(c) {
+  var h = '';
+  if (c.estado === 'prohibido') h += '<span class="chip rojo">⛔ PROHIBIDO</span>';
+  if (c.estado === 'rehabilitado') h += '<span class="chip">rehabilitado</span>';
+  if (c.vip) h += '<span class="chip vip">VIP</span>';
+  (c.etiquetas || []).forEach(function (e) { h += '<span class="chip">' + esc(e) + '</span>'; });
+  h += '<span class="chip">bono ' + c.bono.visitasBono + '/10</span>';
+  return h;
+}
+
+/* ---- Ficha ---- */
+function nuevoCliente() {
+  fichaActual = { id: '', nombre: $('bNom').value, alias: '', telefonos: $('bTel').value ? [$('bTel').value] : [],
+    vip: false, estado: 'normal', etiquetas: [], motivo: '', notas: '', visitas: [], bono: null };
+  pintarFicha();
+  ver('ficha');
+}
+function abrir(id) { api('api_cliente', [id], function (c) { fichaActual = c; pintarFicha(); ver('ficha'); }); }
+
+function pintarFicha() {
+  var c = fichaActual, a = '';
+  if (c.estado === 'prohibido') a += '<div class="alerta roja">⛔ NO PUEDE ENTRAR. Consultar con la dueña.<br><small>' + esc(c.motivo) + '</small></div>';
+  if (c.estado === 'rehabilitado') a += '<div class="alerta amarilla">Rehabilitado. Antes: ' + esc(c.motivo) + '</div>';
+  if ((c.etiquetas || []).indexOf('remolón') !== -1) a += '<div class="alerta amarilla">⏰ REMOLÓN: avisar bien de la hora de salida</div>';
+  if (c.bono && c.bono.regaloPendiente) a += '<div class="alerta verde">🎁 ¡HOY ES GRATIS! Regalo de ' + c.bono.valorRegalo + ' € (' + c.bono.horasRegalo + ' h de media)</div>';
+  else if (c.bono && c.bono.color === 'lila') a += '<div class="alerta lila">Lleva 9 visitas: la próxima completa el bono</div>';
+  $('fAvisos').innerHTML = a;
+  $('fTitulo').textContent = c.id ? c.nombre : 'Cliente nuevo';
+  $('fDatos').innerHTML = c.id ? (chips(c) + '<p>Alta: ' + esc(c.fechaAlta) + ' · Visitas totales: ' + c.bono.totalVisitas +
+    ' · Vueltas completas: ' + c.bono.ciclosCompletados + '</p>') : '';
+  $('cNombre').value = c.nombre || ''; $('cAlias').value = c.alias || '';
+  $('cTels').value = (c.telefonos || []).join(', '); $('cNotas').value = c.notas || '';
+  $('cVip').checked = !!c.vip; $('cEstado').value = c.estado || 'normal'; $('cMotivo').value = c.motivo || '';
+  $('cEtiquetas').innerHTML = ETIQUETAS.map(function (e) {
+    return '<label style="display:inline-block;font-weight:normal;margin-right:10px"><input type="checkbox" style="width:auto" value="' + esc(e) + '"' +
+      ((c.etiquetas || []).indexOf(e) !== -1 ? ' checked' : '') + '> ' + esc(e) + '</label>';
+  }).join('');
+  $('fVisitas').innerHTML = (c.visitas || []).map(function (v) {
+    var t = { promo: 'bono', sinpromo: 'sin promo', regalo: '🎁 regalo' }[v.tipo] || v.tipo;
+    return '<tr' + (v.tipo === 'sinpromo' ? ' style="color:#c27ba0"' : '') + '><td>' + esc(v.fecha) + '</td><td>' + esc(v.horas) + '</td><td>' + esc(v.importe) +
+      (Number(v.pagoExtra) ? ' +' + esc(v.pagoExtra) : '') + '</td><td>' + t + '</td><td>' + esc(v.empleada) + '</td></tr>';
+  }).join('');
+  // Formulario de visita
+  $('vHab').innerHTML = Object.keys(HABITACIONES).map(function (h) { return '<option value="' + h + '">' + h + ' · ' + HABITACIONES[h] + '</option>'; }).join('');
+  $('vHab').value = '1';
+  $('vHoras').innerHTML = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return '<option value="' + h + '">' + String(h).replace('.', ',') + ' h</option>'; }).join('');
+  $('vHoras').value = '2';
+  $('vFecha').value = new Date().toISOString().slice(0, 10);
+  $('vTipo').value = c.bono && c.bono.regaloPendiente ? 'regalo' : 'promo';
+  $('vExtra').value = 0;
+  var sinGuardar = !c.id;
+  ['vHab', 'vHoras', 'vImporte', 'vFecha', 'vTipo'].forEach(function (i) { $(i).disabled = sinGuardar; });
+  ponerPrecio();
+}
+function ponerPrecio() {
+  var tipo = $('vTipo').value;
+  $('vExtraCaja').classList.toggle('oculto', tipo !== 'regalo');
+  var p = TARIFAS[HABITACIONES[$('vHab').value]][$('vHoras').value];
+  $('vImporte').value = tipo === 'regalo' ? 0 : (p == null ? '' : p);
+  $('vImporte').disabled = tipo === 'regalo' || !fichaActual.id;
+}
+function guardarVisita() {
+  if (!fichaActual.id) return aviso('Primero guarda los datos del cliente');
+  var v = { habitacion: $('vHab').value, horas: $('vHoras').value, importe: $('vImporte').value,
+    fecha: $('vFecha').value, tipo: $('vTipo').value, pagoExtra: $('vExtra').value };
+  api('api_agregarVisita', [fichaActual.id, v], function () { aviso('✅ Visita guardada'); abrir(fichaActual.id); });
+}
+function guardarCliente() {
+  var d = { id: fichaActual.id, nombre: $('cNombre').value, alias: $('cAlias').value, telefonos: $('cTels').value,
+    notas: $('cNotas').value, vip: $('cVip').checked, estado: $('cEstado').value, motivo: $('cMotivo').value,
+    etiquetas: Array.prototype.map.call(document.querySelectorAll('#cEtiquetas input:checked'), function (x) { return x.value; }) };
+  if (d.estado === 'prohibido' && !d.motivo.trim()) return aviso('Pon el motivo de la prohibición');
+  api('api_guardarCliente', [d], function (id) { aviso('✅ Guardado'); abrir(id); });
+}
+
+/* ---- Bonos ---- */
+function pintarBonos() {
+  var f = $('bonosFiltro').value.toLowerCase();
+  var l = bonosCache.filter(function (c) {
+    return !f || (c.nombre + ' ' + c.alias + ' ' + c.telefonos.join(' ')).toLowerCase().indexOf(f) !== -1;
+  }).slice(0, 300);
+  $('bonosTabla').innerHTML = l.map(function (c) {
+    return '<tr class="' + (c.estado === 'prohibido' ? 'prohibido' : c.bono.color) + '" onclick="abrir(\'' + esc(c.id) + '\')"><td>' + esc(c.nombre) +
+      '</td><td>' + esc(c.telefonos[0] || '') + '</td><td>' + c.bono.visitasBono + '/10</td><td>' +
+      (c.bono.regaloPendiente ? c.bono.valorRegalo + ' €' : '') + '</td><td>' + c.bono.ciclosCompletados + '</td></tr>';
+  }).join('');
+}
+
+/* ---- Solo dueña ---- */
+function pintarStats(l) {
+  $('statsTabla').innerHTML = l.map(function (c) {
+    return '<tr onclick="abrir(\'' + esc(c.id) + '\')"><td>' + esc(c.nombre) + '</td><td>' + c.bono.totalVisitas + '</td><td>' +
+      c.bono.totalGastado + ' €</td><td>' + c.bono.ciclosCompletados + '</td></tr>';
+  }).join('');
+}
+function pintarDuplicados(l) {
+  if (!l.length) { $('dupLista').innerHTML = '<p>✅ No hay parecidos.</p>'; return; }
+  $('dupLista').innerHTML = l.map(function (p) {
+    return '<div class="res" style="cursor:default"><small>' + esc(p.motivo) + '</small><br><b>A:</b> ' + esc(p.a.nombre) + ' · ' + esc(p.a.telefonos.join(', ')) +
+      ' (' + p.a.bono.totalVisitas + ' visitas)<br><b>B:</b> ' + esc(p.b.nombre) + ' · ' + esc(p.b.telefonos.join(', ')) + ' (' + p.b.bono.totalVisitas +
+      ' visitas)<br><button onclick="fusionar(\'' + esc(p.a.id) + '\',\'' + esc(p.b.id) + '\')">Son el mismo: juntar B en A</button></div>';
+  }).join('');
+}
+function fusionar(a, b) {
+  if (!confirm('¿Seguro que son la misma persona? Se juntan teléfonos y visitas.')) return;
+  api('api_fusionar', [a, b], function () { aviso('✅ Juntados'); ver('revisar'); });
+}
+function importar() {
+  if (!confirm('¿Importar ahora? Tarda un poco.')) return;
+  $('impRes').innerHTML = 'Importando…';
+  api('api_importar', [$('impEnlace').value], function (r) {
+    $('impRes').innerHTML = '<div class="alerta verde">✅ ' + r.clientes + ' clientes y ' + r.visitas + ' visitas. ' + r.duplicados +
+      ' posibles repetidos para revisar.</div><p>' + r.totalAvisos + ' avisos (lista completa en la pestaña AVISOS_IMPORTACION):</p><ul>' +
+      r.avisos.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
+  });
+}
+function datosPrueba() { api('api_datosPrueba', [], function (t) { aviso('✅ ' + t); }); }
+function vaciar() {
+  var c = prompt('Esto borra TODOS los clientes y visitas. Escribe BORRAR:');
+  if (c) api('api_vaciar', [c], function () { aviso('✅ Vaciado'); });
+}
+function pintarUsuarias(l) {
+  $('usuTabla').innerHTML = l.map(function (u) {
+    return '<tr onclick="$(\'uNombre\').value=\'' + esc(u.nombre) + '\';$(\'uRol\').value=\'' + esc(u.rol) + '\';$(\'uActiva\').checked=' + u.activo + '"><td>' +
+      esc(u.nombre) + '</td><td>' + esc(u.rol) + '</td><td>' + (u.activo ? 'sí' : 'no') + '</td></tr>';
+  }).join('');
+}
+function guardarUsuaria() {
+  api('api_guardarUsuaria', [$('uNombre').value, $('uPin').value, $('uRol').value, $('uActiva').checked], function () {
+    aviso('✅ Guardada'); $('uPin').value = ''; ver('ajustes');
+  });
+}
+</script>
+</body>
+</html>
