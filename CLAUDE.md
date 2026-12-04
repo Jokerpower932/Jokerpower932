@@ -7,7 +7,8 @@
 - Más contexto del proyecto en `NOTAS.md`.
 
 ## Guardar el trabajo (IMPORTANTE)
-- El 22-11-2026 el contenedor se reinició y se perdió TODO porque GitHub da 403 y nunca se subió nada.
+- El 22-11-2026 el contenedor se reinició y se perdió TODO porque GitHub daba 403 y nunca se subió nada.
+- Desde el 04-12-2026 GitHub YA FUNCIONA (Claude GitHub App instalada): hacer commit + push después de cada cambio importante (`git push -u origin <rama>`).
 - Copia de seguridad: Google Drive, carpeta "Jada Vintage - copias" (id 1QYVTl74vVKGDwYUwlzMU7z5MdY5zsQbd). Límite ~3 MB por envío: subir en trozos pequeños.
 - Al acabar cada vídeo: mandar el .mp4 al usuario para que lo descargue.
 
