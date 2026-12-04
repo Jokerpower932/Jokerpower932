@@ -32,8 +32,8 @@ function crearExtras(TL, scene, deco, PJ, $) {
     const th = LE.ini + (LE.estampida.impacto ?? (LE.fin - LE.ini + 0.12)), v = 4.6;
     const jx = gatoIni.x, jz = gatoIni.z; let caballosN = 0, lamas = [];
     const caballos = [{ z: jz, off: 0, juan: true }, { z: jz - 0.95, off: -0.6 }, { z: jz - 0.95, off: 0.55 }, { z: jz + 0.62, off: 1.0 }, { z: jz - 0.45, off: 1.45 }, { z: jz - 1.35, off: -0.95 }].map(c => {
-      const h = crearCaballo(true); h.g.rotation.y = Math.PI; h.g.visible = false; scene.add(h.g);
-      const tinte = [0xffffff, 0x5a4a44, 0xd8d0c8, 0x9a7a66][caballosN++ % 4]; h.g.traverse(o => { if (o.isMesh && o.material && o.material.vertexColors) o.material.color.setHex(tinte); });
+      const pel = ["castano", "negro", "blanco", "palomino", "alazan", "tordo"][caballosN++ % 6];
+      const h = crearCaballo(!!c.juan, pel); h.g.rotation.y = Math.PI; h.g.visible = false; scene.add(h.g);   // solo el de Juan lleva montura
       return { ...c, h };
     });
     const cj = caballos[0];
@@ -61,7 +61,11 @@ function crearExtras(TL, scene, deco, PJ, $) {
 
   function actualizar3D(t) {
     if (!est) return;
-    const { th, v } = est, dt = t - th;
+    const { th, v } = est, imp = impacto(t);
+    const dt = imp ? 0.1 + (t - th) * 0.12 : t - th;            // durante el "fotograma de impacto" el tiempo casi se para
+    deco.g.visible = !imp;
+    scene.background = imp ? null : FONDO; $("fondoImpacto").style.display = imp ? "block" : "none";
+    if (imp) $("fondoImpacto").innerHTML = fondoImpacto(t - th);
     PJ.chico.g.visible = t >= est.inicio;
     est.caballos.forEach((c, i) => {
       const hx = est.jx + 1.25 - v * (t - th) + c.off * v;
@@ -78,12 +82,24 @@ function crearExtras(TL, scene, deco, PJ, $) {
       q.l.rotation.set(Math.sin(q.i) * 2.5 * a, Math.cos(q.i) * 1.2 * a, (q.i % 2 ? 1 : -1) * 2.2 * a);
     });
     if (dt > 0) {
-      // Jada sale volando
-      const a = Math.min(dt, 1.6);
-      PJ.gato.g.position.set(gatoIni.x - 1.6 * a, gatoIni.y + 3.2 * a - 4.9 * a * a, gatoIni.z + 2.6 * a);   // sale volando hacia la cámara
-      PJ.gato.g.rotation.set(gatoRot.x + 2.2 * a, gatoRot.y + 1.5 * a, gatoRot.z + 6.5 * a);
-      const estira = 1 + 0.35 * Math.exp(-a * 5); PJ.gato.g.scale.set(1 / Math.sqrt(estira), estira, 1 / Math.sqrt(estira));   // se estira con el golpe
-      PJ.gato.g.visible = dt < 1.4;
+      // Jada sale volando estirada, se estampa contra la estantería y resbala hasta el suelo
+      const choque = 0.62, vx = -1.45, vy = 4.0, vz = (-1.78 + 0.16 - gatoIni.z) / choque;
+      const a = Math.min(dt, choque);
+      const giro = dt < choque ? dt : choque;                                  // al chocar se queda "pegada"
+      let px = gatoIni.x + vx * a, py = gatoIni.y + vy * a - 4.9 * a * a, pz = gatoIni.z + vz * a;
+      if (dt > choque + 0.25) { const r = dt - choque - 0.25; py = Math.max(0.05, py - 2.2 * r * r - 0.4 * r); }   // resbala
+      PJ.gato.g.position.set(px, py, pz);
+      PJ.gato.g.rotation.set(gatoRot.x - 0.9 * Math.min(dt * 4, 1) + Math.sin(giro * 9) * 0.2, gatoRot.y + 2.6 * giro, gatoRot.z + 4.5 * giro);
+      let sx = 1, sy = 1;
+      if (dt < 0.09) { sx = 1.25; sy = 0.78; }                                   // aplastada por el golpe
+      else if (dt < choque) { const k = Math.exp(-(dt - 0.09) * 6); sx = 1 - 0.18 * k; sy = 1 + 0.3 * k; }  // se estira
+      else { const k = Math.exp(-(dt - choque) * 5); sx = 1 + 0.3 * k; sy = 1 - 0.2 * k; }             // se aplasta contra la estantería
+      PJ.gato.g.scale.set(sx, sy, sx);
+      PJ.gato.g.visible = true;
+      if (imp) {                                                        // pose de cómic: de frente, brazos y patas abiertos
+        PJ.gato.g.position.set(gatoIni.x - 0.1, gatoIni.y + 0.35, gatoIni.z); PJ.gato.g.rotation.set(-0.15, gatoRot.y - 0.25, 0.28 + (t - th) * 0.5);
+        PJ.gato.g.scale.set(1.15, 0.88, 1.15);
+      }
       // la mesa vuela y cae
       const b = Math.min(dt, 0.75), suelo = Math.max(0, est.mesaIni.y + 1.9 * b - 4.9 * b * b);
       deco.mesa.position.set(est.mesaIni.x - 2.2 * b, suelo, est.mesaIni.z + 0.3 * b); deco.mesa.rotation.set(0.5 * b, 0, 2.2 * b);
@@ -103,9 +119,24 @@ function crearExtras(TL, scene, deco, PJ, $) {
         m.scale.setScalar(0.6 + k * 3); m.material.opacity = 0.55 * Math.sin(Math.PI * k);
       });
     }
+    if (imp) { est.caballos.forEach(c => c.h.g.visible = false); if (expo) expo.visible = false; est.polvo.forEach(m => m.visible = false); est.lamas.forEach(q => q.l.visible = false); }
+    else { if (expo) expo.visible = true; est.polvo.forEach(m => m.visible = true); est.lamas.forEach(q => q.l.visible = true); }
   }
   function temblor(t) { if (!est) return 0; const dp = t - est.tPuerta; if (dp > 0 && dp < 0.5) return 0.04 * (1 - dp / 0.5); const d = t - est.th; return d > 0 && d < 1.1 ? 0.05 * (1 - d / 1.1) : (d > -1.3 && d <= 0 ? 0.008 : 0); }
   function jinete(t) { return !!est && t >= est.inicio; }
+  function vuelo(t) { return !!est && t >= est.th; }
+  function impacto(t) { return !!est && t >= est.th && t < est.th + 0.6; }
+  function camImpacto() { const g = PJ.gato.g.position; return { pos: [g.x + 0.1, g.y + 0.55, g.z + 2.4], mira: [g.x, g.y + 0.42, g.z], fov: 42 }; }
+  const FONDO = scene.background;
+  function fondoImpacto(d) {                                      // fondo de cómic: rayos, destello y "¡PAM!"
+    const k = Math.min(1, d / 0.08), rayos = Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2 + d * 0.6, a2 = a + 0.09; return `<path d="M540 960 L${540 + Math.cos(a) * 2400} ${960 + Math.sin(a) * 2400} L${540 + Math.cos(a2) * 2400} ${960 + Math.sin(a2) * 2400} Z" fill="${i % 2 ? "#ffd23c" : "#ff8a1f"}"/>`; }).join("");
+    return `<svg width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#e0141e"/>${rayos}<circle cx="540" cy="960" r="${260 + d * 300}" fill="#fff7d6" opacity="${0.9 - d}"/></svg>
+      <div style="position:absolute;left:0;right:0;top:230px;text-align:center;font:900 ${200 * (0.6 + 0.4 * k)}px 'Inter Display','Inter';color:#fff;-webkit-text-stroke:22px #0b0a10;paint-order:stroke fill;transform:rotate(-8deg)">¡PAM!</div>`;
+  }
+  function camSeguir() {                                                   // cámara que persigue a Jada mientras vuela
+    const g = PJ.gato.g.position;
+    return { pos: [g.x - 0.35, g.y + 1.35, g.z + 1.25], mira: [g.x, g.y + 0.25, g.z], fov: 48 };   // desde arriba, por encima de los caballos
+  }
 
   // ---------- 2D ----------
   const caja2d = document.createElement("div"); caja2d.className = "capa"; caja2d.style.cssText = "left:0;top:0;width:1080px;height:1920px;z-index:3";
@@ -240,5 +271,5 @@ function crearExtras(TL, scene, deco, PJ, $) {
     $("c").style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px) brightness(${(1 - blur / 40).toFixed(2)})` : "none";
     if (caja2d.dataset.h !== html) { caja2d.innerHTML = html; caja2d.dataset.h = html; }
   }
-  return { actualizar3D, temblor, jinete, capas2D, hayEstampida: !!est, tPuerta: est && est.tPuerta };
+  return { actualizar3D, temblor, jinete, vuelo, camSeguir, impacto, camImpacto, capas2D, hayEstampida: !!est, tPuerta: est && est.tPuerta };
 }

@@ -26,6 +26,7 @@
   .ficha{position:absolute;top:1480px;font:900 80px Inter;color:#fff;-webkit-text-stroke:12px #0b0a10;paint-order:stroke fill}
 </style></head>
 <body>
+<div id="fondoImpacto" class="capa" style="left:0;top:0;width:1080px;height:1920px;display:none"></div>
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="coment" class="capa"></div>
 <div id="perfil" class="capa"></div>
@@ -48,7 +49,7 @@
 <script>
 const TL = window.TL;
 const $ = id => document.getElementById(id);
-const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true, preserveDrawingBuffer: true, alpha: true });
 renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe3d5bb);
 const cam = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.05, 60);
@@ -121,7 +122,9 @@ window.pintar = function (t) {
   let nombre = L.plano || "dos", t0 = L.ini || 0;
   for (const [off, p] of (L.planos || [])) if (t >= L.ini + off) { nombre = p; t0 = L.ini + off; }
   if (retrato) nombre = "dos";
-  const P = deco.planos[nombre] || deco.planos.dos;
+  const impacto = EX && EX.impacto(t);
+  if (impacto) EX.actualizar3D(t);   // coloca a Jada antes de apuntar la cámara
+  const P = impacto ? EX.camImpacto() : (deco.planos[nombre] || deco.planos.dos);
   const dur = Math.max(0.5, (L.fin || 1) - t0 + 0.4), k = limita((t - t0) / dur, 0, 1), em = 1 - Math.pow(1 - k, 2);
   let pos = P.pos.map((v, j) => v + (P.mira[j] - v) * 0.07 * em), mira = P.mira, fovB = P.fov || 40;
   if (L.acercar && deco.planos[L.acercar.desde] && nombre === L.plano) {          // la cámara se acerca desde lejos
@@ -151,6 +154,7 @@ window.pintar = function (t) {
       emocion: retrato ? (k2 === "gato" ? "orgullo" : "feliz") : (yo ? (L.emocion || "normal") : (L.emocion_otro || (k2 === "gato" && L.quien !== "gato" ? "normal" : "normal"))),
       gafasK: k2 === "gato" ? gafasK(t, L) : 0, miraW, pose: (k2 === "chico" && EX && EX.jinete(t)) ? "jinete" : (L.pose || {})[k2] || (retrato ? (k2 === "gato" ? "saluda" : "reposo") : undefined),
       cabZ: yo && (L.palabras || []).some(p => p[0].includes("?")) ? 0.13 * (k2 === "gato" ? 1 : -1) : 0,
+      vuelo: k2 === "gato" && EX && EX.vuelo(t),
       montado: k2 === "chico" && EX && EX.jinete(t), taco: k2 === "chico" && EX && EX.jinete(t),
       gesto: li, teclea: k2 === "gato" && !!(L.teclea && t >= L.ini + (L.teclea.inicio || 0) && t <= L.ini + (L.teclea.inicio || 0) + (L.teclea.dura || 99)),
     });

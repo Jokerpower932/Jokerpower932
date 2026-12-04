@@ -4,7 +4,7 @@
  "gancho": "¿Tu Ralph Lauren es <b>falsa</b>?",
  "final": "¿Y tu Ralph Lauren es real?<br><span style='font-size:70px;color:#ffd23c'>Compruébalo ahora mismo</span>",
  "pausa_base": 0.16,
- "musica_estilo": "jazz",
+ "musica_estilo": "jazz_alegre",
  "cola": 3.0,
  "extra": {
   "gancho_dura": 2.6,

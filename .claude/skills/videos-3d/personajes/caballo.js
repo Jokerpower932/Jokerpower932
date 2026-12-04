@@ -1,8 +1,21 @@
 // CABALLO esculpido (mira hacia +X). Patas con rodilla (IK) que galopan, cola que ondea, silla, riendas.
-function crearCaballo(conSilla = true) {
-  const MAR = 0x8c5733, OSC = 0x2a1a12;
+// pelajes: cuerpo, crin/cola, patas
+const PELAJES = {
+  castano: [0x8c5733, 0x2a1a12, 0x8c5733], negro: [0x2b2727, 0x121010, 0x2b2727], blanco: [0xe6e2da, 0x9c9890, 0xe6e2da],
+  alazan: [0xa4532a, 0x7a3518, 0xa4532a], palomino: [0xd8b06a, 0xf3e7c9, 0xd8b06a], tordo: [0x8f9196, 0x3a3b3f, 0x6e7075],
+};
+function crearCaballo(conSilla = true, pelaje = "castano") {
+  const [CU, CR, PA] = PELAJES[pelaje] || PELAJES.castano, MAR = PA, OSC = CR;
   const g = new THREE.Group(), cuerpo = new THREE.Group(); g.add(cuerpo);
-  cuerpo.add(modelo("caballo", 0xffffff, 0.008));
+  // recolorea la pieza esculpida: cuerpo, crin, morro (la estrella blanca se queda)
+  const geo = geoModelo("caballo").clone(), col = geo.attributes.color.array.slice();
+  const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, cCu = lin(CU), cCr = lin(CR), cMo = cCu.map(v => v * 0.55);
+  for (let i = 0; i < col.length; i += 3) {
+    const r = col[i], dst = r > 0.6 ? null : r > 0.2 ? cCu : r > 0.07 ? cMo : cCr;   // (valores ya en lineal)
+    if (dst) { col[i] = dst[0]; col[i + 1] = dst[1]; col[i + 2] = dst[2]; }
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  cuerpo.add(malla(geo, 0xffffff, 0.008, toon(0xffffff, { vertexColors: true })));
   // patas: [x de anclaje, lado, delantera?]
   const patas = [[0.5, 1, 1], [0.5, -1, 1], [-0.52, 1, 0], [-0.52, -1, 0]].map(([x, s, del], k) => {
     const sup = extremidadForma(0.075, 0.05, 0.01, MAR, 0.006), inf = extremidadForma(0.045, 0.038, 0.004, MAR, 0.005);

@@ -86,6 +86,16 @@ def jada_cuerpo(p):
     return np.maximum(d, -(p[1] - 0.0))
 
 
+def jada_cuerpo_vuelo(p):                                          # cuerpo estirado (sin patas de atrás dobladas) para cuando sale volando
+    d = elip(p, (0, 0.3, -0.02), (0.13, 0.3, 0.13))
+    d = smin(d, elip(p, (0, 0.4, 0.07), (0.085, 0.1445, 0.072)), 0.05)
+    d = smin(d, cono_r(p, (0, 0.47, 0.02), (0, 0.74, 0.05), 0.082, 0.064), 0.05)
+    for s in (-1, 1):
+        d = smin(d, elip(p, (0.06 * s, 0.47, 0.01), (0.05, 0.065, 0.05)), 0.04)
+        d = smin(d, elip(p, (0.07 * s, 0.1, -0.03), (0.065, 0.09, 0.085)), 0.04)
+    return d
+
+
 def jada_cabeza(p):
     d = elip(p, (0, 0, 0), (0.184, 0.147, 0.157))
     for s in (-1, 1):
@@ -225,6 +235,7 @@ def polo(p):                                                                    
 
 PIEZAS = {
     "jada_cuerpo": (jada_cuerpo, (-0.2, -0.01, -0.22), (0.2, 0.8, 0.2), 0.0068, None),
+    "jada_cuerpo_vuelo": (jada_cuerpo_vuelo, (-0.2, -0.04, -0.2), (0.2, 0.8, 0.2), 0.0068, None),
     "jada_cabeza": (jada_cabeza, (-0.2, -0.17, -0.2), (0.2, 0.17, 0.19), 0.0055, None),
     "jada_oreja": (jada_oreja, (-0.09, -0.01, -0.06), (0.09, 0.21, 0.06), 0.0034, jada_oreja_color),
     "jada_pata": (jada_pata, (-0.06, -0.03, -0.07), (0.06, 0.03, 0.08), 0.0034, None),

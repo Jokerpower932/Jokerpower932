@@ -9,6 +9,13 @@ function crearGato() {
   // --- cuerpo sentado y estilizado
   const torso = esfera(0.15, NEG, 0.006, 40); torso.scale.set(0.9, 1.85, 0.92); torso.position.set(0, 0.31, -0.02); torso.visible = false; cuerpo.add(torso);
   const cuerpoE = modelo("jada_cuerpo", NEG, 0.006); cuerpo.add(cuerpoE);   // cuerpo esculpido de una pieza
+  const cuerpoV = modelo("jada_cuerpo_vuelo", NEG, 0.006); cuerpoV.visible = false; cuerpo.add(cuerpoV);   // cuerpo estirado (atropello)
+  const patasAtras = [-1, 1].map(s => {                                   // patas de atrás sueltas (solo al volar)
+    const mus = extremidadForma(0.05, 0.036, 0.008, NEG, 0.005), pie = extremidadForma(0.034, 0.028, 0.003, NEG, 0.004);
+    const rod = esfera(0.036, NEG, 0.003), pata = modelo("jada_pata", NEG, 0.004);
+    [mus, pie, rod, pata].forEach(o => { o.visible = false; cuerpo.add(o); });
+    return { s, mus, pie, rod, pata };
+  });
   const pecho = esfera(0.085, NEG, 0.005); pecho.scale.set(1, 1.7, 0.85); pecho.position.set(0, 0.4, 0.07); pecho.visible = false; cuerpo.add(pecho);
   const cuello = malla(new THREE.CylinderGeometry(0.062, 0.08, 0.26, 24), NEG, 0.005); cuello.position.set(0, 0.6, 0.03); cuello.rotation.x = 0.12; cuello.visible = false; cuerpo.add(cuello);
   for (const s of [-1, 1]) {
@@ -160,7 +167,7 @@ function crearGato() {
     gafas.position.set(0.12 * (1 - ek), -0.32 * (1 - ek), 0.2 * (1 - ek)); gafas.rotation.x = -0.6 * (1 - ek);
     cuerpo.scale.y = 1 + Math.sin(T * 2.2) * 0.006;
     cuerpo.rotation.z = Math.sin(T * 0.7) * 0.015; cuerpo.rotation.x = Math.sin(T * 0.9 + 1) * 0.012;
-    const pts = COLA_BASE.map(([x, y, z], k) => new THREE.Vector3(x + Math.sin(T * 1.5 - k * 0.55) * 0.011 * k, y + (em.oreja > 0.5 ? -0.03 * k / 7 : 0), z + Math.cos(T * 1.2 - k * 0.5) * 0.006 * k));
+    const pts = e.vuelo ? COLA_BASE.map((_, k) => new THREE.Vector3(Math.sin(T * 9 + k) * 0.02 * k, 0.05 - k * 0.03, -0.06 * k - Math.sin(T * 7 - k * 0.6) * 0.015 * k)) : COLA_BASE.map(([x, y, z], k) => new THREE.Vector3(x + Math.sin(T * 1.5 - k * 0.55) * 0.011 * k, y + (em.oreja > 0.5 ? -0.03 * k / 7 : 0), z + Math.cos(T * 1.2 - k * 0.5) * 0.006 * k));
     const curvaC = new THREE.CatmullRomCurve3(pts).getPoints(NC);
     for (let k = 0; k < NC; k++) colaSeg[k].colocar(curvaC[k], curvaC[k + 1]);
     curvaC.forEach((q, k) => colaJ[k].position.copy(q));
@@ -175,17 +182,28 @@ function crearGato() {
     }
     const habla = e.habla ? e.boca : 0;
     cabeza.rotation.set(pitch + Math.sin(T * 7) * habla * 0.04 + (e.cabX || 0), yaw, Math.sin(T * 1.1) * 0.04 + (em.asim ? 0.14 : 0) + (e.cabZ || 0));
-    orejas.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.z = -0.32 * s - em.oreja * 0.45 * s; o.rotation.x = -em.oreja * 0.35; const tw = Math.max(0, Math.sin(T * 2.7 + i * 2.1) - 0.93) * 6; o.rotation.z += tw * 0.25 * s; o.rotation.y = tw * 0.3 * s; });
+    orejas.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.z = -0.32 * s - (e.vuelo ? 0.9 : em.oreja) * 0.45 * s; o.rotation.x = -em.oreja * 0.35; const tw = Math.max(0, Math.sin(T * 2.7 + i * 2.1) - 0.93) * 6; o.rotation.z += tw * 0.25 * s; o.rotation.y = tw * 0.3 * s; });
     const parp = e.parp ? 0.08 : 1;
     ojos.forEach(o => o.lz.pinta({ ap: +(em.ap * parp).toFixed(2), ang: em.ang * (em.asim && o.s > 0 ? 0.2 : 1), abajo: em.abajo, lado: o.s, mx: +limita(yaw / 0.6, -1, 1).toFixed(2), my: +limita(pitch / 0.4, -1, 1).toFixed(2), sorpresa: em.sorpresa || 0 }));
-    lzB.pinta({ ab: +(habla * 0.9 + (em.sorpresa || em.susto ? 0.3 : 0)).toFixed(2), forma: em.forma, ancho: em.ancho || 0 });
-    const pose = e.pose || "sentada";
+    lzB.pinta({ ab: +(e.vuelo ? 1 : habla * 0.9 + (em.sorpresa || em.susto ? 0.3 : 0)).toFixed(2), forma: em.forma, ancho: em.ancho || 0 });
+    const pose = e.vuelo ? "vuelo" : (e.pose || "sentada");
+    cuerpoE.visible = !e.vuelo; cuerpoV.visible = !!e.vuelo;
+    patasAtras.forEach(({ s, mus, pie, rod, pata }, i) => {
+      [mus, pie, rod, pata].forEach(o => o.visible = !!e.vuelo);
+      if (!e.vuelo) return;
+      const H = new THREE.Vector3(0.07 * s, 0.08, -0.03), w = Math.sin(T * 13 + i * 2) * 0.05;          // patas estiradas y pataleando
+      const P = new THREE.Vector3(0.22 * s + w, -0.32 + w * 0.5, -0.12 + Math.cos(T * 11 + i) * 0.05);
+      const C = ik(H, P, 0.2, 0.2, new THREE.Vector3(0.3 * s, 0, 1));
+      mus.colocar(H, C); pie.colocar(C, P); rod.position.copy(C); pata.position.copy(P); pata.rotation.x = -1.2;
+    });
     brazos.forEach(({ s, sup, inf, codo, hombro, pata, dedos }, i) => {
       const H = hombro.position; let P;
       if (pose === "teclado") {
         const tec = e.teclea ? Math.max(0, Math.sin(T * 17 + i * Math.PI)) * 0.04 : 0;
         P = new THREE.Vector3(0.08 * s, 0.33 + tec, 0.4);
         if (e.habla && !e.teclea && s > 0) P.set(0.12, 0.42 + habla * 0.05, 0.38);
+      } else if (pose === "vuelo") {                                      // brazos abiertos y estirados
+        P = new THREE.Vector3(0.36 * s + Math.sin(T * 14 + i * 3) * 0.04, 0.78 + Math.cos(T * 12 + i) * 0.06, 0.12);
       } else if (pose === "saluda" && s > 0) {
         P = new THREE.Vector3(0.2, 0.82 + Math.sin(T * 9) * 0.03, 0.16 + Math.sin(T * 9) * 0.03);
       } else if (pose === "senala" && s > 0) {
