@@ -106,3 +106,4 @@
 - Preservativo = 1€/unidad. VARIOS "1" = 1 unidad = 1€. Va en caja APARTE, no en el importe de la habitación
 - NO quiere vender más productos (ni máquina expendedora). Quiere lo mínimo
 - El negocio puede cerrarse/trasladarse algún día -> app SENCILLA y barata, sin florituras
+- Si el preservativo se paga con TARJETA: se suma a la columna tarjeta y se apunta en VARIOS sin sumar. En efectivo: caja aparte. App: registrar preservativos con su forma de pago y separar solo
