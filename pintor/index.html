@@ -1588,14 +1588,15 @@ Object.assign(SFX, { plane() { if (!live()) return; const t = AC.currentTime; co
 // ---------- MODO VÍDEO: graba vídeos cortos del pintor para subir a TikTok ----------
 const REC = { on: false, t0: 0, esc: '', rec: null, chunks: [], ending: null, fotos: [], fi: 0, rapidoAntes: 1 };
 const VIDEOS = {
-  retrato: { n: '🎨 1 retrato', rap: 1, run() { enqueue(pick(NAMES), vidImg(), true); } },
-  tres: { n: '🎨 3 retratos', rap: 1, run() { for (let i = 0; i < 3; i++) enqueue(pick(NAMES), vidImg(), true); } },
-  rosa: { n: '🌹 Rosa (discoteca)', rap: 1, run() { addRose(pick(NAMES), 3); } },
-  donut: { n: '🍩 Donut', rap: .2, run() { giftReward({ name: pick(NAMES), coins: 30, imgP: Promise.resolve(vidImg()) }); } },
-  mural: { n: '🫶 Mural gigante', rap: .25, run() { giftReward({ name: pick(NAMES), coins: 100, imgP: Promise.resolve(vidImg()) }); } },
-  galaxia: { n: '🚀 Galaxia (cohete y luna)', rap: .35, run() { giftReward({ name: pick(NAMES), coins: 1000, imgP: Promise.resolve(vidImg()) }); } },
-  leon: { n: '🦁 León (vuelta al mundo)', rap: .2, run() { giftReward({ name: pick(NAMES), coins: 29999, imgP: Promise.resolve(vidImg()) }); } },
-  universo: { n: '🪐 Universo (big bang)', rap: 1, run() { giftReward({ name: pick(NAMES), coins: 34999, imgP: Promise.resolve(vidImg()) }); } },
+  paisaje: { h: ['Abuelo de Torrevieja 👴', 'pintando en directo 🎨'], n: '🏖️ Paisaje', rap: 1, run() { const nombre = pick(PAISAJES), it = makeItem(nombre, paisajeImg(nombre)); it.vip = false; it.paisaje = true; startJob(it); if (job) { job.gagPlan = null; say(pick(loc(PAISAJE_INI)), 4); } } },
+  retrato: { h: ['Pinto tu foto de perfil 🎨', 'en directo'], n: '🎨 1 retrato', rap: 1, run() { enqueue(pick(NAMES), vidImg(), true); } },
+  tres: { h: ['3 fotos de perfil seguidas ⏱️', '¿cuál te gusta más?'], n: '🎨 3 retratos', rap: 1, run() { for (let i = 0; i < 3; i++) enqueue(pick(NAMES), vidImg(), true); } },
+  rosa: { h: ['Si me mandas una rosa 🌹', 'pasa ESTO 🪩'], n: '🌹 Rosa (discoteca)', rap: 1, run() { addRose(pick(NAMES), 3); } },
+  donut: { h: ['Si me mandas un donut 🍩', 'me voy de merienda'], n: '🍩 Donut', rap: .2, run() { giftReward({ name: pick(NAMES), coins: 30, imgP: Promise.resolve(vidImg()) }); } },
+  mural: { h: ['Si me mandas un corazón 🫶', 'te pinto un mural GIGANTE'], n: '🫶 Mural gigante', rap: .25, run() { giftReward({ name: pick(NAMES), coins: 100, imgP: Promise.resolve(vidImg()) }); } },
+  galaxia: { h: ['Si me mandas una galaxia 🌌', 'te llevo a la LUNA 🚀'], n: '🚀 Galaxia (cohete y luna)', rap: .35, run() { giftReward({ name: pick(NAMES), coins: 1000, imgP: Promise.resolve(vidImg()) }); } },
+  leon: { h: ['Si me mandas un león 🦁', 'te llevo por el mundo 🌍'], n: '🦁 León (vuelta al mundo)', rap: .2, run() { giftReward({ name: pick(NAMES), coins: 29999, imgP: Promise.resolve(vidImg()) }); } },
+  universo: { h: ['Si me mandas el universo 🪐', 'pasa esto... 😱'], n: '🪐 Universo (big bang)', rap: 1, run() { giftReward({ name: pick(NAMES), coins: 34999, imgP: Promise.resolve(vidImg()) }); } },
 };
 function vidImg() { if (REC.fotos.length) return REC.fotos[REC.fi++ % REC.fotos.length]; return fakeAvatar(); }
 function pickMime() {
@@ -1640,13 +1641,13 @@ function drawVideoOverlay() {
   const t = T - REC.t0;
   if (t < 3.2) {
     const a = Math.min(1, t * 3, (3.2 - t) * 3); g.globalAlpha = a;
-    bigText('Pinto tu foto de perfil 🎨', 560, 58, '#ffd23f'); bigText('en directo', 630, 46, '#fff');
+    const hk = VIDEOS[REC.esc].h || ['Pinto tu foto de perfil 🎨', 'en directo']; bigText(hk[0], 560, 58, '#ffd23f'); bigText(hk[1], 630, 46, '#fff');
     g.globalAlpha = 1;
   }
   if (REC.ending != null) {
     const a = Math.min(1, (T - REC.ending) * 2.5); g.globalAlpha = a;
     g.fillStyle = 'rgba(20,10,40,.55)'; g.fillRect(0, 0, W, H);
-    bigText('Escribe ME en mi directo ✍️', 560, 50, '#ffd23f'); bigText('y te pinto 🎨', 630, 50, '#fff'); bigText('Sígueme y pasas primero ⭐', 720, 40, '#7bd3ff');
+    bigText('Sígueme y te dibujo ⭐', 560, 54, '#ffd23f'); bigText('en mi directo 🎨', 630, 48, '#fff'); bigText('o escribe ME ✍️', 720, 42, '#7bd3ff');
     g.globalAlpha = 1;
   }
 }
@@ -1690,6 +1691,7 @@ const IDLE = [
 ];
 let idleNext = 10;
 function chatterTick() {
+  if (REC.on) return;
   if (job || SC || queue.length || dance.t > 0 || speakingSoon() || loroTalking()) { if (idleNext < T + 6) idleNext = T + 6; return; }
   if (T > idleNext) { say(pickFresh(loc(IDLE), 'i', 12), 5); idleNext = T + rnd(16, 28); }
 }
@@ -1780,6 +1782,7 @@ function paisajeImg(tipo) {
 const PAISAJES = ['Atardecer en Torrevieja', 'La Laguna Rosa', 'Palmeras al sol', 'El faro de noche', 'Naranjas de Valencia', 'Campo de flores'];
 let paisajeNext = 14;
 function idlePaintTick() {
+  if (REC.on) return;
   if (job && job.who.paisaje && queue.length && ['wait', 'sketch', 'color'].includes(job.phase)) { job = null; P.say = null; return; }   // llega alguien: deja el paisaje
   if (job || SC || queue.length || dance.t > 0 || speakingSoon()) { if (paisajeNext < T + 10) paisajeNext = T + 10; return; }
   if (T > paisajeNext) {
