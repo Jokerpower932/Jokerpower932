@@ -82,3 +82,10 @@
 - Regalo = media de importe de las 10 visitas (TOTAL IMP/10)
 - Colores: lila D9D2E9 = 9 visitas | verde B6D7A8 = 10 visitas | amarillo FFE599 = descartar
 - Errores encontrados: 26 fechas escritas como texto sin año ("10-11"), 3 casillas de HORAS con una fecha, 1 vacía
+
+## DECISIÓN almacén (4-12-2026)
+- Datos en SU Google Drive / Google Sheets (cuenta de la dueña). App hecha con Google Apps Script
+- 3-4 empleadas por turno, más en total
+- Vídeos: borrar a los 7 días. Si falta espacio, Google One ~2€/mes 100GB: le parece bien
+- Copia mensual a disco duro externo: le parece bien
+- Empleadas: solo acceso a la app, NO a las hojas
