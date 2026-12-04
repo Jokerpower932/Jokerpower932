@@ -61,7 +61,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
     api_agregarVisita: function (t, id, v) {
       var c = cli(id), e = estadoBono(c.visitas);
       if (v.tipo === 'regalo' && !e.regaloPendiente) throw new Error('Este cliente aún no tiene regalo');
-      if (v.tipo === 'promo' && e.regaloPendiente) throw new Error('Tiene el REGALO pendiente: marca "Usa el regalo" o "No"');
+      if (v.tipo === 'promo' && e.regaloPendiente) throw new Error('Tiene el REGALO pendiente: marca "GRATIS" o "No"');
       var imp = v.tipo === 'regalo' ? 0 : Number(v.importe);
       if (isNaN(imp) || imp < 0) throw new Error('Importe no válido');
       c.visitas.push({ fecha: v.fecha ? new Date(v.fecha + 'T12:00:00') : new Date(), horas: Number(v.horas), importe: imp, tipo: v.tipo, pagoExtra: Number(v.pagoExtra || 0), empleada: yo.nombre });

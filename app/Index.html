@@ -152,13 +152,13 @@
         <div class="ancho" id="eCand"></div>
         <div class="ancho"><label>Habitación</label><div class="grupo" id="gHab"></div><input type="hidden" id="eHab"><div id="subHab" class="oculto"><label id="subHabTxt"></label><div class="grupo" id="gSub"></div></div></div>
         <div class="ancho"><label>Horas</label><div class="grupo" id="gHoras"></div><select id="eHoras" class="oculto" onchange="ponerPrecio()"></select></div>
-        <div><label>Importe €</label><input id="eImp" class="paso" inputmode="decimal" enterkeyhint="done"></div>
+        <div><label>Importe €</label><input id="eImp" class="paso" inputmode="decimal" enterkeyhint="done"><div id="impTxt" class="peq" style="color:#1f7a3a"></div></div>
         <div><label>Fecha</label><input id="eFecha" class="paso" type="date"></div>
         <div class="ancho"><label>¿Cuenta para el bono?</label><div class="grupo g3" id="gTipo"></div><div id="regaloTxt" class="peq" style="margin-top:4px"></div>
           <select id="eTipo" class="oculto" onchange="ponerPrecio()">
             <option value="promo">Sí, cuenta</option><option value="sinpromo">No (no quiere la promo)</option><option value="regalo">🎁 Usa el REGALO</option>
           </select></div>
-        <div class="ancho oculto" id="eExtraCaja"><label>Pago extra € (lo que paga ENCIMA si se queda más rato del que cubre el regalo)</label><input id="eExtra" inputmode="decimal" value="0"></div>
+        <div class="ancho oculto" id="eExtraCaja"><label>💶 Extra € (lo que paga ENCIMA del regalo; sale solo, puedes cambiarlo)</label><input id="eExtra" inputmode="decimal" value="0"></div>
       </div>
       <div class="botones"><button class="prim" onclick="guardarEntrada()">Guardar entrada</button><button onclick="limpiarEntrada()">Limpiar</button></div>
       <p><button class="enlace oculto" id="eVerFicha" onclick="abrir(cliSel.id)">Ver / editar ficha del cliente →</button></p>
@@ -396,7 +396,7 @@ function limpiarEntrada() {
   botonera('gHab', 'eHab', [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],
     ['E','E<small>estánd.</small>'],['D','D<small>diván</small>'],['C','C<small>columpio</small>'],['B','B<small>básica</small>'],['7','7<small>premium</small>']]);
   botonera('gHoras', 'eHoras', [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return [String(h), String(h).replace('.', ',') + '<small>h</small>']; }));
-  botonera('gTipo', 'eTipo', [['promo', '✔ Sí'], ['sinpromo', '✖ No'], ['regalo', '🎁 Regalo']]);
+  botonera('gTipo', 'eTipo', [['promo', '✔ Sí'], ['sinpromo', '✖ No'], ['regalo', '🎁 GRATIS']]);
   ponerPrecio(); setTimeout(function () { $('eTel').focus(); }, 50);
 }
 /** Botones grandes para el dedo: sustituyen a los desplegables. */
@@ -444,7 +444,15 @@ function ponerPrecio() {
   ['gTipo:eTipo'].forEach(function (x) { var q = x.split(':'); if ($(q[0]).children.length) marcar(q[0], q[1]); });
   $('eExtraCaja').classList.toggle('oculto', tipo !== 'regalo');
   var p = TARIFAS[tipoHab($('eHab').value)][$('eHoras').value];
-  $('eImp').value = tipo === 'regalo' ? 0 : (p == null ? '' : p);
+  if (tipo === 'regalo') {
+    // Reserva gratis: la habitación no se cobra; el extra = precio de lo que se queda - lo que vale su regalo
+    $('eImp').value = 0;
+    $('eExtra').value = p == null ? 0 : Math.max(0, p - bono.valorRegalo);
+    $('impTxt').innerHTML = '🎁 <b>GRATIS</b>: no se cobra. No cuenta para el bono (empieza de 0 la próxima).' + (p != null ? ' Esta estancia vale ' + p + ' €.' : '');
+  } else {
+    $('eImp').value = p == null ? '' : p;
+    $('impTxt').innerHTML = ''; $('eExtra').value = 0;
+  }
   $('eImp').disabled = tipo === 'regalo';
 }
 function guardarEntrada() {

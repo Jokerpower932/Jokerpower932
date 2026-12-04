@@ -217,7 +217,7 @@ function api_agregarVisita(token, clienteId, v) {
     if (!c) throw new Error('No existe ese cliente');
     var e = estadoBono(c.visitas);
     if (v.tipo === 'regalo' && !e.regaloPendiente) throw new Error('Este cliente aún no tiene regalo');
-    if (v.tipo === 'promo' && e.regaloPendiente) throw new Error('Tiene el REGALO pendiente: marca "Usa el regalo" o "Sin promo"');
+    if (v.tipo === 'promo' && e.regaloPendiente) throw new Error('Tiene el REGALO pendiente: marca "GRATIS" o "No"');
     var horas = Number(v.horas), importe = v.tipo === 'regalo' ? 0 : Number(v.importe);
     if (!(horas >= 1 && horas <= 5)) throw new Error('Las horas van de 1 a 5');
     if (isNaN(importe) || importe < 0) throw new Error('Importe no válido');
