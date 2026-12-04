@@ -107,3 +107,9 @@
 - NO quiere vender más productos (ni máquina expendedora). Quiere lo mínimo
 - El negocio puede cerrarse/trasladarse algún día -> app SENCILLA y barata, sin florituras
 - Si el preservativo se paga con TARJETA: se suma a la columna tarjeta y se apunta en VARIOS sin sumar. En efectivo: caja aparte. App: registrar preservativos con su forma de pago y separar solo
+
+## Estado (4-12-2026)
+- HECHO fase 1 (carpeta app/): clientes, bonos, buscador de teléfonos parecidos, prohibidos/VIP/etiquetas, importar BONOS, 900 de prueba, usuarias con PIN. 23 pruebas OK
+- Acceso: PIN por usuaria (con Gmail personal Google no dice quién entra si la app es de la dueña)
+- Quiere estilo "formulario tipo Access" (teléfono primero -> nombre solo) que vuelque a hoja con sus colores
+- SIGUIENTE: fase 2 = agenda del día (reservas, 8 habitaciones, colores, cuenta atrás, limpieza 15 min, caja por turno)
