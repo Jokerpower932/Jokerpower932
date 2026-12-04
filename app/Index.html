@@ -171,7 +171,7 @@
       <div id="tSinHab"></div>
       <p><button class="prim" onclick="ver('entrada')">➕ Nueva entrada o reserva</button></p>
       <h2>Hoy</h2>
-      <div class="scroll"><table><thead><tr><th>Entra</th><th>Hab</th><th>Cliente</th><th>Sale</th></tr></thead><tbody id="tHoy"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Hab</th><th>Entra</th><th>Sale</th><th>Cliente</th></tr></thead><tbody id="tHoy"></tbody></table></div>
       <h2>Próximas reservas</h2>
       <div class="scroll"><table><thead><tr><th>Día</th><th>Hora</th><th>Hab</th><th>Cliente</th></tr></thead><tbody id="tFut"></tbody></table></div>
     </section>
@@ -704,8 +704,8 @@ function pintarTablero() {
       '<div id="eleg_' + v.id + '"><button onclick="elegirParaLlegada(\'' + v.id + '\')">✅ Ha llegado</button><button onclick="noViene(\'' + v.id + '\')">✖ No viene</button></div></div>';
   }).join('') : '';
   $('tHoy').innerHTML = t.hoy.map(function (v) {
-    return '<tr class="st-' + v.color + '"><td>' + hm(v.entra) + '</td><td>' + esc(v.hab || '?') + '</td><td class="' + (v.tipo === 'sinpromo' ? 'nombreNo' : '') + '">' + esc(v.nombre) +
-      (v.tipo === 'regalo' ? ' 🎁' : '') + '</td><td>' + (v.estado === 'fuera' && v.salida ? hm(v.salida) : hm(v.sale)) + '</td></tr>';
+    return '<tr class="st-' + v.color + '"><td><b>' + esc(v.hab || '?') + '</b></td><td>' + hm(v.entra) + '</td><td>' + (v.estado === 'fuera' && v.salida ? hm(v.salida) : hm(v.sale)) +
+      '</td><td class="' + (v.tipo === 'sinpromo' ? 'nombreNo' : '') + '">' + esc(v.nombre) + (v.tipo === 'regalo' ? ' 🎁' : '') + '</td></tr>';
   }).join('') || '<tr><td colspan="4" class="peq">Nada todavía</td></tr>';
   var dias = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   $('tFut').innerHTML = t.futuras.map(function (v) {
