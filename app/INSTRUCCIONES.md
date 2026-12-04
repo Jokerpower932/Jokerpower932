@@ -12,6 +12,7 @@
    - Quién tiene acceso: **Cualquier usuario con cuenta de Google**
 6. Copia el enlace. En el móvil (Chrome): ábrelo → menú ⋮ → **Añadir a pantalla de inicio**. Ya tienes el icono.
 7. Entra como **Dueña**, PIN **0000** y cámbialo en ⚙️ Ajustes.
+8. En ⚙️ Ajustes: pon el **PIN común** de las empleadas y añade sus nombres (o iniciales).
 
 ## Probar
 - 🧹 Revisar → **Meter 900 clientes inventados** → juega con 🔍 Buscar y 🎁 Bonos.

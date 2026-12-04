@@ -113,3 +113,6 @@
 - Acceso: PIN por usuaria (con Gmail personal Google no dice quién entra si la app es de la dueña)
 - Quiere estilo "formulario tipo Access" (teléfono primero -> nombre solo) que vuelque a hoja con sus colores
 - SIGUIENTE: fase 2 = agenda del día (reservas, 8 habitaciones, colores, cuenta atrás, limpieza 15 min, caja por turno)
+- DECIDIDO: mismo PIN para todas las empleadas + eligen su nombre/iniciales al entrar. Dueña con PIN propio secreto. Si una se va: desactivarla y cambiar PIN común (HECHO)
+- Limpieza: a veces pasa de 15 min por OLOR (ventilar), no solo suciedad. La dueña ya se entera de quién la deja mal
+- FUTURO: botón "Añadir incidencia" -> abre la cámara -> foto/vídeo guardado en la ficha (tipo Wallapop). Pega: vídeos largos pesan mucho

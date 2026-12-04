@@ -64,7 +64,9 @@ function api_entrar(nombre, pin) {
   var u = leer_('USUARIOS').filter(function (x) {
     return x.nombre === nombre && (x.activo === true || x.activo === 'TRUE');
   })[0];
-  if (!u || u.pin !== hashPin_(String(pin))) {
+  // Empleadas: un PIN común para todas. Dueña: su PIN secreto.
+  var pinBueno = u && (u.rol === 'dueña' ? u.pin : PropertiesService.getScriptProperties().getProperty('PIN_EMPLEADAS'));
+  if (!u || !pinBueno || pinBueno !== hashPin_(String(pin))) {
     cache.put(claveFallos, String(fallos + 1), 15 * 60);
     throw new Error('PIN incorrecto');
   }
@@ -384,11 +386,21 @@ function api_guardarUsuaria(token, nombre, pin, rol, activo) {
     if (pin && !/^\d{4,6}$/.test(String(pin))) throw new Error('El PIN son de 4 a 6 números');
     if (['dueña', 'empleada'].indexOf(rol) === -1) rol = 'empleada';
     var u = leer_('USUARIOS').filter(function (x) { return x.nombre === nombre; })[0];
-    if (!u && !pin) throw new Error('Una usuaria nueva necesita PIN');
-    var fila = [nombre, pin ? hashPin_(String(pin)) : u.pin, rol, !!activo];
+    if (rol === 'dueña' && !u && !pin) throw new Error('Una dueña nueva necesita PIN');
+    if (rol === 'empleada') pin = ''; // las empleadas usan el PIN común
+    var fila = [nombre, pin ? hashPin_(String(pin)) : (u ? u.pin : ''), rol, !!activo];
     if (u) hoja_('USUARIOS').getRange(u._fila, 1, 1, 4).setValues([fila]);
     else hoja_('USUARIOS').appendRow(fila);
     registrar_(s.nombre, 'usuaria', nombre + ' (' + rol + (activo ? '' : ', desactivada') + ')');
     return true;
   });
+}
+
+/** Cambia el PIN común de todas las empleadas (p. ej. si una deja de trabajar). */
+function api_cambiarPinEmpleadas(token, pin) {
+  var s = sesion_(token, true);
+  if (!/^\d{4,6}$/.test(String(pin))) throw new Error('El PIN son de 4 a 6 números');
+  PropertiesService.getScriptProperties().setProperty('PIN_EMPLEADAS', hashPin_(String(pin)));
+  registrar_(s.nombre, 'cambiar PIN empleadas', '');
+  return true;
 }

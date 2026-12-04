@@ -146,10 +146,14 @@
       <div class="scroll"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Activa</th></tr></thead><tbody id="usuTabla"></tbody></table></div>
       <h2>Añadir o cambiar</h2>
       <label>Nombre</label><input id="uNombre">
-      <label>PIN nuevo (4-6 números; vacío = no cambiar)</label><input id="uPin" class="pin" inputmode="numeric" maxlength="6">
+      <label>PIN (solo para dueña; las empleadas usan el PIN común)</label><input id="uPin" class="pin" inputmode="numeric" maxlength="6">
       <label>Rol</label><select id="uRol"><option value="empleada">Empleada</option><option value="dueña">Dueña</option></select>
       <label><input type="checkbox" id="uActiva" checked style="width:auto"> Activa</label>
       <p><button class="prim" onclick="guardarUsuaria()">Guardar</button></p>
+      <h2>PIN común de las empleadas</h2>
+      <p>Si una deja de trabajar: desactívala arriba y cambia este PIN.</p>
+      <input id="pinComun" class="pin" inputmode="numeric" maxlength="6">
+      <p><button class="prim" onclick="api('api_cambiarPinEmpleadas',[$('pinComun').value],function(){aviso('✅ PIN cambiado');$('pinComun').value='';})">Cambiar PIN común</button></p>
     </section>
   </main>
 </div>

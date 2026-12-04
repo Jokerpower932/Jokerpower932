@@ -73,7 +73,14 @@ t('PIN malo falla, bueno entra', () => {
 });
 
 t('bloquea tras 5 fallos', () => {
-  ctx.api_guardarUsuaria(dueña.token, 'Prueba', '1234', 'empleada', true);
+  ctx.api_guardarUsuaria(dueña.token, 'Prueba', '', 'empleada', true);
+  err(() => ctx.api_entrar('Prueba', '1234'), 'PIN incorrecto'); // aún no hay PIN común
+  delete cache['fallos_Prueba'];
+  ctx.api_cambiarPinEmpleadas(dueña.token, '1234');
+  ctx.api_guardarUsuaria(dueña.token, 'Otra', '', 'empleada', true);
+  assert.strictEqual(ctx.api_entrar('Otra', '1234').rol, 'empleada');
+  err(() => ctx.api_entrar('Dueña', '1234'), 'PIN incorrecto'); // la dueña NO entra con el común
+  delete cache['fallos_Dueña'];
   for (let i = 0; i < 5; i++) { try { ctx.api_entrar('Prueba', '9999'); } catch (e) {} }
   err(() => ctx.api_entrar('Prueba', '1234'), 'Demasiados');
   delete cache['fallos_Prueba'];
