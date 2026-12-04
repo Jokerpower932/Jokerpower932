@@ -2341,7 +2341,10 @@ function torsoP(o, x, y, w, h) {   // la prenda de arriba: bañador, tirantes, c
 }
 function mangas(o, pts) {   // mangas cortas encima del brazo
   const st = estilo(o); if (!conMangas(st)) return;
-  for (const [sx, sy, sd] of pts) { g.save(); g.translate(sx + sd * 2, sy + 4); g.rotate(sd * .12); g.beginPath(); g.moveTo(-10, -8); g.lineTo(10, -8); g.lineTo(11, 14); g.quadraticCurveTo(0, 17, -11, 14); g.closePath(); fs(o.top, 3); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-10, 11); g.quadraticCurveTo(0, 14, 10, 11); g.stroke(); g.restore(); }
+  for (const [sx, sy, sd] of pts) {   // manga corta pegada al brazo, con su dobladillo
+    poly([[sx, sy - 1], [sx + sd * 7, sy + 17]], 15, o.top, g, 5);
+    g.strokeStyle = st.estampado === 'rayas' ? (o.stripes || '#fff') : 'rgba(0,0,0,.22)'; g.lineWidth = 3; g.beginPath(); g.moveTo(sx + sd * 7 - 7, sy + 15); g.lineTo(sx + sd * 7 + 7, sy + 17); g.stroke();
+  }
 }
 function bajoP(o) {   // de cintura para abajo (de pie): bermudas o falda del vestido
   const st = estilo(o);
