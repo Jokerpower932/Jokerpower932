@@ -102,7 +102,7 @@
   #iFotoPrev { max-width:100%; border-radius:12px; margin-top:8px; }
   .grupo { display:grid; grid-template-columns:repeat(auto-fill, minmax(58px, 1fr)); gap:6px; }
   .grupo.g3 { grid-template-columns:1fr 1fr 1fr; }
-  #gHab { grid-template-columns:repeat(6, 1fr); } #gHoras { grid-template-columns:repeat(5, 1fr); }
+  #gHab, #gSub { grid-template-columns:repeat(6, 1fr); } #subHab { margin-top:6px; padding:8px; border-radius:12px; background:#f3edf8; animation:aparece .25s ease-out; } #gHoras { grid-template-columns:repeat(5, 1fr); }
   .grupo button { padding:12px 4px; font-size:17px; border-radius:12px; border:1.5px solid var(--borde); background:#fff; min-height:50px; line-height:1.1; }
   .grupo button small { display:block; font-size:10px; font-weight:600; color:var(--suave); }
   .grupo button.sel { background:linear-gradient(120deg, var(--marca), var(--marca2)); color:#fff; border-color:transparent; box-shadow:0 3px 10px #3d126055; transform:scale(1.04); }
@@ -148,7 +148,7 @@
         <div class="ancho"><label>Nombre</label><input id="eNom" class="paso" enterkeyhint="next" autocomplete="off" autocapitalize="words"></div>
         <div class="ancho" id="eAvisos"></div>
         <div class="ancho" id="eCand"></div>
-        <div class="ancho"><label>Habitación</label><div class="grupo" id="gHab"></div><select id="eHab" class="oculto" onchange="ponerPrecio()"></select></div>
+        <div class="ancho"><label>Habitación</label><div class="grupo" id="gHab"></div><input type="hidden" id="eHab"><div id="subHab" class="oculto"><label id="subHabTxt"></label><div class="grupo" id="gSub"></div></div></div>
         <div class="ancho"><label>Horas</label><div class="grupo" id="gHoras"></div><select id="eHoras" class="oculto" onchange="ponerPrecio()"></select></div>
         <div><label>Importe €</label><input id="eImp" class="paso" inputmode="decimal" enterkeyhint="done"></div>
         <div><label>Fecha</label><input id="eFecha" class="paso" type="date"></div>
@@ -264,7 +264,7 @@ var yo = null, cliSel = null, fichaActual = null, incSel = null, fotoLista = nul
 // Como en la hoja: E cualquier estándar, D diván (1,2,4,5), C columpio (3,6), B básica, 7 premium
 var CODIGOS_HAB = [['E','E (estándar)'],['D','D (diván)'],['C','C (columpio)'],['B','B (básica)'],['7','7 (premium)'],
   ['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6']];
-function tipoHab(c) { return c === 'B' ? 'Básica' : (c === '7' ? 'Premium' : 'Standard'); }
+function tipoHab(c) { c = String(c || ''); return c === 'B' ? 'Básica' : (c === '7' ? 'Premium' : 'Standard'); }
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -387,7 +387,6 @@ function elegirEntrada(i) {
 function quitarCliente() { cliSel = null; $('eCod').value = '—'; $('eAvisos').innerHTML = ''; $('eVerFicha').classList.add('oculto'); $('eTipo').value = 'promo'; ponerPrecio(); }
 function limpiarEntrada() {
   quitarCliente(); $('eTel').value = ''; $('eNom').value = ''; $('eCand').innerHTML = '';
-  $('eHab').innerHTML = CODIGOS_HAB.map(function (h) { return '<option value="' + h[0] + '">' + h[1] + '</option>'; }).join('');
   $('eHab').value = 'E';
   $('eHoras').innerHTML = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return '<option value="' + h + '">' + String(h).replace('.', ',') + ' h</option>'; }).join('');
   $('eHoras').value = '2';
@@ -409,9 +408,28 @@ function botonera(idGrupo, idSelect, opciones) {
     if (navigator.vibrate) navigator.vibrate(8);
   };
 }
+// Qué números puede llevar cada letra (como en la hoja: D1, C3...)
+var SUB_HAB = { E: ['1','2','3','4','5','6'], D: ['1','2','4','5'], C: ['3','6'] };
 function marcar(idGrupo, idSelect) {
+  if (idGrupo === 'gHab') return marcarHab();
   $(idGrupo).querySelectorAll('button').forEach(function (b) { b.classList.toggle('sel', b.dataset.v === $(idSelect).value); });
 }
+function marcarHab() {
+  var v = $('eHab').value, letra = /^[EDC]/.test(v) ? v[0] : '';
+  $('gHab').querySelectorAll('button').forEach(function (b) { b.classList.toggle('sel', letra ? b.dataset.v === letra : b.dataset.v === v); });
+  $('subHab').classList.toggle('oculto', !letra);
+  if (!letra) return;
+  $('subHabTxt').textContent = '¿Qué número de ' + letra + '? (al llegar)';
+  $('gSub').innerHTML = SUB_HAB[letra].map(function (n) {
+    return '<button type="button" data-v="' + n + '" class="' + (v === letra + n ? 'sel' : '') + '">' + letra + n + '</button>';
+  }).join('');
+}
+$('gSub').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var letra = $('eHab').value[0];
+  $('eHab').value = $('eHab').value === letra + b.dataset.v ? letra : letra + b.dataset.v; // tocar otra vez = quitar número
+  ponerPrecio();
+};
 function ponerPrecio() {
   ['gHab:eHab', 'gHoras:eHoras', 'gTipo:eTipo'].forEach(function (x) { var p = x.split(':'); if ($(p[0]).children.length) marcar(p[0], p[1]); });
   var tipo = $('eTipo').value;
