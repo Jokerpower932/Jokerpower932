@@ -181,8 +181,18 @@ t('horario de entradas', () => {
   assert.strictEqual(L.fueraDeHorario(d(5, 10, 0), F), null);        // sábado 10:00 sí
   assert.ok(L.fueraDeHorario(d(5, 21, 20), F));                      // sábado 21:20 no
   assert.ok(L.fueraDeHorario(d(8, 9, 30), F));                       // martes 8 dic, festivo: 9:30 no
-  assert.ok(L.fueraDeHorario(new Date(2026, 3, 3, 9, 30), F));       // Viernes Santo 2026: 9:30 no
-  assert.strictEqual(L.fueraDeHorario(new Date(2026, 3, 3, 9, 30), []), null); // sin festivos: es viernes normal
+  // Semana Santa: jueves y viernes CERRADO (se calcula sola cada año)
+  assert.deepStrictEqual([2026, 2027, 2028].map(y => L.pascua(y).toDateString()), ['Sun Apr 05 2026', 'Sun Mar 28 2027', 'Sun Apr 16 2028'].map(s => new Date(s).toDateString()));
+  assert.match(L.fueraDeHorario(new Date(2026, 3, 2, 12, 0), F), /CERRADO: Jueves Santo/);
+  assert.match(L.fueraDeHorario(new Date(2026, 3, 3, 12, 0), F), /CERRADO: Viernes Santo/);
+  assert.match(L.fueraDeHorario(new Date(2027, 2, 25, 12, 0), F), /Jueves Santo/);
+  assert.strictEqual(L.fueraDeHorario(new Date(2026, 3, 1, 12, 0), F), null); // miércoles santo normal
+  // 24 y 31 de diciembre: de 9:00 a 15:00 (aunque caiga en finde)
+  assert.strictEqual(L.fueraDeHorario(new Date(2026, 11, 24, 9, 0), F), null);
+  assert.strictEqual(L.fueraDeHorario(new Date(2026, 11, 24, 15, 0), F), null);
+  assert.match(L.fueraDeHorario(new Date(2026, 11, 24, 15, 1), F), /de 9:00 a 15:00/);
+  assert.match(L.fueraDeHorario(new Date(2026, 11, 31, 16, 0), F), /el 31\/12/);
+  assert.strictEqual(L.fueraDeHorario(new Date(2028, 11, 31, 9, 0), F), null); // 31/12/2028 es domingo: igual 9-15
   assert.throws(() => L.prepararVisita({ modo: 'reserva', fecha: '2026-12-05', hora: '21:30' }, d(4, 12, 0), [], F), /Fuera de horario/);
   assert.throws(() => L.prepararVisita({ modo: 'ahora', habitacion: '3', horas: 2 }, d(4, 22, 0), L.tablero([], d(4, 22, 0)).habs, F), /Fuera de horario/);
 });

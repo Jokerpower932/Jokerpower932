@@ -141,3 +141,4 @@
 - Entrada: "▶ Entra YA" / "📅 Reserva (día+hora)". Entra YA pone sola la hab recomendada (orden termos, configurable ORDEN_HAB). Reservas no cuentan para bono hasta que llegan. "Hoy" = de 6:00 a 6:00.
 - PENDIENTE preguntar: regla de los TERMOS (qué orden / qué habs comparten termo). Lola dijo "si quiero una estándar es la 4".
 - HORARIO entradas/reservas: L-V 9:00–21:40 · sáb, dom y festivos 10:00–21:10 (fueraDeHorario). Festivos editables en Ajustes (por defecto nacionales + Viernes Santo 26/27; faltan los autonómicos/locales). 'Ha llegado' no se bloquea por horario.
+- 24/12 y 31/12: entradas 9:00–15:00. Jueves y Viernes Santo: CERRADO (Pascua calculada sola cada año).

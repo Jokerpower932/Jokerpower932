@@ -368,7 +368,28 @@ function recomendar(habs, letra, horas, ahora) {
 
 /* Horario de entradas: L-V 9:00–21:40 · sábados, domingos y festivos 10:00–21:10 */
 var HORARIO = { laborable: [9 * 60, 21 * 60 + 40], finde: [10 * 60, 21 * 60 + 10] };
-var FESTIVOS_DEFECTO = ['01/01', '06/01', '01/05', '15/08', '12/10', '01/11', '06/12', '08/12', '25/12', '03/04/2026', '26/03/2027'];
+var FESTIVOS_DEFECTO = ['01/01', '06/01', '01/05', '15/08', '12/10', '01/11', '06/12', '08/12', '25/12'];
+
+/** Domingo de Pascua (cálculo de siempre, vale para cualquier año). */
+function pascua(y) {
+  var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mes = Math.floor((h + l - 7 * m + 114) / 31);
+  return new Date(y, mes - 1, ((h + l - 7 * m + 114) % 31) + 1);
+}
+
+/** Horario de ENTRADAS de ese día: { desde, hasta, que } en minutos, o { cerrado: 'Jueves Santo' }. */
+function horarioDelDia(d, festivos) {
+  var p = pascua(d.getFullYear()), mismo = function (x) { return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() && x.getDate() === d.getDate(); };
+  var jue = new Date(p.getFullYear(), p.getMonth(), p.getDate() - 3), vie = new Date(p.getFullYear(), p.getMonth(), p.getDate() - 2);
+  if (mismo(jue)) return { cerrado: 'Jueves Santo' };
+  if (mismo(vie)) return { cerrado: 'Viernes Santo' };
+  var dm = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+  if (dm === '24/12' || dm === '31/12') return { desde: 9 * 60, hasta: 15 * 60, que: 'el ' + dm };
+  var finde = d.getDay() === 0 || d.getDay() === 6 || esFestivo(d, festivos);
+  var h = finde ? HORARIO.finde : HORARIO.laborable;
+  return { desde: h[0], hasta: h[1], que: finde ? 'fines de semana y festivos' : 'de lunes a viernes' };
+}
 
 function esFestivo(d, festivos) {
   var dm = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
@@ -377,10 +398,10 @@ function esFestivo(d, festivos) {
 
 /** null = se puede entrar a esa hora · texto = por qué no. */
 function fueraDeHorario(fecha, festivos) {
-  var d = new Date(fecha), finde = d.getDay() === 0 || d.getDay() === 6 || esFestivo(d, festivos);
-  var h = finde ? HORARIO.finde : HORARIO.laborable, min = d.getHours() * 60 + d.getMinutes();
+  var d = new Date(fecha), h = horarioDelDia(d, festivos), min = d.getHours() * 60 + d.getMinutes();
+  if (h.cerrado) return 'CERRADO: ' + h.cerrado + ' no se trabaja';
   var t = function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); };
-  if (min < h[0] || min > h[1]) return 'Fuera de horario: ' + (finde ? 'fines de semana y festivos' : 'de lunes a viernes') + ' solo se entra de ' + t(h[0]) + ' a ' + t(h[1]);
+  if (min < h.desde || min > h.hasta) return 'Fuera de horario: ' + h.que + ' solo se entra de ' + t(h.desde) + ' a ' + t(h.hasta);
   return null;
 }
 
@@ -414,6 +435,6 @@ if (typeof module !== 'undefined') {
     prepararImportacion: prepararImportacion, buscarPosiblesDuplicados: buscarPosiblesDuplicados,
     HAB_FISICAS: HAB_FISICAS, habFisica: habFisica, inicioDia: inicioDia, ordenValido: ordenValido, tablero: tablero,
     conflicto: conflicto, recomendar: recomendar, prepararVisita: prepararVisita,
-    fueraDeHorario: fueraDeHorario, FESTIVOS_DEFECTO: FESTIVOS_DEFECTO
+    fueraDeHorario: fueraDeHorario, FESTIVOS_DEFECTO: FESTIVOS_DEFECTO, pascua: pascua
   };
 }
