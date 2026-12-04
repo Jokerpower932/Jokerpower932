@@ -14,3 +14,11 @@
 - Dispositivos: móviles de cada empleado
 - PROBLEMA PRINCIPAL: habitaciones muy sucias -> limpieza pasa de 15 min
 - Quiere APLICACIÓN (no web). Propuesta: app instalable (PWA) con icono en el móvil
+
+## Del documento de ChatGPT (2-12-2026) - copia en notas/requisitos_chatgpt.txt
+- Móviles: todos Android. Hoy usan Google Sheets (no Excel)
+- Premium 2h = 40€. Tabla completa de precios en el txt
+- Prioridad 1: hoja BONOS (~927 clientes). Cada 10 visitas, 1 gratis
+- Quiere pantalla tipo cuadrícula como Sheets, NO tarjetas grandes
+- Caja por turno, roles (empleado/propietaria), copias de seguridad
+- MIEDO: privacidad de nombres y teléfonos. Pasarme SOLO copia anonimizada

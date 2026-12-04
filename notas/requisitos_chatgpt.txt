@@ -1,0 +1,301 @@
+PROYECTO DE APLICACIÓN
+GESTIÓN DEL ESTABLECIMIENTO
+
+Resumen de requisitos y decisiones — 2 de diciembre de 2026
+
+1. Objetivo general
+
+Crear una aplicación propia que sustituya progresivamente al sistema
+actual de Google Sheets, manteniendo su forma de trabajo y ampliándola
+con información en tiempo real, acceso simultáneo desde móviles Android,
+permisos por usuario, historial de operaciones y copias de seguridad.
+
+2. Prioridad inmediata: clientes de BONOS
+
+La primera tarea será trabajar con una copia de la hoja BONOS, que
+contiene aproximadamente 927 clientes habituales. No se importarán
+inicialmente los aproximadamente 13.000 contactos de Google.
+
+-   Conservar nombre, teléfono, clasificación Est/HB cuando exista y
+    nombres alternativos.
+
+-   Conservar fechas, duración e importes de visitas, ciclos de
+    fidelización y bonos completados/cancelados.
+
+-   Identificar duplicados con cautela: no fusionar automáticamente por
+    coincidencia de nombre o teléfono.
+
+-   Mantener el historial completo cuando se canjee una estancia
+    gratuita.
+
+3. Diseño visual: conservar la experiencia de Google Sheets
+
+La pantalla principal debe ser una agenda visual en forma de cuadrícula,
+densa y ordenada, que permita conocer el estado del establecimiento de
+un vistazo. No se desea una aplicación basada en tarjetas grandes y
+múltiples pantallas.
+
+-   Reservas ordenadas cronológicamente, con habitaciones, horas de
+    entrada y salida y nombre del cliente.
+
+-   Estados identificados mediante colores y visibles sin abrir cada
+    reserva.
+
+-   Al seleccionar una fila se podrá consultar o modificar la reserva
+    según los permisos.
+
+-   En pantallas grandes se mostrará una vista amplia; en móviles se
+    conservarán las columnas esenciales y se permitirá desplazamiento
+    horizontal.
+
+Significado actual de los colores:
+
+  -----------------------------------------------------------------------
+  Color                               Significado
+  ----------------------------------- -----------------------------------
+  Azul                                Habitación ocupada
+
+  Azul de otro tono                   Próxima habitación que quedará
+                                      libre
+
+  Rojo                                Reserva pendiente de llegada
+
+  Verde fluorescente                  Habitación recién liberada
+
+  Sepia en el nombre                  Cliente que no participa en la
+                                      promoción de esa reserva
+
+  Blanco                              Reserva finalizada
+  -----------------------------------------------------------------------
+
+4. Horarios y reglas de reserva
+
+  -----------------------------------------------------------------------
+  Días                    Apertura                Cierre
+  ----------------------- ----------------------- -----------------------
+  Lunes a viernes         09:00                   22:30
+
+  Sábados, domingos y     10:00                   22:00
+  festivos                                        
+  -----------------------------------------------------------------------
+
+-   Estancia máxima: 5 horas. La habitación debe quedar libre
+    exactamente a la hora de cierre.
+
+-   Última entrada de una hora: 21:40 entre semana y 21:10 en fines de
+    semana y festivos.
+
+-   Si el cliente avisa de que llegará tarde, se mantiene la hora de
+    salida original.
+
+-   Si cancela, la habitación se libera inmediatamente.
+
+-   Si no avisa, la reserva se mantiene hasta 15 minutos antes de la
+    salida prevista; después se libera automáticamente.
+
+5. Habitaciones, equipamiento y preferencias
+
+  -----------------------------------------------------------------------
+  Habitación              Tipo                    Equipamiento principal
+  ----------------------- ----------------------- -----------------------
+  B                       Básica                  Cama doble; baño
+                                                  exclusivo fuera de la
+                                                  habitación
+
+  1                       Standard                Diván Tantra
+
+  2                       Standard                Diván Tantra
+
+  3                       Standard                Columpio y Cruz de San
+                                                  Andrés
+
+  4                       Standard                Diván Tantra
+
+  5                       Standard                Diván Tantra
+
+  6                       Standard                Columpio
+
+  7                       Premium                 Diván Tantra, columpio
+                                                  y Cruz de San Andrés
+  -----------------------------------------------------------------------
+
+Códigos de preferencia: D = Standard con diván (1, 2, 4 y 5); C =
+Standard con columpio (3 y 6); E = cualquier Standard disponible; 1* =
+habitación 1. También se puede solicitar un número concreto.
+
+Calentadores: grupo 1 = habitaciones 1 y B; grupo 2 = 2, 3 y 4; grupo 3
+= 5 y 6; habitación 7 independiente. La alternancia es una preferencia,
+nunca una restricción que haga esperar al cliente.
+
+6. Limpieza y disponibilidad
+
+-   Cada limpieza dura 15 minutos y solo se limpia una habitación a la
+    vez.
+
+-   La aplicación calcula la hora exacta de disponibilidad de cada
+    habitación.
+
+-   Se puede cambiar el orden de limpieza para atender preferencias de
+    clientes.
+
+-   Una salida anticipada provoca el recálculo inmediato de las
+    disponibilidades.
+
+-   La aplicación sugiere habitaciones; el empleado decide la
+    asignación.
+
+7. Tarifas y promociones
+
+Tarifas para dos personas:
+
+  -----------------------------------------------------------------------
+  Duración          Básica            Standard          Premium
+  ----------------- ----------------- ----------------- -----------------
+  1 h               20 €              25 €              30 €
+
+  1,5 h             25 €              30 €              35 €
+
+  2 h               25 €              30 €              40 €
+
+  2,5 h             30 €              35 €              45 €
+
+  3 h               35 €              40 €              50 €
+
+  3,5 h             40 €              45 €              55 €
+
+  4 h               45 €              50 €              60 €
+
+  4,5 h             50 €              55 €              65 €
+
+  5 h               55 €              60 €              70 €
+  -----------------------------------------------------------------------
+
+Más de dos personas: Básica no admite más de dos. Standard: 10 € por
+persona más 5 € por la primera hora y 10 € por cada hora posterior.
+Premium: 15 € por persona la primera hora y 10 € por cada hora
+posterior. Están confirmados los importes de 3 a 6 personas para una
+hora; falta concretar las fracciones de hora.
+
+-   Lambrusco: Standard desde 3 horas; Premium desde 2 horas; Básica no
+    participa.
+
+-   Si una ampliación alcanza el umbral promocional, la aplicación avisa
+    para entregar la botella.
+
+-   En Básica y Standard, reserva inicial de 1 hora: si se comunica la
+    ampliación al llegar, se ofrece una hora adicional por 5 €.
+
+-   Si se solicita después de llevar un buen rato, se cobra a 10 €/hora
+    proporcionalmente. Premium mantiene su tarifa normal.
+
+8. BONOS y fidelización
+
+-   Cada 10 visitas se obtiene una estancia gratuita.
+
+-   La recompensa se calcula según el promedio de las 10 visitas
+    anteriores o un valor equivalente por tipo de habitación; la regla
+    exacta debe verificarse con la hoja actual.
+
+-   La novena visita se marca en lila y la décima en verde caqui.
+
+-   Al utilizar el premio, el ciclo se reinicia, pero el anterior se
+    conserva en BONOS CANCELADOS.
+
+-   La participación se decide para cada reserva; no es obligatoria en
+    todas las visitas.
+
+-   Clientes Est, HB y clientes antiguos sin clasificación participan
+    igualmente.
+
+9. Clientes, incidencias y restricciones
+
+-   Las fichas podrán reunir teléfonos, alias, visitas e incidencias.
+
+-   Registrar incidencias con fecha, descripción objetiva, empleado y
+    medidas adoptadas.
+
+-   Se podrán adjuntar fotografías y vídeos a cada incidencia, con
+    almacenamiento privado y acceso controlado.
+
+-   Todos los empleados podrán consultar y añadir incidencias.
+
+-   Las restricciones aparecerán al introducir el teléfono, antes de
+    completar la reserva; el empleado deberá consultar al propietario.
+
+-   Solo el propietario podrá establecer o retirar restricciones y
+    utilizar «Perdonar / Rehabilitar». La rehabilitación conservará el
+    historial y registrará fecha, responsable y motivo.
+
+10. Agenda diaria y reservas futuras
+
+Hojas operativas actuales: mañana, tarde, sábado y domingo. Hojas
+auxiliares: BONOS, BONOS CANCELADOS, PRÓXIMAS RESERVAS y estado de
+limpieza.
+
+La aplicación deberá trasladar las reservas futuras a la agenda del día
+correspondiente mediante una acción controlada, marcar el registro
+original como transferido y evitar duplicados, sin borrar el historial.
+
+11. Caja, pagos y contabilidad
+
+-   Cada empleado ve únicamente la caja del turno que gestiona.
+
+-   Entre semana hay turno de mañana y tarde; sábados, domingos y
+    festivos son un único turno de jornada completa.
+
+-   El cierre de caja es obligatorio; las diferencias deben
+    justificarse.
+
+-   Tras el cierre, el empleado no puede editar. El propietario puede
+    corregir con justificación y registro.
+
+-   Solo el propietario accede a totales diarios consolidados y
+    contabilidad mensual/anual.
+
+-   Medios de pago: efectivo, tarjeta, Bizum, Revolut, BBVA, Santander y
+    recibos/depósitos.
+
+-   Una reserva puede dividirse entre varios medios de pago.
+
+-   Distinguir fecha del servicio y fecha de recepción del dinero para
+    no contabilizar dos veces los anticipos.
+
+12. Usuarios, seguridad y copias
+
+-   Acceso simultáneo desde varios móviles Android.
+
+-   Permisos diferenciados por rol y protección real de los datos, no
+    solo ocultación de pantallas.
+
+-   Registro de modificaciones y acciones relevantes.
+
+-   Copias de seguridad automáticas.
+
+-   Protección y control de acceso de fotografías y vídeos.
+
+13. Orden de trabajo
+
+1.  Analizar e importar la copia de BONOS y revisar duplicados e
+    historiales.
+
+2.  Diseñar la agenda visual para reproducir la claridad de Google
+    Sheets.
+
+3.  Implementar habitaciones, limpieza y disponibilidad.
+
+4.  Incorporar reservas, tarifas, promociones y anticipos.
+
+5.  Completar fichas de clientes, incidencias y restricciones.
+
+6.  Implementar caja, contabilidad y permisos.
+
+7.  Probar con varios usuarios y datos de ejemplo antes de la puesta en
+    marcha.
+
+14. Material necesario para comenzar
+
+Compartir una copia de la hoja BONOS, preferiblemente en formato .xlsx.
+No es necesario modificar el original. Se puede anonimizar información
+personal, siempre que se mantengan la estructura, las columnas,
+fórmulas, colores y relaciones necesarias para analizar su
+funcionamiento.
