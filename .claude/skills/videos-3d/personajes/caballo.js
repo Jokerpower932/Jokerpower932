@@ -24,17 +24,23 @@ function crearCaballo(conSilla = true) {
   const _Q = new THREE.Vector3();
   function actualizar(e) {
     const T = e.T, v = e.velocidad ?? 1;                       // v=0 quieto, 1 galope
-    const ciclo = T * 2.6 * v;
-    cuerpo.position.y = Math.abs(Math.sin(ciclo * Math.PI)) * 0.06 * v;
-    cuerpo.rotation.z = Math.sin(ciclo * Math.PI * 2) * 0.05 * v;
+    const ciclo = T * 2.3 * v;
+    // galope de 4 tiempos: el cuerpo sube y baja y cabecea
+    const fc = (ciclo % 1) * Math.PI * 2;
+    cuerpo.position.y = (0.035 + Math.sin(fc * 2 - 0.6) * 0.035) * v;
+    cuerpo.rotation.z = Math.sin(fc - 0.4) * 0.07 * v;
     patas.forEach(pt => {
-      const f = (ciclo + pt.fase) * Math.PI * 2;
-      const A = new THREE.Vector3(pt.x, 0.98 - cuerpo.position.y, 0.13 * pt.s);
-      const P = new THREE.Vector3(pt.x + Math.sin(f) * 0.32 * v + (pt.del ? 0.05 : -0.03), 0.07 + Math.max(0, Math.cos(f)) * 0.3 * v, 0.13 * pt.s);
-      P.y -= cuerpo.position.y;
-      const K = ik2(A, P, 0.46, 0.46, new THREE.Vector3(pt.del ? 1 : -1, 0, 0));
+      // fase de apoyo (pie en el suelo, se va hacia atrás) y de vuelo (el pie se recoge y avanza en arco)
+      const ph = ((ciclo + pt.fase) % 1 + 1) % 1, apoyo = 0.42;
+      let dx, dy;
+      if (ph < apoyo) { const u = ph / apoyo; dx = 0.36 - u * 0.72; dy = 0; }
+      else { const u = (ph - apoyo) / (1 - apoyo); dx = -0.36 + (1 - Math.cos(u * Math.PI)) / 2 * 0.72; dy = Math.sin(u * Math.PI) * (pt.del ? 0.34 : 0.26); }
+      const A = new THREE.Vector3(pt.x, 0.98 - cuerpo.position.y, 0.13 * pt.s).applyAxisAngle(new THREE.Vector3(0, 0, 1), -cuerpo.rotation.z * 0);
+      const P = new THREE.Vector3(pt.x + dx * v + (pt.del ? 0.05 : -0.03), 0.07 + dy * v - cuerpo.position.y, 0.13 * pt.s);
+      const K = ik2(A, P, 0.46, 0.46, new THREE.Vector3(pt.del ? 1 : -1, 0.15, 0));
       pt.sup.colocar(A, K); pt.inf.colocar(K, P); pt.rod.position.copy(K);
       pt.casco.position.copy(P).add(new THREE.Vector3(0, -0.02, 0)); pt.calcetin.position.copy(P).add(new THREE.Vector3(0, 0.06, 0));
+      pt.casco.rotation.z = ph >= apoyo ? (pt.del ? -0.8 : 0.8) * Math.sin(((ph - apoyo) / (1 - apoyo)) * Math.PI) : 0;   // el casco se dobla al recoger
     });
     const base = [[-0.82, 1.38], [-0.95, 1.3], [-1.05, 1.15], [-1.1, 0.98], [-1.12, 0.82]];
     const pts = base.map(([x, y], k) => new THREE.Vector3(x - v * 0.05 * k, y + v * 0.06 * k, Math.sin(T * 6 - k * 0.8) * 0.03 * k));

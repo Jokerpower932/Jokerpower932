@@ -84,7 +84,7 @@ function geoModelo(nombre) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(dec(M.p, Float32Array), 3));
   g.setAttribute("normal", new THREE.BufferAttribute(dec(M.n, Float32Array), 3));
-  if (M.c) g.setAttribute("color", new THREE.BufferAttribute(dec(M.c, Float32Array), 3));
+  if (M.c) { const c = dec(M.c, Float32Array); for (let i = 0; i < c.length; i++) c[i] = Math.pow(c[i], 2.2); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); }   // los colores vienen en sRGB
   g.setIndex(new THREE.BufferAttribute(dec(M.i, Uint32Array), 1));
   return (_geoCache[nombre] = g);
 }

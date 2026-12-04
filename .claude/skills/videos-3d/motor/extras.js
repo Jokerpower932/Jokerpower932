@@ -63,7 +63,8 @@ function crearExtras(TL, scene, deco, PJ, $) {
       // Jada sale volando
       const a = Math.min(dt, 1.6);
       PJ.gato.g.position.set(gatoIni.x - 3.6 * a, gatoIni.y + 2.6 * a - 4.9 * a * a, gatoIni.z + 0.6 * a);
-      PJ.gato.g.rotation.set(gatoRot.x + 3 * a, gatoRot.y, gatoRot.z + 8 * a);
+      PJ.gato.g.rotation.set(gatoRot.x + 2.2 * a, gatoRot.y + 1.5 * a, gatoRot.z + 6.5 * a);
+      const estira = 1 + 0.35 * Math.exp(-a * 5); PJ.gato.g.scale.set(1 / Math.sqrt(estira), estira, 1 / Math.sqrt(estira));   // se estira con el golpe
       PJ.gato.g.visible = dt < 1.4;
       // la mesa vuela y cae
       const b = Math.min(dt, 0.75), suelo = Math.max(0, est.mesaIni.y + 1.9 * b - 4.9 * b * b);
