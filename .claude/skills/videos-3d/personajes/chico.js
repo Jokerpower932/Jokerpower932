@@ -9,14 +9,12 @@ function crearChico() {
     cuerpo.add(muslo, pierna);
     const rod = esfera(0.071, VAQ, 0.005); cuerpo.add(rod);
     const tobillo = esfera(0.06, VAQ, 0.004); cuerpo.add(tobillo);
-    const zap = esfera(0.075, 0xeeeeee, 0.006); zap.scale.set(0.95, 0.6, 1.7); zap.position.set(0.1 * s, 0.05, 0.05); cuerpo.add(zap); zap.visible = false;
-    const lengueta = esfera(0.04, 0xf6f6f6, 0.003); lengueta.scale.set(0.9, 0.5, 1.2); lengueta.position.set(0.1 * s, 0.085, 0.07); lengueta.rotation.x = -0.4; cuerpo.add(lengueta); lengueta.visible = false;
-    for (let k = 0; k < 3; k++) { const c = malla(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 6), 0x2b2b31, 0); c.rotation.z = Math.PI / 2; c.position.set(0.1 * s, 0.094 - k * 0.008, 0.085 + k * 0.022); cuerpo.add(c); }
-    const franja = esfera(0.0755, 0xc4141f, 0); franja.scale.set(0.97, 0.12, 1.4); franja.position.set(0.1 * s, 0.06, 0.03); cuerpo.add(franja); franja.visible = false;
-    const vuelta = malla(new THREE.TorusGeometry(0.072, 0.016, 8, 24), 0x34466b, 0.003); vuelta.rotation.x = Math.PI / 2; vuelta.position.set(0.1 * s, 0.14, 0); cuerpo.add(vuelta);
-    const suela = esfera(0.076, 0xc4141f, 0); suela.scale.set(0.97, 0.22, 1.72); suela.position.set(0.1 * s, 0.022, 0.05); cuerpo.add(suela); suela.visible = false;
-    const zapE = modelo("juan_zapato", 0xffffff, 0.005); zapE.position.set(0.1 * s, 0.048, 0.05); cuerpo.add(zapE);
-    return { s, muslo, pierna, rod, tobillo };
+    // el pie entero (zapatilla, cordones, vuelta del vaquero) va en un grupo que sigue al tobillo
+    const pie = new THREE.Group(); cuerpo.add(pie);
+    for (let k = 0; k < 3; k++) { const c = malla(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 6), 0x2b2b31, 0); c.rotation.z = Math.PI / 2; c.position.set(0, 0.004 - k * 0.008, 0.085 + k * 0.022); pie.add(c); }
+    const vuelta = malla(new THREE.TorusGeometry(0.072, 0.016, 8, 24), 0x34466b, 0.003); vuelta.rotation.x = Math.PI / 2; vuelta.position.set(0, 0.05, 0); pie.add(vuelta);
+    const zapE = modelo("juan_zapato", 0xffffff, 0.005); zapE.position.set(0, -0.042, 0.05); pie.add(zapE);
+    return { s, muslo, pierna, rod, tobillo, pie };
   });
   const caderaG = new THREE.Group(); cuerpo.add(caderaG);
   const cadera = esfera(0.2, VAQ, 0.006); cadera.scale.set(1.05, 0.55, 0.72); cadera.position.y = 0.92; caderaG.add(cadera); cadera.visible = false;
@@ -191,17 +189,18 @@ function crearChico() {
   function actualizar(e) {
     const T = e.T, em = EMO[e.emocion] || EMO.normal, habla = e.habla ? e.boca : 0;
     const caido = e.emocion === "triste" || e.emocion === "quejica" ? 1 : 0, alegre = e.emocion === "feliz" || e.emocion === "contento" ? 1 : 0;
-    const bob = -0.012 - 0.008 * Math.sin(T * 0.9) - 0.025 * caido + (alegre ? Math.abs(Math.sin(T * 6)) * 0.012 : 0);
+    const bob = e.montado ? 0 : -0.012 - 0.008 * Math.sin(T * 0.9) - 0.025 * caido + (alegre ? Math.abs(Math.sin(T * 6)) * 0.012 : 0);
     caderaG.position.set(Math.sin(T * 0.45) * 0.015, bob, 0); caderaG.rotation.z = Math.sin(T * 0.45) * 0.025;
     pecho.position.y = -0.95 + Math.sin(T * 2) * 0.004;
     cintura.rotation.set(0.04 * (e.habla ? 1 : 0) + 0.13 * caido - 0.04 * alegre, Math.sin(T * 0.7) * 0.05 + (e.habla ? Math.sin(T * 2.3) * 0.04 : 0), Math.sin(T * 0.8) * 0.012 - caderaG.rotation.z * 0.8);
     pecho.rotation.set(0, 0, 0);
     cuello.rotation.x = pitch * 0.35;
     // piernas: cadera → rodilla (IK) → tobillo quieto en el suelo
-    piernas.forEach(({ s, muslo, pierna, rod, tobillo }) => {
+    piernas.forEach(({ s, muslo, pierna, rod, tobillo, pie }) => {
       const H = new THREE.Vector3(0.1 * s, 0.9, 0).applyMatrix4(new THREE.Matrix4().compose(caderaG.position, caderaG.quaternion, caderaG.scale));
-      const A = new THREE.Vector3(0.1 * s, 0.09, 0);
-      const K = ik2(H, A, 0.415, 0.415, new THREE.Vector3(0, 0, 1));
+      const A = e.montado ? new THREE.Vector3(0.3 * s, 0.3, 0.14) : new THREE.Vector3(0.1 * s, 0.09, 0);   // montado: pies en los estribos
+      const K = ik2(H, A, 0.415, 0.415, e.montado ? new THREE.Vector3(0.8 * s, 0, 1) : new THREE.Vector3(0, 0, 1));
+      pie.position.copy(A);
       muslo.colocar(H, K); pierna.colocar(K, A); rod.position.copy(K); tobillo.position.copy(A);
     });
     g.updateMatrixWorld(true);
@@ -229,6 +228,9 @@ function crearChico() {
       } else if (pose === "explica" && s > 0) {
         const m = Math.sin(T * 5) * 0.03 * (habla > 0.1 ? 1 : 0.3);
         codo = new THREE.Vector3(0.3, 1.14, 0.05); mano = new THREE.Vector3(0.26, 1.24 + m, 0.27);
+      } else if (pose === "jinete") {
+        if (s > 0) { codo = new THREE.Vector3(0.34, 1.5, 0.02); mano = new THREE.Vector3(0.36, 1.82 + Math.sin(T * 7) * 0.05, 0.08); }
+        else { codo = new THREE.Vector3(-0.28, 1.15, 0.12); mano = new THREE.Vector3(-0.12, 1.12, 0.34); }
       } else if (pose === "celebra") {
         const m = Math.sin(T * 9 + i) * 0.04;
         codo = new THREE.Vector3(0.32 * s, 1.45, 0.06); mano = new THREE.Vector3(0.3 * s, 1.76 + m, 0.1);
@@ -251,5 +253,12 @@ function crearChico() {
       b.pulgar.rotation.x = puno || senala ? 0.9 : 0.2;
     });
   }
-  return { g, cabeza, actualizar, objMano, alturaCabeza: 1.75 };
+  const taco = crearTaco(); taco.visible = false; pecho.add(taco);
+  const _act = actualizar;
+  function actualizar2(e) {
+    _act(e);
+    taco.visible = !!e.taco;
+    if (e.taco) { const b = brazos[1]; taco.position.copy(b.mano.position); taco.rotation.set(0, 0, -0.5 + Math.sin(e.T * 7) * 0.6); }
+  }
+  return { g, cabeza, actualizar: actualizar2, objMano, alturaCabeza: 1.75, brazos };
 }

@@ -1,0 +1,489 @@
+{
+ "titulo": "ralph-lauren",
+ "decorado": "almacen",
+ "gancho": "¿Tu Ralph Lauren es <b>falsa</b>?",
+ "final": "Episodio 2... muy pronto",
+ "pausa_base": 0.16,
+ "musica_estilo": "jazz",
+ "cola": 3.0,
+ "extra": {
+  "gancho_dura": 2.6,
+  "portatil": false,
+  "gato_lugar": {
+   "pos": [
+    -0.72,
+    0.775,
+    -0.27
+   ],
+   "ry": 0.2
+  },
+  "expositor": {
+   "pos": [
+    -0.15,
+    0.775,
+    -0.3
+   ],
+   "ry": -0.25,
+   "escala": 0.62
+  },
+  "planos": {
+   "lejos": {
+    "pos": [
+     -0.2,
+     1.7,
+     6.0
+    ],
+    "mira": [
+     -0.4,
+     1.3,
+     -0.3
+    ],
+    "fov": 40
+   },
+   "jada": {
+    "pos": [
+     -0.5,
+     1.5,
+     1.7
+    ],
+    "mira": [
+     -0.6,
+     1.33,
+     -0.3
+    ],
+    "fov": 40
+   },
+   "jada_cerca": {
+    "pos": [
+     -0.7,
+     1.56,
+     0.85
+    ],
+    "mira": [
+     -0.72,
+     1.48,
+     -0.27
+    ],
+    "fov": 40
+   },
+   "polo": {
+    "pos": [
+     -0.3,
+     1.35,
+     0.95
+    ],
+    "mira": [
+     -0.25,
+     1.25,
+     -0.3
+    ],
+    "fov": 40
+   },
+   "duo": {
+    "pos": [
+     -0.45,
+     1.62,
+     2.3
+    ],
+    "mira": [
+     -0.45,
+     1.52,
+     -0.3
+    ],
+    "fov": 40
+   }
+  }
+ },
+ "lineas": [
+  {
+   "quien": "gato",
+   "texto": "[orgullo] ¿Has tenido que comprar una prenda de Ralph Lauren y no has sabido si era auténtica o no?",
+   "clave": [
+    "ralph",
+    "auténtica"
+   ],
+   "plano": "jada",
+   "acercar": {
+    "desde": "lejos",
+    "dura": 3.2
+   },
+   "emocion": "orgullo",
+   "mira": {
+    "gato": "camara"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "[feliz] ¡Hola a todos! Me llamo Jada, de Jada Vintage, y este vídeo es el primero de la sección de...",
+   "clave": [
+    "jada,",
+    "vintage,"
+   ],
+   "plano": "jada_cerca",
+   "emocion": "feliz",
+   "mira": {
+    "gato": "camara"
+   },
+   "pose": {
+    "gato": "saluda"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Identificando tipos de ropa. Y hoy toca... ¡Ralph Lauren!",
+   "clave": [
+    "ralph",
+    "lauren!"
+   ],
+   "plano": "jada",
+   "emocion": "sonrisota",
+   "mira": {
+    "gato": "camara"
+   },
+   "titulo": {
+    "inicio": 0,
+    "dura": 3.4,
+    "chip": "NUEVA SERIE",
+    "grande": "IDENTIFICANDO TIPOS DE ROPA",
+    "sub": "Episodio 1 · Ralph Lauren"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Su nombre completo es Polo Ralph Lauren. La creó Ralph Lauren, que nació como Ralph Lifshitz, y empezó en 1967 vendiendo corbatas.",
+   "clave": [
+    "polo",
+    "lifshitz,",
+    "corbatas."
+   ],
+   "plano": "duo",
+   "emocion": "orgullo",
+   "mira": {
+    "gato": "camara"
+   },
+   "datos": {
+    "items": [
+     [
+      0.2,
+      "Marca",
+      "Polo Ralph Lauren"
+     ],
+     [
+      2.0,
+      "Creador",
+      "Ralph Lauren (Ralph Lifshitz)"
+     ],
+     [
+      4.6,
+      "1967",
+      "Empezó vendiendo corbatas"
+     ]
+    ]
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "¿Y el jinete del logo? El polo es el deporte elegante de los ricos, y ese estilo de vida es justo lo que quería vender. Salió en 1971.",
+   "clave": [
+    "jinete",
+    "ricos,",
+    "1971."
+   ],
+   "plano": "polo",
+   "emocion": "calma",
+   "mira": {
+    "gato": "camara"
+   },
+   "pose": {
+    "gato": "senala"
+   },
+   "datos": {
+    "items": [
+     [
+      0.3,
+      "Logo",
+      "Jinete de polo"
+     ],
+     [
+      2.6,
+      "¿Por qué?",
+      "El deporte elegante de los ricos"
+     ],
+     [
+      5.4,
+      "1971",
+      "Aparece el jinete"
+     ]
+    ]
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Vamos con las tres pruebas para pillar una falsa. Prueba uno: el caballo bordado.",
+   "clave": [
+    "tres",
+    "falsa.",
+    "caballo"
+   ],
+   "plano": "duo",
+   "emocion": "concentrada",
+   "mira": {
+    "gato": "camara"
+   },
+   "prueba": {
+    "n": 1,
+    "titulo": "El caballo bordado",
+    "inicio": 2.2,
+    "dura": 2.0
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "En el original se ven las patas, el taco y el jinete. En el falso es una mancha con hilos sueltos.",
+   "clave": [
+    "original",
+    "mancha"
+   ],
+   "plano": "duo",
+   "emocion": "concentrada",
+   "mira": {
+    "gato": "camara"
+   },
+   "comparar": {
+    "tipo": "caballo",
+    "inicio": 0
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Prueba dos: los botones.",
+   "clave": [
+    "botones."
+   ],
+   "plano": "duo",
+   "emocion": "concentrada",
+   "mira": {
+    "gato": "camara"
+   },
+   "prueba": {
+    "n": 2,
+    "titulo": "Los botones",
+    "inicio": 0,
+    "dura": 1.6
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Los botones originales no llevan nada escrito. Si pone Polo Ralph Lauren grabado, desconfía.",
+   "clave": [
+    "nada",
+    "grabado,",
+    "desconfía."
+   ],
+   "plano": "duo",
+   "emocion": "enfadada",
+   "mira": {
+    "gato": "camara"
+   },
+   "comparar": {
+    "tipo": "botones",
+    "inicio": 0
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Prueba tres: la etiqueta del cuello.",
+   "clave": [
+    "etiqueta"
+   ],
+   "plano": "duo",
+   "emocion": "concentrada",
+   "mira": {
+    "gato": "camara"
+   },
+   "prueba": {
+    "n": 3,
+    "titulo": "La etiqueta",
+    "inicio": 0,
+    "dura": 1.7
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Letras raras, mal centradas o faltas de ortografía... falsa. Y ojo: que ponga Made in China no significa que sea falsa.",
+   "clave": [
+    "falsa.",
+    "china"
+   ],
+   "plano": "duo",
+   "emocion": "chulo",
+   "mira": {
+    "gato": "camara"
+   },
+   "comparar": {
+    "tipo": "etiqueta",
+    "inicio": 0
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "[feliz] Y ahora, ¿qué significa cada etiqueta?",
+   "clave": [
+    "etiqueta?"
+   ],
+   "plano": "jada_cerca",
+   "emocion": "feliz",
+   "mira": {
+    "gato": "camara"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Azul marino con Polo by Ralph Lauren: la línea principal, la de siempre.",
+   "clave": [
+    "principal,"
+   ],
+   "plano": "duo",
+   "emocion": "calma",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "polo"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Si pone Lauren, es su línea más económica.",
+   "clave": [
+    "económica."
+   ],
+   "plano": "duo",
+   "emocion": "calma",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "lauren"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Polo Sport es la línea deportiva de los noventa, y hoy mucha gente la busca.",
+   "clave": [
+    "noventa,",
+    "busca."
+   ],
+   "plano": "duo",
+   "emocion": "orgullo",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "sport"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "RRL, o Double RL, es ropa premium inspirada en la ropa de trabajo americana.",
+   "clave": [
+    "premium",
+    "trabajo"
+   ],
+   "plano": "duo",
+   "emocion": "orgullo",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "rrl"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "[sonrisota] Y si es Purple Label, has triunfado: es su línea de máximo lujo.",
+   "clave": [
+    "triunfado:",
+    "lujo."
+   ],
+   "plano": "duo",
+   "emocion": "sonrisota",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "purple"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "[feliz] ¿Y tú cuál tienes? Te leo en comentarios.",
+   "clave": [
+    "comentarios."
+   ],
+   "plano": "jada_cerca",
+   "emocion": "contenta",
+   "mira": {
+    "gato": "camara"
+   }
+  },
+  {
+   "quien": "chico",
+   "texto": "¡Yujuuuuuuuu!",
+   "clave": [
+    "¡yujuuuuuuuu!"
+   ],
+   "plano": "general",
+   "emocion": "feliz",
+   "mira": {
+    "chico": "camara"
+   },
+   "despues": 0.05,
+   "sfx": [
+    [
+     "archivo:sonidos/relincho.mp3|0|0|0.6",
+     0.0
+    ]
+   ]
+  },
+  {
+   "quien": "gato",
+   "texto": "¿Pero qué cojones?",
+   "clave": [
+    "cojones?"
+   ],
+   "plano": "jada_cerca",
+   "emocion": "asustada",
+   "mira": {
+    "gato": "camara"
+   },
+   "estampida": {},
+   "despues": 0.12
+  },
+  {
+   "quien": "gato",
+   "texto": "",
+   "dura": 2.6,
+   "plano": "general",
+   "emocion": "asustada",
+   "sfx": [
+    [
+     "archivo:sonidos/golpe.mp3|0|0|1.0",
+     0
+    ],
+    [
+     "archivo:sonidos/mesa_rota.mp3|0.3|3.6|0.9",
+     0.0
+    ],
+    [
+     "archivo:sonidos/destrozo.mp3|4.6|4.0|0.8",
+     0.15
+    ],
+    [
+     "archivo:sonidos/relincho.mp3|0|0|0.8",
+     0.3
+    ]
+   ]
+  }
+ ]
+}

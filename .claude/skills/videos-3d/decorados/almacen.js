@@ -23,10 +23,10 @@ function crearAlmacen(TL) {
   for (const y of niveles) for (const z of [-0.22, 0.22]) { const l = malla(new THREE.BoxGeometry(4.86, 0.09, 0.05), NAR, 0.004); l.position.set(0, y, z); est.add(l); }
   for (const y of niveles) { const b = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.02, 0.44), toon(0xd8d4cc)); b.position.set(0, y + 0.05, 0); est.add(b); }
   // arriba: cajas de cartón
-  let k = 0;
+  let k = 0; const cajas = [];
   for (let i = 0; i < 9; i++) {
     const w = 0.42 + (i % 3) * 0.08, h = 0.36 + (i % 2) * 0.12;
-    const cj = malla(new THREE.BoxGeometry(w, h, 0.4), [CART, 0xb98a50, 0xd4a86e][i % 3], 0.004); cj.position.set(-2.2 + i * 0.52, 1.9 + h / 2, 0); est.add(cj);
+    const cj = malla(new THREE.BoxGeometry(w, h, 0.4), [CART, 0xb98a50, 0xd4a86e][i % 3], 0.004); cj.position.set(-2.2 + i * 0.52, 1.9 + h / 2, 0); est.add(cj); cajas.push(cj);
     const cinta = new THREE.Mesh(new THREE.BoxGeometry(w * 1.002, 0.035, 0.402), toon(0xa37a45)); cinta.position.copy(cj.position).setY(1.9 + h * 0.55); est.add(cinta);
   }
   // en medio: barra con ropa colgada
@@ -184,5 +184,5 @@ function crearAlmacen(TL) {
     lzPant.pinta({ texto: P.texto || "", n, cursor, aviso, titulo: P.titulo });
     vapor.forEach((v, i) => { const k = ((T * 0.5 + i / 3) % 1); v.position.set(Math.sin(T * 2 + i * 2) * 0.012, 0.1 + k * 0.14, Math.cos(T * 1.7 + i) * 0.008); v.scale.setScalar(0.6 + k * 1.4); v.material.opacity = 0.45 * Math.sin(Math.PI * k); });
   }
-  return { g, planos, lugares, actualizar };
+  return { g, planos, lugares, actualizar, mesa, port, silla, taza, cajas, est };
 }

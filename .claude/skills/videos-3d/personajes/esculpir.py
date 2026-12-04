@@ -186,6 +186,43 @@ def juan_palma(p):
     return d
 
 
+# ================= CABALLO (mira hacia +X, suelo en y=0) =================
+def caballo(p):
+    d = elip(p, (0, 1.2, 0), (0.6, 0.3, 0.26))                                         # barriga
+    d = smin(d, elip(p, (0.5, 1.22, 0), (0.27, 0.31, 0.24)), 0.12)                    # pecho
+    d = smin(d, elip(p, (-0.5, 1.26, 0), (0.32, 0.31, 0.27)), 0.12)                   # ancas
+    d = smin(d, cono_r(p, (0.6, 1.36, 0), (0.88, 1.78, 0), 0.21, 0.12), 0.1)          # cuello
+    d = smin(d, cono_r(p, (0.9, 1.84, 0), (1.14, 1.56, 0), 0.115, 0.075), 0.06)       # cabeza
+    d = smin(d, elip(p, (1.15, 1.53, 0), (0.09, 0.085, 0.078)), 0.04)                 # morro
+    for s in (-1, 1):
+        d = smin(d, cono_r(p, (0.86, 1.92, 0.05 * s), (0.83, 2.04, 0.06 * s), 0.03, 0.006), 0.02)   # orejas
+        d = smin(d, elip(p, (0.5, 1.02, 0.14 * s), (0.13, 0.2, 0.09)), 0.07)          # paletillas
+        d = smin(d, elip(p, (-0.52, 1.06, 0.15 * s), (0.18, 0.24, 0.1)), 0.07)        # muslos
+    d = smin(d, cono_r(p, (0.7, 1.62, 0), (0.95, 1.98, 0), 0.07, 0.05), 0.05)         # crin (volumen)
+    return d
+
+
+def caballo_color(v):
+    c = np.tile([0.55, 0.34, 0.2], (len(v), 1))                                        # castaño
+    x, y, z = v[:, 0], v[:, 1], v[:, 2]
+    crin = (y > 1.55) & (x < 0.98) & (x > 0.6) & ((y - 1.62) > (x - 0.7) * 1.44 - 0.02) & (np.abs(z) < 0.075)
+    c[crin] = [0.16, 0.1, 0.07]
+    morro = x > 1.12; c[morro] = [0.35, 0.22, 0.15]
+    mancha = (x > 0.95) & (np.abs(z) < 0.025) & (y > 1.6); c[mancha] = [0.95, 0.92, 0.88]           # estrella blanca
+    return c
+
+
+def polo(p):                                                                            # polo de manga corta, de frente (z = grosor)
+    d = caja(p, (0, 0, 0), (0.24, 0.32, 0.025), 0.02)
+    for s in (-1, 1):
+        d = smin(d, caja(p, (0.27 * s, 0.2, 0), (0.1, 0.09, 0.022), 0.02), 0.03)        # mangas
+    d = smin(d, toro_x((p[0], p[1], p[2]), (0, 0.31, 0.0), 0.075, 0.022, 1.45), 0.02)   # cuello
+    d = smin(d, caja(p, (0, 0.2, 0.024), (0.028, 0.11, 0.006), 0.004), 0.004)           # tapeta
+    d = resta(d, elip(p, (0, 0.34, 0.0), (0.06, 0.03, 0.06)), 0.01)                     # hueco del cuello
+    d = d + 0.002 * np.sin(p[1] * 50 + p[0] * 8) * smoothstep(0.0, -0.25, p[1])         # caída de la tela
+    return d
+
+
 PIEZAS = {
     "jada_cuerpo": (jada_cuerpo, (-0.2, -0.01, -0.22), (0.2, 0.8, 0.2), 0.0068, None),
     "jada_cabeza": (jada_cabeza, (-0.2, -0.17, -0.2), (0.2, 0.17, 0.19), 0.0055, None),
@@ -196,6 +233,8 @@ PIEZAS = {
     "juan_torso": (juan_torso, (-0.3, 0.94, -0.2), (0.3, 1.56, 0.2), 0.0075, None),
     "juan_cadera": (juan_cadera, (-0.24, 0.76, -0.18), (0.24, 1.04, 0.17), 0.0075, None),
     "juan_zapato": (juan_zapato, (-0.09, -0.06, -0.14), (0.09, 0.06, 0.15), 0.0045, juan_zapato_color),
+    "caballo": (caballo, (-0.95, 0.75, -0.4), (1.3, 2.1, 0.4), 0.016, caballo_color),
+    "polo": (polo, (-0.42, -0.36, -0.06), (0.42, 0.4, 0.06), 0.008, None),
     "juan_palma": (juan_palma, (-0.06, -0.01, -0.03), (0.06, 0.07, 0.03), 0.0028, None),
 }
 

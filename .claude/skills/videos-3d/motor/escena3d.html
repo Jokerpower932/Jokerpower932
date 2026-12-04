@@ -41,7 +41,9 @@
 <script src="../personajes/comun.js"></script>
 <script src="../personajes/gato.js"></script>
 <script src="../personajes/chico.js"></script>
+<script src="../personajes/caballo.js"></script>
 <script src="../decorados/almacen.js"></script>
+<script src="extras.js"></script>
 <script>
 const TL = window.TL;
 const $ = id => document.getElementById(id);
@@ -72,6 +74,7 @@ poner("gato", crearGato());
 poner("chico", crearChico());
 // sombras: todo lo sólido proyecta y recibe sombra (los bordes negros y las placas planas no)
 scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshToonMaterial) { o.castShadow = true; o.receiveShadow = true; } });
+const EX = retrato ? null : crearExtras(TL, scene, deco, PJ, $);
 
 // --- subtítulos en trozos de 1-3 palabras
 for (const L of TL.lineas) {
@@ -119,12 +122,16 @@ window.pintar = function (t) {
   if (retrato) nombre = "dos";
   const P = deco.planos[nombre] || deco.planos.dos;
   const dur = Math.max(0.5, (L.fin || 1) - t0 + 0.4), k = limita((t - t0) / dur, 0, 1), em = 1 - Math.pow(1 - k, 2);
-  const pos = P.pos.map((v, j) => v + (P.mira[j] - v) * 0.07 * em);
+  let pos = P.pos.map((v, j) => v + (P.mira[j] - v) * 0.07 * em), mira = P.mira, fovB = P.fov || 40;
+  if (L.acercar && deco.planos[L.acercar.desde] && nombre === L.plano) {          // la cámara se acerca desde lejos
+    const D = deco.planos[L.acercar.desde], ka = 1 - Math.pow(1 - limita((t - L.ini + (L.acercar.antes || 0)) / L.acercar.dura, 0, 1), 3);
+    pos = D.pos.map((v, j) => v + (P.pos[j] - v) * ka); mira = D.mira.map((v, j) => v + (P.mira[j] - v) * ka); fovB = (D.fov || 40) + (fovB - (D.fov || 40)) * ka;
+  }
   const pun = 1 - pop(limita((t - t0) / 0.22, 0, 1)) * 0;           // sin rebote raro
-  let temblor = 0; if (L.temblor && enLinea) temblor = 0.012;
+  let temblor = 0; if (L.temblor && enLinea) temblor = 0.012; if (EX) temblor += EX.temblor(t);
   cam.position.set(pos[0] + Math.sin(t * 53) * temblor, pos[1] + Math.cos(t * 47) * temblor, pos[2]);
-  cam.fov = (P.fov || 40) * (1 + 0.05 * (1 - limita((t - t0) / 0.18, 0, 1))); cam.updateProjectionMatrix();
-  cam.lookAt(...P.mira);
+  cam.fov = fovB * (1 + 0.05 * (1 - limita((t - t0) / 0.18, 0, 1))); cam.updateProjectionMatrix();
+  cam.lookAt(...mira);
   // personajes
   const camW = cam.position.clone();
   for (const k2 of ["gato", "chico"]) {
@@ -141,13 +148,16 @@ window.pintar = function (t) {
       T: t, boca: yo ? ((TL.boca[k2] || [])[f] || 0) : 0, habla: yo,
       parp: ((t + (k2 === "gato" ? 0 : 1.4)) % 3.3) < 0.12,
       emocion: retrato ? (k2 === "gato" ? "orgullo" : "feliz") : (yo ? (L.emocion || "normal") : (L.emocion_otro || (k2 === "gato" && L.quien !== "gato" ? "normal" : "normal"))),
-      gafasK: k2 === "gato" ? gafasK(t, L) : 0, miraW, pose: (L.pose || {})[k2] || (retrato ? (k2 === "gato" ? "saluda" : "reposo") : undefined),
+      gafasK: k2 === "gato" ? gafasK(t, L) : 0, miraW, pose: (k2 === "chico" && EX && EX.jinete(t)) ? "jinete" : (L.pose || {})[k2] || (retrato ? (k2 === "gato" ? "saluda" : "reposo") : undefined),
       cabZ: yo && (L.palabras || []).some(p => p[0].includes("?")) ? 0.13 * (k2 === "gato" ? 1 : -1) : 0,
+      montado: k2 === "chico" && EX && EX.jinete(t), taco: k2 === "chico" && EX && EX.jinete(t),
       gesto: li, teclea: k2 === "gato" && !!(L.teclea && t >= L.ini + (L.teclea.inicio || 0) && t <= L.ini + (L.teclea.inicio || 0) + (L.teclea.dura || 99)),
     });
   }
+  if (EX) EX.actualizar3D(t);
   renderer.render(scene, cam);
   if (retrato) return;
+  if (EX) EX.capas2D(t);
   // --- capas 2D
   // subtítulos
   let subHtml = "", subK = 1;
