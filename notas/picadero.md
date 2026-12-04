@@ -46,3 +46,12 @@
 - Etiquetas de cliente: prohibido para siempre / rehabilitado / remolón (sale tarde siempre)
 - Prioridad absoluta: que se parezca a Google Sheets y sea MUY fácil (hay empleadas mayores, p.ej. una se agobia con 2-3 clientes a la vez)
 - Tiene la hoja BONOS preparada. Siguiente paso: pasármela ANONIMIZADA
+
+## Hoja actual (explicada en directo 4-12-2026)
+- Hojas: MAÑANA y TARDE (iguales), BONOS
+- Columnas: nº reserva, habitación, entrada, salida, nombre (como en su agenda), teléfono, Bizum (importe ya pagado -> no cobrar otra vez), efectivo, tarjeta, observaciones. Quiere añadir más campos (pendiente)
+- Colores: AZUL = ocupada | AZUL FOSFORITO = la próxima en salir | BLANCO = ya se fueron | ROJO = reservada y pagada, aún no ha llegado | ROSA en el nombre = no quiere la promo (el doc decía sepia)
+- Fila AMARILLA = estado de las 8 habitaciones (B,1-7); emoji VERDE = libre
+- Colores los pone la dueña/empleadas a mano
+- BONOS: nombre, teléfono, y por visita fecha+horas+importe hasta 10; la 9ª se colorea
+- Cada día BORRA la hoja y guarda los datos en otro sitio (PENDIENTE: dónde y cómo)
