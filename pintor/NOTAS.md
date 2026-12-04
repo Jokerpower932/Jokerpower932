@@ -32,3 +32,4 @@
 - Directo: móvil en VERTICAL. Burbuja flotante de TikTok sale en el stream: minimizarla a una esquina.
 - Necesita PC + TikTok LIVE Studio. GitHub: falta permiso para hacer push.
 - Captura usuario 1/12: en modo Juegos TikTok emite HORIZONTAL (sale botón girar) y el vertical queda pequeño en medio. Solución: ?obs&lite&horizontal con el móvil tumbado.
+- v32: 10 vídeos promo hechos (videos/tiktok, H.264, ignorados en git) con grabar10.js (scratchpad). Cada vídeo tiene gancho propio (VIDEOS[x].h); nuevo vídeo 'paisaje'. Mientras graba no hay charla ni paisajes sueltos.
