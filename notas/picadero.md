@@ -30,3 +30,13 @@
 - Clientes a veces dan nombre/teléfono falso o no lo dan
 - Solo importar los ~927 de BONOS (no los 13.000 de la agenda, mezclados con personales)
 - Al principio usar app + Google Sheets en paralelo
+
+## Buscador de teléfonos mal apuntados (4-12-2026)
+- Errores típicos: último dígito cambiado, dos dígitos girados (65625/65652), 10 dígitos en vez de 9
+- A veces el cliente lo cambia a propósito
+- App: buscar parecidos SOLO entre clientes verificados + filtrar por nombre (Antonio 1, 2, 3...)
+- La app SUGIERE, el empleado decide. Nunca juntar fichas solo
+## Vídeos de la habitación
+- Vídeo de la habitación limpia antes de cada entrada (prueba contra robos y quejas de toallas)
+- Vídeo si la dejan fatal -> se manda al cliente sin sonido
+- Pega: los vídeos ocupan mucho -> borrar los viejos tras X días
