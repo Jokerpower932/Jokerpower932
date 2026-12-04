@@ -1092,8 +1092,8 @@ function updateScene(dt) {
 // ---------- dibujo de cada escena ----------
 function drawBeach(L, o = {}) {
   if (univ()) { g.save(); g.filter = `hue-rotate(${WORLD.hue}deg)`; drawSky(L); g.restore(); } else drawSky(L);
-  g.drawImage(bgAlt || bg, 0, 0); drawSea(); drawPaseantes();
-  for (const p of PEOPLE) { if (p.wx) p.x = walkX(p, p.wx[0], p.wx[1], p.wsp); person(p); }
+  g.drawImage(bgAlt || bg, 0, 0); drawAvioneta(); drawSea(); drawOla(); drawPaseantes();
+  drawBocata(); for (const p of PEOPLE) { if (p.wx) p.x = walkX(p, p.wx[0], p.wx[1], p.wsp); person(p); } drawGaviotaLadrona();
   if (!o.solo) { drawClothesline(); drawCrowd(); }
   drawEasel(); if (!o.solo) drawSign(); drawHelper(); if (!o.noPainter) { drawPainter(); drawRightArm(); } drawGagFx();
   drawLight(L); drawFireworks();
@@ -1198,9 +1198,9 @@ Object.assign(SFX, {
 
 // ---------- más vida: figuras y detalles para todas las escenas ----------
 function walkX(o, x0, x1, sp) { const L = x1 - x0, d = (T * sp + o.ph * 97) % (2 * L); return d < L ? x0 + d : x1 - (d - L); }   // va y vuelve
-function drawDog(x, y, s, run) {
+function drawDog(x, y, s, run, dir = 1) {
   const k = run ? Math.sin(T * 16) * 8 : 0;
-  g.save(); g.translate(x, y); g.scale(s, s);
+  g.save(); g.translate(x, y); g.scale(s * dir, s);
   for (const lx of [-18, -8, 10, 20]) poly([[lx, -18], [lx + (lx < 0 ? k : -k), 0]], 5, '#a0612f', g, 4);
   ell(0, -24, 28, 13, 0, '#c98a4b', 3); circ(30, -36, 12, '#c98a4b', 3); ell(37, -48, 5, 9, .4, '#8a5228', 2); circ(34, -38, 2, '#111', 0);
   poly([[-26, -28], [-40, -40 + Math.sin(T * 14) * 6]], 4, '#c98a4b', g, 4);
@@ -1265,9 +1265,96 @@ const PASEANTES = [
   { s: .4, skin: '#c68642', top: '#ff9f1c', bottom: '#ff9f1c', hair: '#111', hat: 'pamela', fem: true, ropa: 'vestido', peinado: 'largo', ph: 2.5, walk: true },
 ];
 function drawPaseantes() {
-  PASEANTES.forEach((o, i) => { o.x = walkX(o, -30, 750, 22 + i * 6); o.y = 648; person(o); });
-  drawDog(walkX({ ph: 5 }, -40, 760, 60), 660, .55, true);
+  PASEANTES.forEach((o, i) => {
+    const sp = o.sp || 22 + i * 6; o.x = walkX(o, -30, 750, sp); o.y = o.yy || 648; o.flip = walkDir(o, -30, 750, sp) < 0; person(o);
+    if (o.pregon && Math.sin(T * .5 + o.ph) > .2 && o.x > 30 && o.x < 300) npcBubble(o.x, o.y - 200 * o.s - 26, o.pregon);
+  });
+  const dog = { ph: 5 }, dx = walkX(dog, -40, 760, 60), dd = walkDir(dog, -40, 760, 60);
+  drawDog(dx, 660, .55, true, dd); circ(dx + dd * 44, 654 - Math.abs(Math.sin(T * 7)) * 24, 6, '#c6ff00', 2);   // perro persiguiendo su pelota
 }
+// ---------- más vida en la playa: avioneta, ola que rompe, gaviota ladrona, paseantes ----------
+const walkDir = (o, x0, x1, sp) => ((T * sp + o.ph * 97) % (2 * (x1 - x0))) < (x1 - x0) ? 1 : -1;
+function npcBubble(x, y, txt) {
+  g.font = UIF(20); const w = g.measureText(txt).width + 22;
+  const bx = clamp(x - w / 2, 6, W - w - 6);
+  rr(g, bx, y - 30, w, 34, 14); fs('#fff', 3);
+  g.beginPath(); g.moveTo(clamp(x, bx + 14, bx + w - 14) - 7, y + 3); g.lineTo(clamp(x, bx + 14, bx + w - 14), y + 16); g.lineTo(clamp(x, bx + 14, bx + w - 14) + 7, y + 3); g.closePath(); fs('#fff', 0);
+  g.fillStyle = '#222'; g.textAlign = 'left'; g.fillText(txt, bx + 11, y - 6);
+}
+// avioneta con pancarta "Sígueme y te dibujo"
+const AV = { next: 18, t0: -99 };
+function drawAvioneta() {
+  if (SC || univ()) return;
+  if (T > AV.next && T - AV.t0 > 16) { AV.t0 = T; AV.next = T + rnd(55, 85); SFX.plane(); }
+  const t = T - AV.t0; if (t > 16) return;
+  const px = 820 - t * 75, py = 150 + Math.sin(T * 1.3) * 6;
+  // pancarta ondeando detrás
+  const L = 300, segs = 20, top = [], bot = [];
+  for (let i = 0; i <= segs; i++) { const sx = px + 70 + i * L / segs, w = Math.sin(T * 6 - i * .6) * (3 + i * .35); top.push([sx, py - 20 + w]); bot.push([sx, py + 20 + w]); }
+  g.strokeStyle = OUT; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 30, py); g.lineTo(top[0][0], top[0][1] + 20); g.stroke();
+  g.beginPath(); top.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); for (let i = segs; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.closePath(); fs('#fff8e1', 3);
+  g.save(); g.beginPath(); top.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); for (let i = segs; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.clip();
+  g.fillStyle = '#e63946'; g.fillRect(px + 60, py - 40, L + 20, 6); g.fillRect(px + 60, py + 16, L + 20, 6);
+  g.font = UIF(24); g.textAlign = 'center'; g.fillStyle = '#1d3557'; g.fillText('¡Sígueme y te dibujo! 🎨', px + 70 + L / 2, py + 9 + Math.sin(T * 6 - 10 * .6) * 6); g.restore();
+  // avioneta (mira a la izquierda)
+  ell(px, py, 34, 11, 0, '#ffca3a', 3);
+  g.beginPath(); g.moveTo(px + 22, py - 4); g.lineTo(px + 40, py - 22); g.lineTo(px + 44, py - 22); g.lineTo(px + 36, py); g.closePath(); fs('#e63946', 2.5);
+  ell(px + 2, py + 2, 22, 5, 0, '#e63946', 2.5);
+  ell(px - 12, py - 6, 9, 6, 0, '#9ad1f0', 2);
+  ell(px - 37, py, 3, 14 * Math.abs(Math.sin(T * 40)) + 2, 0, 'rgba(80,80,80,.6)', 1.5);
+  circ(px - 34, py, 4, '#555', 2);
+}
+// la ola que rompe y deja espuma en la arena
+function drawOla() {
+  const w = (T * .22) % 1, y = 600 + w * 58, al = w < .75 ? .25 + w : Math.max(0, 1 - (w - .75) * 4);
+  g.strokeStyle = `rgba(255,255,255,${al * .9})`; g.lineWidth = 4 + w * 4; g.lineCap = 'round'; g.beginPath();
+  for (let x = 250; x <= W; x += 12) { const yy = y + Math.sin(x * .04 + T) * 3; x > 250 ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke();
+  if (w > .7) {   // espuma que sube por la arena y se va
+    const k = (w - .7) / .3;
+    for (let i = 0; i < 26; i++) { const x = 260 + i * 18 + Math.sin(i * 7) * 6; ell(x, 662 + k * 12 + Math.sin(i * 3) * 3, 9 - k * 5, 3, 0, `rgba(255,255,255,${.85 - k * .8})`, 0); }
+  }
+}
+// gaviota que le roba el bocadillo a la abuela
+const GB = { next: 45, t0: -99, has: true, back: 0 };
+function drawBocata() {
+  if (!GB.has && T > GB.back) GB.has = true;
+  if (!GB.has) return;
+  g.save(); g.translate(206, 1214); g.rotate(-.15);
+  ell(0, 0, 20, 7, 0, '#d9a55b', 2.5); g.strokeStyle = '#4caf50'; g.lineWidth = 3; g.beginPath(); g.moveTo(-16, 1); g.lineTo(16, 1); g.stroke();
+  g.strokeStyle = '#e63946'; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, 3); g.lineTo(12, 3); g.stroke();
+  g.strokeStyle = 'rgba(120,70,20,.5)'; g.lineWidth = 1.5; for (const k of [-10, 0, 10]) { g.beginPath(); g.moveTo(k - 3, -5); g.lineTo(k + 3, -3); g.stroke(); }
+  g.restore();
+}
+function gaviota(x, y, s, flip, carga) {
+  g.save(); g.translate(x, y); g.scale(s * flip, s);
+  const f = Math.sin(T * 14) * 16;
+  g.beginPath(); g.moveTo(-6, -2); g.quadraticCurveTo(-22, -20 - f, -40, -8 - f); g.quadraticCurveTo(-22, -6, -6, 4); g.closePath(); fs('#e9ecef', 2.5);
+  ell(0, 0, 18, 9, 0, '#fff', 2.5); circ(16, -6, 7, '#fff', 2.5); circ(18, -8, 1.6, '#111', 0);
+  g.beginPath(); g.moveTo(22, -6); g.lineTo(32, -4); g.lineTo(22, -2); g.closePath(); fs('#ffb703', 1.5);
+  g.beginPath(); g.moveTo(6, -2); g.quadraticCurveTo(22, -20 + f, 38, -10 + f); g.quadraticCurveTo(22, -4, 6, 4); g.closePath(); fs('#f1f3f5', 2.5);
+  g.beginPath(); g.moveTo(-16, 0); g.lineTo(-26, -3); g.lineTo(-24, 5); g.closePath(); fs('#adb5bd', 1.5);
+  if (carga) { g.save(); g.translate(30, 2); g.rotate(.3); ell(0, 0, 16, 6, 0, '#d9a55b', 2); g.restore(); }
+  g.restore();
+}
+function drawGaviotaLadrona() {
+  const abuela = PEOPLE[3];
+  if (T > GB.next && GB.has && !SC && dance.t <= 0) { GB.t0 = T; GB.next = T + rnd(100, 150); }
+  const t = T - GB.t0;
+  if (abuela) abuela.cheer = t > 3.2 && t < 6.5;
+  if (t > 3.2 && t < 6.2 && abuela) npcBubble(150, 1080, '¡Eh! ¡Mi bocadillo! 😠');
+  if (t < 0 || t > 8) return;
+  const bez = (a, c, b, k) => [(1 - k) * (1 - k) * a[0] + 2 * (1 - k) * k * c[0] + k * k * b[0], (1 - k) * (1 - k) * a[1] + 2 * (1 - k) * k * c[1] + k * k * b[1]];
+  if (t < 3.2) { const k = t / 3.2, [x, y] = bez([780, 160], [420, 300], [214, 1196], k * k); gaviota(x, y, .9, -1, false); }
+  else {
+    if (GB.has) { GB.has = false; GB.back = T + 18; SFX.gull(); }
+    const k = (t - 3.2) / 4.8, [x, y] = bez([214, 1196], [120, 700], [-80, 160], Math.sqrt(k)); gaviota(x, y, .9, -1, true);
+  }
+}
+// paseantes: los de siempre + uno que hace footing + el vendedor de bebidas
+PASEANTES.push(
+  { s: .44, skin: '#f1c27d', top: '#06d6a0', bottom: '#111', hair: '#4a2c1a', fem: false, ropa: 'tirantes', peinado: 'corto', cinta: true, run: true, shoes: '#ff006e', ph: 4.4, walk: true, sp: 80, yy: 652 },
+  { s: .5, skin: '#c68642', top: '#fff', bottom: '#264653', hair: '#111', hat: 'gorra', fem: false, ropa: 'camiseta', barba: true, nevera: true, ph: 7.7, walk: true, sp: 18, yy: 712, pregon: '¡Agua, cerveza, coca-cola! 🥤' },
+);
 
 // ---------- GALAXIA: cohete, viaje y retrato con láser en una roca lunar ----------
 const LK2 = () => params.has('rapido') ? .3 : 1;
@@ -1932,18 +2019,40 @@ function updateCrowd(dt) {
   for (const f of leavers) { f.x -= 300 * dt; f.moving = true; }
   for (let i = leavers.length - 1; i >= 0; i--) if (leavers[i].x < -70) leavers.splice(i, 1);
 }
+function ropaSeguidor(f) {   // cada seguidor con su ropa (siempre la misma para la misma persona)
+  if (f._r) return f._r;
+  let h = Math.floor(Math.abs(Math.sin((f.ph || 0) * 77.7 + 3.1)) * 233280);
+  const r = () => { h = (h * 9301 + 49297) % 233280; return h / 233280; }, pk = a => a[Math.floor(r() * a.length)];
+  return (f._r = { tipo: pk(['camiseta', 'camiseta', 'sudadera', 'hawaiana', 'tirantes', 'vestido']), abajo: pk(['corto', 'vaquero', 'corto', 'mallas']),
+    piel: pk(['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac']), pant: pk(['#264653', '#1d3557', '#3a86ff', '#6d597a', '#2b2d42', '#bc6c25']),
+    zap: pk(['#fff', '#ff006e', '#ffbe0b', '#111', '#3a86ff']), est: pk(['', '', 'rayas', 'lunares', 'flores']), logo: pk(['❤', '★', '☀', '']) });
+}
 function follower(f) {
   const D = dance.t > 0, ph = T * 9 + f.ph;
   const bob = D ? -Math.abs(Math.sin(ph)) * 14 : f.moving ? -Math.abs(Math.sin(T * 14 + f.ph)) * 6 : Math.sin(T * 2.2 + f.ph) * 3.5;
   const lk = D ? Math.sin(ph) * 10 : f.moving ? Math.sin(T * 14 + f.ph) * 9 : 0;
+  const R = ropaSeguidor(f);
   g.save(); g.translate(f.x + (f.moving || D ? 0 : Math.sin(T * 1.3 + f.ph) * 3), f.y);
-  poly([[-9, -48 + bob], [-10 - lk, 0]], 9, '#2b2d42', g, 5); poly([[9, -48 + bob], [10 + lk, 0]], 9, '#2b2d42', g, 5);
+  for (const sd of [-1, 1]) {   // piernas: pantalón corto, vaquero, mallas o vestido; zapatillas de color
+    const top = [sd * 9, -48 + bob], foot = [sd * (10 + lk), 0], larga = R.abajo === 'vaquero' || R.abajo === 'mallas';
+    poly([top, foot], 9, larga ? (R.abajo === 'vaquero' ? '#3d5a80' : R.pant) : R.piel, g, 5);
+    if (!larga && R.tipo !== 'vestido') poly([top, [top[0] + (foot[0] - top[0]) * .45, top[1] * .55]], 12, R.pant, g, 5);
+    ell(foot[0] + sd * 3, -1, 9, 4, 0, R.zap, 2);
+  }
   for (const sd of [-1, 1]) {
     const up = D || f.leaving || Math.sin(T * .9 + f.ph * 3) > .88;
     const hx = sd * (up ? 30 + Math.sin(ph + sd) * 6 : 24), hy = up ? -130 + bob - Math.sin(ph * .5 + sd) * 8 : -55 + bob;
-    poly([[sd * 16, -92 + bob], [sd * 26, (-92 + hy) / 2 + 4], [hx, hy]], 8, f.col, g, 5);
+    const S0 = [sd * 16, -92 + bob], E0 = [sd * 26, (-92 + hy) / 2 + 4], sinMangas = R.tipo === 'tirantes' || R.tipo === 'vestido';
+    poly([S0, E0], 8, sinMangas ? R.piel : f.col, g, 5); poly([E0, [hx, hy]], 8, R.tipo === 'sudadera' ? f.col : R.piel, g, 5); circ(hx, hy, 5.5, R.piel, 2);
   }
-  rr(g, -20, -102 + bob, 40, 58, 14); fs(f.col, 3);
+  const ty = -102 + bob, tsh = () => rr(g, -20, ty, 40, 58, 14);
+  if (R.tipo === 'vestido') { g.beginPath(); g.moveTo(-18, ty + 36); g.lineTo(18, ty + 36); g.lineTo(28, ty + 74); g.quadraticCurveTo(0, ty + 80, -28, ty + 74); g.closePath(); fs(f.col, 3); }
+  tsh(); fs(f.col, 3);
+  if (R.est || R.tipo === 'hawaiana') estampa(f, { estampado: R.tipo === 'hawaiana' ? 'flores' : R.est }, -20, ty, 40, 58, tsh);
+  if (R.tipo === 'tirantes' || R.tipo === 'vestido') { g.beginPath(); g.arc(0, ty - 1, 11, 0, Math.PI); fs(R.piel, 2.5); }
+  if (R.tipo === 'hawaiana') { g.beginPath(); g.moveTo(-7, ty); g.lineTo(7, ty); g.lineTo(3, ty + 54); g.lineTo(-3, ty + 54); g.closePath(); fs(R.piel, 2.5); }
+  if (R.tipo === 'sudadera') { rr(g, -12, ty + 30, 24, 14, 5); fs(f.col, 2.5); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(-5, ty + 4); g.lineTo(-6, ty + 20); g.moveTo(5, ty + 4); g.lineTo(6, ty + 20); g.stroke(); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-19, ty + 50, 38, 6); }
+  if (R.tipo === 'camiseta' && !R.est && R.logo) { g.fillStyle = 'rgba(255,255,255,.9)'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText(R.logo, 0, ty + 32); }
   const hy = -134 + bob;
   g.save(); g.beginPath(); g.arc(0, hy, 30, 0, Math.PI * 2); g.clip(); g.drawImage(f.thumb, -30, hy - 30, 60, 60); g.restore();
   g.beginPath(); g.arc(0, hy, 31, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
@@ -2295,6 +2404,7 @@ function headP(o, y, D) {   // cara de la gente de la playa (y = centro de la ca
     if (st.peinado === 'tupe') ell(6, y - 30, 17, 9, -.2, hair, 3);
     g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-6, y - 30); g.quadraticCurveTo(-2, y - 22, 2, y - 13); g.stroke();
   }
+  if (o.cinta) { g.fillStyle = '#e63946'; g.fillRect(-27, y - 17, 54, 7); g.strokeStyle = OUT; g.lineWidth = 2; g.strokeRect(-27, y - 17, 54, 7); }
   const up = D || o.cheer ? 4 : 0;
   g.strokeStyle = ceja; g.lineWidth = 3; g.lineCap = 'round';
   for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 4, y - 9 - up); g.quadraticCurveTo(sd * 10, y - 13 - up, sd * 16, y - 9 - up); g.stroke(); }
@@ -2403,7 +2513,7 @@ function person(o) {
   g.save(); g.translate(o.x, o.y); g.scale(o.flip ? -o.s : o.s, o.s);
   ell(4, 2, o.sit ? 70 : 36, 8, 0, 'rgba(90,60,20,.2)', 0);
   if (o.sit) { seatedP(o, D); g.restore(); return; }
-  const Wk = o.walk && !D, bob = D ? -Math.abs(Math.sin(ph)) * 16 : Wk ? -Math.abs(Math.sin(T * 10 + o.ph)) * 4 : o.jump ? -Math.abs(Math.sin(T * 5 + o.ph)) * 12 : Math.sin(T * 2 + o.ph) * 2, lk = D ? Math.sin(ph) * 14 : Wk ? Math.sin(T * 10 + o.ph) * 12 : 0;
+  const Wk = o.walk && !D, bob = D ? -Math.abs(Math.sin(ph)) * 16 : Wk ? -Math.abs(Math.sin(T * (o.run ? 17 : 10) + o.ph)) * (o.run ? 7 : 4) : o.jump ? -Math.abs(Math.sin(T * 5 + o.ph)) * 12 : Math.sin(T * 2 + o.ph) * 2, lk = D ? Math.sin(ph) * 14 : Wk ? Math.sin(T * (o.run ? 17 : 10) + o.ph) * (o.run ? 18 : 12) : 0;
   poly([[-12, -88 + bob], [-14 - lk, 0]], 13, o.skin, g, 6); poly([[12, -88 + bob], [14 + lk, 0]], 13, o.skin, g, 6);
   ell(-16 - lk, 2, 14, 5, 0, o.shoes || '#ff006e', 2); ell(16 + lk, 2, 14, 5, 0, o.shoes || '#ff006e', 2);
   g.translate(0, bob); g.rotate(D ? Math.sin(ph) * .12 : 0);
@@ -2412,9 +2522,11 @@ function person(o) {
   for (const sd of [-1, 1]) {
     const sx = sd * 24, sy = -160;
     const UP = D || o.cheer || (o.wave && Math.sin(T * .8 + o.ph) > .8);
-    const hx = UP ? sx + sd * (34 + Math.sin(ph + sd) * 10) : sx + sd * 10, hy = UP ? sy - 70 - Math.sin(ph * .5 + sd) * 12 : sy + 75;
+    let hx = UP ? sx + sd * (34 + Math.sin(ph + sd) * 10) : sx + sd * 10, hy = UP ? sy - 70 - Math.sin(ph * .5 + sd) * 12 : sy + 75;
+    if (o.run && !D) { hx = sx + sd * 14 + Math.sin(T * 17 + o.ph + (sd > 0 ? Math.PI : 0)) * 16; hy = sy + 46; }
     const mx = (sx + hx) / 2 + sd * 14, my = (sy + hy) / 2;
     poly([[sx, sy], [mx, my], [hx, hy]], 11, o.skin, g, 6); circ(hx, hy, 8, o.skin, 3);
+    if (sd === 1 && o.nevera && !D) { rr(g, hx - 6, hy - 2, 36, 26, 5); fs('#3a86ff', 3); rr(g, hx - 8, hy - 8, 40, 9, 3); fs('#fff', 2.5); g.fillStyle = '#fff'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.fillText('❄', hx + 12, hy + 16); }
     if (sd === -1 && st.reloj) { rr(g, hx - 7, hy - 15, 14, 7, 2); fs('#2b2d42', 1.5); circ(hx, hy - 11.5, 2, '#ffd166', 0); }
     if (o.rod && sd === 1 && !D) {
       g.strokeStyle = '#5a3d1e'; g.lineWidth = 4; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + 110, hy - 150); g.stroke();
