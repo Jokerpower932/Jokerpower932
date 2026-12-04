@@ -64,6 +64,31 @@
   nav button[data-v=revisar] .ic { background-image:var(--ic-revisar); } nav button[data-v=ajustes] .ic { background-image:var(--ic-ajustes); }
   nav { background:#ffffffee; backdrop-filter:blur(6px); }
   section { background:#ffffffe8; backdrop-filter:blur(4px); }
+
+  /* Tipografía */
+  body { font-weight:400; line-height:1.4; letter-spacing:.1px; -webkit-font-smoothing:antialiased; }
+  label { text-transform:uppercase; font-size:12px; letter-spacing:1px; font-weight:800; }
+  .res b, #fTitulo { font-weight:800; }
+  #fTitulo { font-size:24px; color:var(--marca); }
+  td, .chip, input { font-variant-numeric:tabular-nums; }
+  button { font-family:inherit; font-weight:700; } input, select, textarea { font-family:inherit; }
+  /* Animaciones */
+  @keyframes entra { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @keyframes aparece { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:none; } }
+  @keyframes sube { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+  @keyframes late { 0%,100% { transform:scale(1); } 50% { transform:scale(1.03); } }
+  section:not(.oculto) { animation:entra .32s cubic-bezier(.2,.8,.2,1); }
+  #vApp:not(.oculto), .caja-entrar { animation:aparece .35s ease-out; }
+  .logo { animation:entra .6s ease-out; }
+  .res { animation:entra .3s ease-out both; transition:transform .15s, box-shadow .15s; }
+  .res:nth-child(2) { animation-delay:.05s; } .res:nth-child(3) { animation-delay:.1s; } .res:nth-child(4) { animation-delay:.15s; } .res:nth-child(n+5) { animation-delay:.2s; }
+  .res:active { transform:scale(.98); }
+  .alerta { animation:aparece .3s ease-out; } .alerta.roja { animation:aparece .3s ease-out, late 1.2s ease-in-out .3s 2; }
+  #msg:not(.oculto) { animation:sube .3s cubic-bezier(.2,.8,.2,1); }
+  button, nav button, input, select, textarea { transition:all .18s ease; }
+  nav button.on .ic { transform:translateY(-2px) scale(1.12); } nav button .ic { transition:transform .2s; }
+  tbody tr { transition:background .15s; } tbody tr:active { background:#d4a63a22; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -352,8 +377,6 @@ function pintarFicha() {
   $('vFecha').value = new Date().toISOString().slice(0, 10);
   $('vTipo').value = c.bono && c.bono.regaloPendiente ? 'regalo' : 'promo';
   $('vExtra').value = 0;
-  var sinGuardar = !c.id;
-  ['vHab', 'vHoras', 'vImporte', 'vFecha', 'vTipo'].forEach(function (i) { $(i).disabled = sinGuardar; });
   ponerPrecio();
 }
 function ponerPrecio() {
@@ -361,19 +384,27 @@ function ponerPrecio() {
   $('vExtraCaja').classList.toggle('oculto', tipo !== 'regalo');
   var p = TARIFAS[tipoHab($('vHab').value)][$('vHoras').value];
   $('vImporte').value = tipo === 'regalo' ? 0 : (p == null ? '' : p);
-  $('vImporte').disabled = tipo === 'regalo' || !fichaActual.id;
+  $('vImporte').disabled = tipo === 'regalo';
 }
 function guardarVisita() {
-  if (!fichaActual.id) return aviso('Primero guarda los datos del cliente');
   var v = { habitacion: $('vHab').value, horas: $('vHoras').value, importe: $('vImporte').value,
     fecha: $('vFecha').value, tipo: $('vTipo').value, pagoExtra: $('vExtra').value };
-  api('api_agregarVisita', [fichaActual.id, v], function () { aviso('✅ Visita guardada'); abrir(fichaActual.id); });
+  if (fichaActual.id) return api('api_agregarVisita', [fichaActual.id, v], function () { aviso('✅ Visita guardada'); abrir(fichaActual.id); });
+  // Cliente nuevo: primero se guarda el cliente y luego la visita, de un solo toque
+  var d = datosCliente_();
+  if (!d.nombre.trim() && !d.telefonos.trim()) return aviso('Pon al menos el nombre o el teléfono abajo');
+  api('api_guardarCliente', [d], function (id) {
+    api('api_agregarVisita', [id, v], function () { aviso('✅ Cliente y visita guardados'); abrir(id); });
+  });
 }
-function guardarCliente() {
-  var d = { id: fichaActual.id, nombre: $('cNombre').value, alias: $('cAlias').value, telefonos: $('cTels').value,
+function datosCliente_() {
+  return { id: fichaActual.id, nombre: $('cNombre').value, alias: $('cAlias').value, telefonos: $('cTels').value,
     notas: $('cNotas').value, vip: $('cVip').checked, estado: $('cEstado').value, motivo: $('cMotivo').value,
     etiquetas: Array.prototype.map.call(document.querySelectorAll('#cEtiquetas input:checked'), function (x) {
       return x.value === 'Otro' ? 'Otro: ' + ($('cOtro').value.trim() || '?') : x.value; }) };
+}
+function guardarCliente() {
+  var d = datosCliente_();
   if (d.estado === 'prohibido' && !d.motivo.trim()) return aviso('Pon el motivo de la prohibición');
   api('api_guardarCliente', [d], function (id) { aviso('✅ Guardado'); abrir(id); });
 }
