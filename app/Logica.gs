@@ -77,7 +77,13 @@ function buscarClientes(clientes, telefono, nombre, maximo) {
   maximo = maximo || 10;
   var tel = normalizarTelefono(telefono);
   var res = [];
+  // 1-5 cifras = es un Nº DE CLIENTE, no un teléfono
+  var cod = /^\d{1,5}$/.test(String(telefono || '').replace(/\D/g, '')) ? Number(String(telefono).replace(/\D/g, '')) : 0;
   clientes.forEach(function (c) {
+    if (cod) {
+      if (Number(c.id) === cod) res.push({ cliente: c, telefono: (c.telefonos || [])[0] || '', fallos: 0, nombreCoincide: false });
+      return;
+    }
     var nombreOk = nombre ? coincideNombre(c, nombre) : false;
     if (tel.length >= 6) {
       var mejor = null;

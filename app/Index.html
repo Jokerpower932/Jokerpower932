@@ -145,7 +145,7 @@
     <section id="sEntrada">
       <h2>Nueva entrada</h2>
       <div class="form">
-        <div><label>Nº cliente</label><input id="eCod" class="codigo" readonly tabindex="-1" value="—"></div>
+        <div><label>Nº cliente</label><input id="eCod" class="codigo" inputmode="numeric" placeholder="buscar nº" enterkeyhint="search"></div>
         <div><label>Teléfono</label><input id="eTel" class="paso" type="tel" inputmode="tel" enterkeyhint="next" autocomplete="off"></div>
         <div class="ancho"><label>Nombre</label><input id="eNom" class="paso" enterkeyhint="next" autocomplete="off" autocapitalize="words"></div>
         <div class="ancho" id="eAvisos"></div>
@@ -370,10 +370,24 @@ var buscarEntrada = retrasar(function () {
   api('api_buscar', [tel, nom], function (rs) {
     candEntrada = rs;
     if (rs.length && rs[0].fallos === 0) return elegirEntrada(0);
-    $('eCand').innerHTML = rs.length ? '<p class="peq">¿Es alguno de estos? Si no, sigue: se crea cliente nuevo.</p>' + listaCand(rs, 'elegirEntrada')
-      : '<p class="peq">🆕 Cliente nuevo: pon su nombre y sigue.</p>';
+    if (!rs.length) return avisoNuevo();
+    $('eCand').innerHTML = '<p class="peq">❓ No está ese número exacto. <b>¿Puede ser alguno de estos?</b> Tócalo.</p>' + listaCand(rs, 'elegirEntrada') +
+      '<p><button type="button" onclick="avisoNuevo()">✖ No es ninguno: cliente NUEVO</button></p>';
   });
 }, 450);
+function avisoNuevo() {
+  $('eCand').innerHTML = '<p class="peq">🆕 Cliente nuevo: pon su nombre y sigue.</p>';
+  api('api_siguienteCodigo', [], function (n) { if (!cliSel) $('eCand').innerHTML = '<p class="peq">🆕 Cliente <b>NUEVO</b>: será el nº <b>' + n + '</b>. Pon su nombre y sigue.</p>'; });
+}
+// Buscar por Nº de cliente
+var buscarCodigo = retrasar(function () {
+  var v = $('eCod').value.replace(/\D/g, ''); if (!v) return;
+  api('api_buscar', [v, ''], function (rs) {
+    if (rs.length) { candEntrada = rs; $('eTel').value = ''; return elegirEntrada(0); }
+    $('eCand').innerHTML = '<p class="peq">No existe el cliente nº ' + esc(v) + '.</p>';
+  });
+}, 450);
+$('eCod').addEventListener('input', function () { if (cliSel) { var v = $('eCod').value; quitarCliente(); $('eCod').value = v; } buscarCodigo(); });
 $('eTel').addEventListener('input', function () { if (cliSel) quitarCliente(); buscarEntrada(); });
 $('eNom').addEventListener('input', function () { if (!cliSel) buscarEntrada(); });
 function elegirEntrada(i) {
@@ -386,7 +400,7 @@ function elegirEntrada(i) {
   $('eVerFicha').classList.remove('oculto');
   ponerPrecio(); $('eTel').blur(); $('eNom').blur();
 }
-function quitarCliente() { cliSel = null; $('eCod').value = '—'; $('eAvisos').innerHTML = ''; $('eVerFicha').classList.add('oculto'); $('eTipo').value = 'promo'; ponerPrecio(); }
+function quitarCliente() { cliSel = null; $('eCod').value = ''; $('eAvisos').innerHTML = ''; $('eVerFicha').classList.add('oculto'); $('eTipo').value = 'promo'; ponerPrecio(); }
 function limpiarEntrada() {
   quitarCliente(); $('eTel').value = ''; $('eNom').value = ''; $('eCand').innerHTML = '';
   $('eHab').value = 'E';

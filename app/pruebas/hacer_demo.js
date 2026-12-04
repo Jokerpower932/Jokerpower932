@@ -47,6 +47,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   var API = {
     api_nombresUsuarias: function () { return usuarias.filter(function (u) { return u.activo; }).map(function (u) { return { nombre: u.nombre, admin: u.rol === 'dueña' }; }); },
     api_entrar: function (nom) { var u = usuarias.filter(function (x) { return x.nombre === nom; })[0]; yo = { token: 'demo', nombre: u.nombre, rol: u.rol, pinPorDefecto: false }; return yo; },
+    api_siguienteCodigo: function () { return ('000' + (n + 1)).slice(-4); },
     api_buscar: function (t, tel, nom) { return buscarClientes(C, tel, nom, 15).map(function (r) { var x = res(r.cliente); x.telefonoEncontrado = r.telefono; x.fallos = r.fallos; return x; }); },
     api_cliente: function (t, id) { var r = res(cli(id), yo.rol === 'dueña'); if (yo.rol !== 'dueña') r.visitas = []; return r; },
     api_guardarCliente: function (t, x) {

@@ -124,4 +124,11 @@ t('importar: junta cancelados + actuales por teléfono y avisa de parecidos', ()
   assert.strictEqual(r.posiblesDuplicados.length, 1);
 });
 
+t('buscador: por nº de cliente', () => {
+  const cs = [{ id: '7', nombre: 'A', telefonos: ['600000007'] }, { id: '928', nombre: 'B', telefonos: ['600000928'] }];
+  assert.strictEqual(L.buscarClientes(cs, '0928', '')[0].cliente.nombre, 'B');
+  assert.strictEqual(L.buscarClientes(cs, '7', '')[0].cliente.nombre, 'A');
+  assert.strictEqual(L.buscarClientes(cs, '999', '').length, 0);
+});
+
 console.log('\nTODO BIEN: ' + ok + ' pruebas');

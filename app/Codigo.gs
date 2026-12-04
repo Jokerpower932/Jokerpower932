@@ -160,6 +160,12 @@ function resumen_(c, conVisitas) {
 
 /* ---------------- API PARA LA APP ---------------- */
 
+/** Nº que tendrá el próximo cliente nuevo (solo para enseñarlo; el de verdad se pone al guardar). */
+function api_siguienteCodigo(token) {
+  sesion_(token);
+  return String(siguienteId_()).padStart(4, '0');
+}
+
 function api_buscar(token, telefono, nombre) {
   sesion_(token);
   var clientes = clientesConVisitas_();
