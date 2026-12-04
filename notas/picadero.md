@@ -66,3 +66,12 @@
 - A los clientes se les dice que el teléfono es "registro del día y se borra" -> CONTRADICCIÓN con guardarlo (bonos/incidencias). Avisado.
 - Campos nuevos: ninguno de momento
 - Nada de WhatsApp/SMS masivos a clientes (discreción)
+
+## Fichas de cliente (4-12-2026)
+- Cada cliente = 1 NÚMERO DE CLIENTE con VARIOS teléfonos (ej. "Luis Preguntón" lleva 6 tarjetas prepago)
+- Al meter el teléfono -> la app rellena el nombre sola
+- Clientes conocidos NO dan teléfono (se molestan): la chica pone el nombre/apodo y la app busca la ficha
+- Su sistema en la agenda: "HB Nombre fecha-alta" (HB = habitaciones), "EST" o apodos (ej. "Ángel Madrugador") para los antiguos. Guardar como alias + fecha de alta
+- Fotos/vídeos de incidencias: dentro de la app, en la ficha del cliente (hoy se pierden algunos)
+- Estadísticas solo para la dueña: clientes que más vienen y más gastan
+- Frase de privacidad que propone: "guardamos tu teléfono para tu bono y se borra al completar la promoción" -> choca con guardar incidencias/prohibidos/estadísticas. Avisado.
