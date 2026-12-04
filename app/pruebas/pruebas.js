@@ -171,4 +171,20 @@ t('tablero: colores, recomendada y choques', () => {
   assert.strictEqual(L.prepararVisita({ modo: 'reserva', fecha: '2026-12-01', hora: '18:00' }, ahora, t.habs).estado, 'fuera');
 });
 
+t('horario de entradas', () => {
+  const F = L.FESTIVOS_DEFECTO, d = (dia, h, m) => new Date(2026, 11, dia, h, m);
+  assert.strictEqual(L.fueraDeHorario(d(4, 9, 0), F), null);        // viernes 9:00 sí
+  assert.match(L.fueraDeHorario(d(4, 8, 59), F), /de 9:00 a 21:40/);  // viernes 8:59 no
+  assert.strictEqual(L.fueraDeHorario(d(4, 21, 40), F), null);       // 21:40 sí
+  assert.ok(L.fueraDeHorario(d(4, 21, 41), F));                      // 21:41 no
+  assert.ok(L.fueraDeHorario(d(5, 9, 30), F));                       // sábado 9:30 no
+  assert.strictEqual(L.fueraDeHorario(d(5, 10, 0), F), null);        // sábado 10:00 sí
+  assert.ok(L.fueraDeHorario(d(5, 21, 20), F));                      // sábado 21:20 no
+  assert.ok(L.fueraDeHorario(d(8, 9, 30), F));                       // martes 8 dic, festivo: 9:30 no
+  assert.ok(L.fueraDeHorario(new Date(2026, 3, 3, 9, 30), F));       // Viernes Santo 2026: 9:30 no
+  assert.strictEqual(L.fueraDeHorario(new Date(2026, 3, 3, 9, 30), []), null); // sin festivos: es viernes normal
+  assert.throws(() => L.prepararVisita({ modo: 'reserva', fecha: '2026-12-05', hora: '21:30' }, d(4, 12, 0), [], F), /Fuera de horario/);
+  assert.throws(() => L.prepararVisita({ modo: 'ahora', habitacion: '3', horas: 2 }, d(4, 22, 0), L.tablero([], d(4, 22, 0)).habs, F), /Fuera de horario/);
+});
+
 console.log('\nTODO BIEN: ' + ok + ' pruebas');

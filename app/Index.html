@@ -285,6 +285,14 @@
       <div id="cajaPin" class="oculto"><label>PIN privado de administradora</label><input id="uPin" class="pin" inputmode="numeric" maxlength="6"></div>
       <label><input type="checkbox" id="uActiva" checked style="width:auto"> Activo</label>
       <p><button class="prim" onclick="guardarUsuaria()">Guardar</button></p>
+      <h2>📅 Festivos (horario de fin de semana)</h2>
+      <p class="peq">Uno por línea. <b>25/12</b> = todos los años · <b>24/06/2026</b> = solo ese día. Añade los de tu comunidad y tu pueblo.</p>
+      <textarea id="festivos" rows="5"></textarea>
+      <p><button class="prim" onclick="api('api_guardarFestivos',[$('festivos').value],function(l){FESTIVOS=l;aviso('✅ Festivos guardados');})">Guardar festivos</button></p>
+      <h2>🔥 Orden para llenar habitaciones (termos)</h2>
+      <p class="peq">La app recomienda la primera libre de esta lista. Las 8, separadas por comas.</p>
+      <input id="ordenHab">
+      <p><button class="prim" onclick="api('api_guardarOrden',[$('ordenHab').value],function(o){$('ordenHab').value=o.join(',');aviso('✅ Orden guardado');cargarTablero();})">Guardar orden</button></p>
       <h2>🔑 PIN común de los trabajadores</h2>
       <p class="peq">Si alguien deja de trabajar: desactívalo arriba y cambia este PIN.</p>
       <input id="pinComun" class="pin" inputmode="numeric" maxlength="6">
@@ -296,7 +304,8 @@
 
 <script>
 var TARIFAS = <?!= JSON.stringify(TARIFAS) ?>;
-<?!= [habFisica, conflicto, recomendar].map(String).join('\n') ?>
+<?!= [habFisica, conflicto, recomendar, esFestivo, fueraDeHorario].map(String).join('\n') ?>
+var HORARIO = <?!= JSON.stringify(HORARIO) ?>, FESTIVOS = <?!= JSON.stringify(festivos_()) ?>;
 var HABITACIONES = <?!= JSON.stringify(HABITACIONES) ?>;
 var ETIQUETAS = <?!= JSON.stringify(ETIQUETAS) ?>;
 var yo = null, cliSel = null, fichaActual = null, incSel = null, fotoLista = null, bonosCache = [];
@@ -364,7 +373,7 @@ function ver(v) {
   if (v === 'bonos') api('api_listaBonos', [], function (l) { bonosCache = l; pintarBonos(); });
   if (v === 'stats') api('api_estadisticas', [], pintarStats);
   if (v === 'revisar') api('api_duplicados', [], pintarDuplicados);
-  if (v === 'ajustes') api('api_usuarias', [], pintarUsuarias);
+  if (v === 'ajustes') { api('api_usuarias', [], pintarUsuarias); $('festivos').value = FESTIVOS.join('\n'); if (TAB) $('ordenHab').value = TAB.orden.join(','); }
 }
 function chips(c) {
   var h = '';
@@ -522,6 +531,8 @@ function guardarEntrada() {
   var v = { habitacion: $('eHab').value, horas: $('eHoras').value, importe: $('eImp').value, fecha: $('eFecha').value, hora: $('eHora').value,
     modo: $('eModo').value, tipo: $('eTipo').value, pagoExtra: $('eExtra').value };
   if (v.modo === 'reserva' && !v.hora) return aviso('Pon la HORA de la reserva');
+  var cuando = v.modo === 'reserva' ? new Date(v.fecha + 'T' + v.hora) : new Date(ahoraTab()), fh = fueraDeHorario(cuando, FESTIVOS);
+  if (fh) return aviso('⛔ ' + fh);
   if (v.modo === 'ahora') {
     var f = habFisica(v.habitacion);
     if (!f) return aviso('Elige el número de habitación');

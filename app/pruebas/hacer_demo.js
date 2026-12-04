@@ -30,7 +30,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
     nuevo(x + ' Prueba', ['6' + String(10000000 + i * 7919123).slice(0, 8)], {}, (i * 3) % 10, [25, 30, 40][i % 3]);
   });
   // ---- Habitaciones de prueba, relativas a la hora de ahora ----
-  var vid = 0, ORDEN = HAB_FISICAS.slice(), AH = Date.now(), MI = 6e4;
+  var FESTIVOS_DEMO = FESTIVOS_DEFECTO.slice(), vid = 0, ORDEN = HAB_FISICAS.slice(), AH = Date.now(), MI = 6e4;
   C.forEach(function (c) { c.visitas.forEach(function (v) { v.id = 'v' + (++vid); v.estado = 'fuera'; }); });
   function porNombre(x) { return C.filter(function (c) { return c.nombre.indexOf(x) === 0; })[0]; }
   function hoyA(h, m) { var d = new Date(AH); d.setHours(h, m, 0, 0); return d; }
@@ -83,7 +83,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
       if (v.tipo === 'promo' && e.regaloPendiente) throw new Error('Tiene el REGALO pendiente: marca "GRATIS" o "No"');
       var imp = v.tipo === 'regalo' ? 0 : Number(v.importe);
       if (isNaN(imp) || imp < 0) throw new Error('Importe no válido');
-      var pv = prepararVisita(v, Date.now(), tab().habs);
+      var pv = prepararVisita(v, Date.now(), tab().habs, FESTIVOS_DEMO);
       c.visitas.push({ id: 'v' + (++vid), fecha: pv.fecha, estado: pv.estado, habitacion: v.habitacion, horas: Number(v.horas), importe: imp, tipo: v.tipo, pagoExtra: Number(v.pagoExtra || 0), empleada: yo.nombre });
       return true;
     },
@@ -117,6 +117,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
     api_limpieza: function (t, id, m) { var v = visita(id), base = Math.max(Date.now(), v.limpiaHasta ? v.limpiaHasta.getTime() : 0);
       v.limpiaHasta = new Date(m > 0 ? base + m * MI : Date.now()); return tab(); },
     api_anularReserva: function (t, id) { visita(id).estado = 'anulada'; return tab(); },
+    api_guardarFestivos: function (t, x) { dueña(); FESTIVOS_DEMO = String(x || '').split(/[\s,;]+/).filter(String); return FESTIVOS_DEMO; },
     api_guardarOrden: function (t, o) { dueña(); ORDEN = ordenValido(o); return ORDEN; },
     api_estadoCliente: function (t, id, est, mot) { dueña(); if (est !== 'normal' && !String(mot || '').trim()) throw new Error('Pon el motivo');
       var c = cli(id); c.estado = est; c.motivo = mot || ''; return true; }
@@ -132,7 +133,8 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
 })();
 `;
 
-html = html.replace("<?!= [habFisica, conflicto, recomendar].map(String).join('\\n') ?>", '').replace('<?!= JSON.stringify(TARIFAS) ?>', 'TARIFAS').replace('<?!= JSON.stringify(HABITACIONES) ?>', 'HABITACIONES')
+html = html.replace("<?!= [habFisica, conflicto, recomendar, esFestivo, fueraDeHorario].map(String).join('\\n') ?>", '')
+  .replace('var HORARIO = <?!= JSON.stringify(HORARIO) ?>, FESTIVOS = <?!= JSON.stringify(festivos_()) ?>;', 'var FESTIVOS = FESTIVOS_DEFECTO.slice();').replace('<?!= JSON.stringify(TARIFAS) ?>', 'TARIFAS').replace('<?!= JSON.stringify(HABITACIONES) ?>', 'HABITACIONES')
   .replace('<?!= JSON.stringify(ETIQUETAS) ?>', 'ETIQUETAS')
   .replace('<head>', '<head><title>Different Rooms (demo)</title>')
   .replace('<div id="vEntrar">', '<div style="background:#fff4d6;padding:8px;text-align:center;font-size:14px">DEMO: clientes inventados, lo que guardes se pierde al cerrar. Prueba 612345678 o "luis".</div><div id="vEntrar">')

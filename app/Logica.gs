@@ -366,20 +366,40 @@ function recomendar(habs, letra, horas, ahora) {
   return '';
 }
 
+/* Horario de entradas: L-V 9:00–21:40 · sábados, domingos y festivos 10:00–21:10 */
+var HORARIO = { laborable: [9 * 60, 21 * 60 + 40], finde: [10 * 60, 21 * 60 + 10] };
+var FESTIVOS_DEFECTO = ['01/01', '06/01', '01/05', '15/08', '12/10', '01/11', '06/12', '08/12', '25/12', '03/04/2026', '26/03/2027'];
+
+function esFestivo(d, festivos) {
+  var dm = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+  return (festivos || []).some(function (f) { f = String(f).trim(); return f === dm || f === dm + '/' + d.getFullYear(); });
+}
+
+/** null = se puede entrar a esa hora · texto = por qué no. */
+function fueraDeHorario(fecha, festivos) {
+  var d = new Date(fecha), finde = d.getDay() === 0 || d.getDay() === 6 || esFestivo(d, festivos);
+  var h = finde ? HORARIO.finde : HORARIO.laborable, min = d.getHours() * 60 + d.getMinutes();
+  var t = function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); };
+  if (min < h[0] || min > h[1]) return 'Fuera de horario: ' + (finde ? 'fines de semana y festivos' : 'de lunes a viernes') + ' solo se entra de ' + t(h[0]) + ' a ' + t(h[1]);
+  return null;
+}
+
 /** Fecha y estado de una visita nueva. modo: 'ahora' (entra ya) · 'reserva' (día + hora). */
-function prepararVisita(v, ahora, habs) {
+function prepararVisita(v, ahora, habs, festivos) {
   if (!v.modo) return { fecha: v.fecha ? new Date(v.fecha + 'T12:00:00') : new Date(ahora), estado: 'fuera' };
   if (v.modo === 'ahora') {
     var f = habFisica(v.habitacion);
     if (!f) throw new Error('Para entrar YA, elige el número de habitación (por ejemplo D4)');
     var c = conflicto(habs, f, v.horas, ahora);
     if (c && (c.duro || !v.forzar)) throw new Error(c.msg);
+    var fh = fueraDeHorario(ahora, festivos); if (fh) throw new Error(fh);
     return { fecha: new Date(ahora), estado: 'dentro' };
   }
   if (v.modo === 'reserva') {
     var m = String(v.fecha || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), h = String(v.hora || '').match(/^(\d{1,2}):(\d{2})/);
     if (!m || !h) throw new Error('Pon el día y la hora de la reserva');
     var d = new Date(+m[1], +m[2] - 1, +m[3], +h[1], +h[2]);
+    var fh2 = fueraDeHorario(d, festivos); if (fh2) throw new Error(fh2);
     return { fecha: d, estado: d.getTime() < ahora - 10 * 6e4 ? 'fuera' : 'reserva' }; // si ya pasó, se apunta como hecha
   }
   throw new Error('Modo no válido');
@@ -393,6 +413,7 @@ if (typeof module !== 'undefined') {
     estadoBono: estadoBono, leerFecha: leerFecha, leerFilaBonos: leerFilaBonos,
     prepararImportacion: prepararImportacion, buscarPosiblesDuplicados: buscarPosiblesDuplicados,
     HAB_FISICAS: HAB_FISICAS, habFisica: habFisica, inicioDia: inicioDia, ordenValido: ordenValido, tablero: tablero,
-    conflicto: conflicto, recomendar: recomendar, prepararVisita: prepararVisita
+    conflicto: conflicto, recomendar: recomendar, prepararVisita: prepararVisita,
+    fueraDeHorario: fueraDeHorario, FESTIVOS_DEFECTO: FESTIVOS_DEFECTO
   };
 }

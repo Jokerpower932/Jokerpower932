@@ -226,7 +226,7 @@ function api_agregarVisita(token, clienteId, v) {
     var horas = Number(v.horas), importe = v.tipo === 'regalo' ? 0 : Number(v.importe);
     if (!(horas >= 1 && horas <= 5)) throw new Error('Las horas van de 1 a 5');
     if (isNaN(importe) || importe < 0) throw new Error('Importe no válido');
-    var pv = prepararVisita(v, Date.now(), v.modo === 'ahora' ? tableroAhora_().habs : []);
+    var pv = prepararVisita(v, Date.now(), v.modo === 'ahora' ? tableroAhora_().habs : [], festivos_());
     var fila = {
       id: Utilities.getUuid().slice(0, 8), clienteId: clienteId, estado: pv.estado,
       fecha: pv.fecha, horas: horas, importe: importe,
@@ -301,6 +301,19 @@ function api_anularReserva(token, id) {
     if (v.estado !== 'reserva') throw new Error('Esa reserva ya no está pendiente');
     v.estado = 'anulada';
   }, 'no viene');
+}
+
+function festivos_() {
+  var f = PropertiesService.getScriptProperties().getProperty('FESTIVOS');
+  return f ? JSON.parse(f) : FESTIVOS_DEFECTO.slice();
+}
+function api_festivos(token) { sesion_(token); return festivos_(); }
+function api_guardarFestivos(token, texto) {
+  sesion_(token, true);
+  var l = String(texto || '').split(/[\s,;]+/).filter(String);
+  l.forEach(function (f) { if (!/^\d{2}\/\d{2}(\/\d{4})?$/.test(f)) throw new Error('Fecha mal escrita: ' + f + ' (pon 25/12 o 24/06/2026)'); });
+  PropertiesService.getScriptProperties().setProperty('FESTIVOS', JSON.stringify(l));
+  return l;
 }
 
 function api_guardarOrden(token, texto) {
