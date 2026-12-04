@@ -103,3 +103,6 @@
 - Mensual: por día -> total €, nº reservas, semana, acumulado, medias, previsión fin de mes, €/reserva, evolución %, comparación con mismo día del año anterior (FAC 24/RES 24, diferencias acumuladas)
 - PA = 'Paga Aquí': clientes VIP/de confianza que reservan SIN pagar antes. En la app: marca VIP en la ficha
 - VARIOS = preservativos (solo venden eso). En la hoja la columna IMPORTE (=SUMA H:L) NO incluye VARIOS. Preguntado: ¿unidades o euros? ¿precio?
+- Preservativo = 1€/unidad. VARIOS "1" = 1 unidad = 1€. Va en caja APARTE, no en el importe de la habitación
+- NO quiere vender más productos (ni máquina expendedora). Quiere lo mínimo
+- El negocio puede cerrarse/trasladarse algún día -> app SENCILLA y barata, sin florituras
