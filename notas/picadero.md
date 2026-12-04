@@ -134,3 +134,4 @@
 - REHECHO (4-12): pestaña ENTRADA tipo Access para móvil (teléfono -> nombre solo -> botones grandes habitación/horas/bono -> guardar). Pestaña INCIDENCIAS aparte (texto obligatorio, etiquetas, foto opcional reducida, solo dueña ve fotos y cambia estado). Bonos: solo "lleva X/10", sin fechas. Nº de cliente 0001...
 - Habitación: E/D/C + número opcional al llegar (D1, D2, D4, D5 / C3, C6 / E1-E6). HECHO
 - Login: LOLA = 👑 Administradora (rol interno 'dueña'), sale la primera, PIN privado. Trabajadores: PIN común. Añadir trabajador en ⚙️ Ajustes.
+- Entrada: botón 🎁 Regalo solo aparece si al cliente le toca gratis (con texto 'vale X €'). Pago extra solo con regalo. Lola pidió demo con teléfonos reales: NO aquí (privacidad); se ve cuando ella importe en su app.

@@ -154,11 +154,11 @@
         <div class="ancho"><label>Horas</label><div class="grupo" id="gHoras"></div><select id="eHoras" class="oculto" onchange="ponerPrecio()"></select></div>
         <div><label>Importe €</label><input id="eImp" class="paso" inputmode="decimal" enterkeyhint="done"></div>
         <div><label>Fecha</label><input id="eFecha" class="paso" type="date"></div>
-        <div class="ancho"><label>¿Cuenta para el bono?</label><div class="grupo g3" id="gTipo"></div>
+        <div class="ancho"><label>¿Cuenta para el bono?</label><div class="grupo g3" id="gTipo"></div><div id="regaloTxt" class="peq" style="margin-top:4px"></div>
           <select id="eTipo" class="oculto" onchange="ponerPrecio()">
             <option value="promo">Sí, cuenta</option><option value="sinpromo">No (no quiere la promo)</option><option value="regalo">🎁 Usa el REGALO</option>
           </select></div>
-        <div class="ancho oculto" id="eExtraCaja"><label>Pago extra € (si se queda más horas que el regalo)</label><input id="eExtra" inputmode="decimal" value="0"></div>
+        <div class="ancho oculto" id="eExtraCaja"><label>Pago extra € (lo que paga ENCIMA si se queda más rato del que cubre el regalo)</label><input id="eExtra" inputmode="decimal" value="0"></div>
       </div>
       <div class="botones"><button class="prim" onclick="guardarEntrada()">Guardar entrada</button><button onclick="limpiarEntrada()">Limpiar</button></div>
       <p><button class="enlace oculto" id="eVerFicha" onclick="abrir(cliSel.id)">Ver / editar ficha del cliente →</button></p>
@@ -434,7 +434,14 @@ $('gSub').onclick = function (e) {
 };
 function ponerPrecio() {
   ['gHab:eHab', 'gHoras:eHoras', 'gTipo:eTipo'].forEach(function (x) { var p = x.split(':'); if ($(p[0]).children.length) marcar(p[0], p[1]); });
+  // El botón 🎁 Regalo SOLO sale si a este cliente le toca gratis
+  var bono = cliSel && cliSel.bono, rg = !!(bono && bono.regaloPendiente);
+  if (!rg && $('eTipo').value === 'regalo') $('eTipo').value = 'promo';
+  var bReg = $('gTipo').querySelector('[data-v=regalo]'); if (bReg) bReg.classList.toggle('oculto', !rg);
+  $('gTipo').style.gridTemplateColumns = rg ? 'repeat(3,1fr)' : 'repeat(2,1fr)';
+  $('regaloTxt').innerHTML = rg ? '🎁 Le toca GRATIS: vale <b>' + bono.valorRegalo + ' €</b> (unas ' + bono.horasRegalo + ' h)' : '';
   var tipo = $('eTipo').value;
+  ['gTipo:eTipo'].forEach(function (x) { var q = x.split(':'); if ($(q[0]).children.length) marcar(q[0], q[1]); });
   $('eExtraCaja').classList.toggle('oculto', tipo !== 'regalo');
   var p = TARIFAS[tipoHab($('eHab').value)][$('eHoras').value];
   $('eImp').value = tipo === 'regalo' ? 0 : (p == null ? '' : p);
