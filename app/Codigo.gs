@@ -197,7 +197,7 @@ function api_guardarCliente(token, datos) {
     });
     var actual = datos.id ? todos.filter(function (o) { return String(o.id) === String(datos.id); })[0] : null;
     var c = actual || { id: siguienteId_(), fechaAlta: new Date(), vip: false, estado: 'normal', etiquetas: '', motivo: '' };
-    c.nombre = String(datos.nombre || '').trim();
+    c.nombre = actual ? String(datos.nombre || '').trim() : nombreConFecha(datos.nombre, c.fechaAlta);
     c.alias = String(datos.alias || '').trim();
     c.telefonos = tels.join(', ');
     c.notas = String(datos.notas || '');

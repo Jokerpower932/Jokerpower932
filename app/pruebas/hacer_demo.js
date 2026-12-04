@@ -54,7 +54,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
       if (!String(x.nombre || '').trim() && !tels.length) throw new Error('Pon al menos un nombre o un teléfono');
       tels.forEach(function (tt) { C.forEach(function (o) { if (o.id !== x.id && o.telefonos.indexOf(tt) !== -1) throw new Error('El teléfono ' + tt + ' ya es de otro cliente: ' + o.nombre); }); });
       var c = x.id ? cli(x.id) : nuevo('', [], { fechaAlta: new Date() }, 0);
-      c.nombre = String(x.nombre || '').trim(); c.alias = x.alias || ''; c.telefonos = tels; c.notas = x.notas || '';
+      c.nombre = x.id ? String(x.nombre || '').trim() : nombreConFecha(x.nombre, new Date()); c.alias = x.alias || ''; c.telefonos = tels; c.notas = x.notas || '';
       if (yo.rol === 'dueña') c.vip = !!x.vip;
       return c.id;
     },

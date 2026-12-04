@@ -136,3 +136,4 @@
 - Login: LOLA = 👑 Administradora (rol interno 'dueña'), sale la primera, PIN privado. Trabajadores: PIN común. Añadir trabajador en ⚙️ Ajustes.
 - Entrada: botón 🎁 Regalo solo aparece si al cliente le toca gratis (con texto 'vale X €'). Pago extra solo con regalo. Lola pidió demo con teléfonos reales: NO aquí (privacidad); se ve cuando ella importe en su app.
 - GRATIS (regalo): importe 0, extra auto = max(0, tarifa - valorRegalo), editable. No cuenta para bono.
+- Cliente nuevo: nombre + fecha de alta 'dd-mm-yy' automática (nombreConFecha en Logica.gs).

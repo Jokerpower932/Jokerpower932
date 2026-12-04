@@ -124,4 +124,11 @@ t('importar: junta cancelados + actuales por teléfono y avisa de parecidos', ()
   assert.strictEqual(r.posiblesDuplicados.length, 1);
 });
 
+t('cliente nuevo lleva la fecha de alta en el nombre', () => {
+  const d = new Date(2026, 11, 4);
+  assert.strictEqual(L.nombreConFecha('Pepito Piscinas', d), 'Pepito Piscinas 04-12-26');
+  assert.strictEqual(L.nombreConFecha('Pepe 01-02-25', d), 'Pepe 01-02-25');
+  assert.strictEqual(L.nombreConFecha('', d), 'Sin nombre 04-12-26');
+});
+
 console.log('\nTODO BIEN: ' + ok + ' pruebas');

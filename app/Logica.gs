@@ -261,12 +261,22 @@ function buscarPosiblesDuplicados(clientes) {
   return pares;
 }
 
+/** Cliente NUEVO: al nombre se le añade la fecha de alta, como en la hoja ("Pepito Piscinas 04-12-26"). */
+function nombreConFecha(nombre, fecha) {
+  nombre = String(nombre || '').trim();
+  if (/\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}$/.test(nombre)) return nombre; // ya lleva fecha
+  var d = fecha || new Date();
+  var f = ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + String(d.getFullYear()).slice(-2);
+  return (nombre || 'Sin nombre') + ' ' + f;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
     TARIFAS: TARIFAS, HABITACIONES: HABITACIONES, precio: precio,
     normalizarTelefono: normalizarTelefono, normalizarTexto: normalizarTexto,
     distanciaTelefono: distanciaTelefono, buscarClientes: buscarClientes,
     estadoBono: estadoBono, leerFecha: leerFecha, leerFilaBonos: leerFilaBonos,
-    prepararImportacion: prepararImportacion, buscarPosiblesDuplicados: buscarPosiblesDuplicados
+    prepararImportacion: prepararImportacion, buscarPosiblesDuplicados: buscarPosiblesDuplicados,
+    nombreConFecha: nombreConFecha
   };
 }
