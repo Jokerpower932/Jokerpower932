@@ -468,7 +468,13 @@
     "gato": "camara"
    },
    "lejos": true,
-   "despues": 0.25
+   "despues": 0.25,
+   "sfx": [
+    [
+     "archivo:sonidos/galope_mix.wav|0|0|0.85",
+     0
+    ]
+   ]
   },
   {
    "quien": "chico",
