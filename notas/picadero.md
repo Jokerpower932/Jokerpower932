@@ -129,3 +129,4 @@
 - Sus archivos diarios antiguos (desde 2024) podrían importarse al historial más adelante (pega: teléfonos mal apuntados)
 - PARA FASE 2 (agenda): E/D/C = reserva futura sin habitación asignada; al llegar se pone el número (ej. D1, C3, C6). "4*" = el cliente quiere ESA habitación sí o sí
 - Diseño: morado oscuro elegante, tarjetas, barra de pestañas abajo (como app). Pendiente: emparejar a mano visitas antiguas sin cliente
+- Imágenes de ChatGPT metidas en la app (iconos, banner, fondos). Index ~160 KB
