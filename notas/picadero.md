@@ -55,3 +55,5 @@
 - Colores los pone la dueña/empleadas a mano
 - BONOS: nombre, teléfono, y por visita fecha+horas+importe hasta 10; la 9ª se colorea
 - Cada día BORRA la hoja y guarda los datos en otro sitio (PENDIENTE: dónde y cómo)
+- BONOS: LILA = 9 visitas | VERDE = 10 visitas, regalo pendiente (no paga). Hay clientes en 2ª-3ª vuelta
+- Política: si parece menor, se pide documento FÍSICO con foto. Sin él, no entra. (No guardar nº de DNI en la app)
