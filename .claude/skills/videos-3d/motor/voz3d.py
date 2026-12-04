@@ -101,6 +101,12 @@ def main(ruta_guion):
             a, palabras = voz_linea(L, i, tmp)
         else:
             a, palabras = np.zeros(int(L.get("dura", 1.0) * SR), np.float32), []
+        if L.get("lejos"):                       # voz a lo lejos: sin graves ni agudos, más baja y con eco
+            y = np.zeros_like(a); acc = 0.0
+            for i in range(len(a)): acc += 0.18 * (a[i] - acc); y[i] = acc
+            y = y - np.convolve(y, np.ones(200) / 200, mode="same")
+            eco = np.zeros(len(y) + int(0.22 * SR), np.float32); eco[:len(y)] += y; eco[int(0.22 * SR):] += y * 0.35
+            a = (eco * 0.55).astype(np.float32)
         dur = len(a) / SR
         claves = [limpia(c) for c in L.get("clave", [])]
         for p in palabras: p.append(limpia(p[0]) in claves)

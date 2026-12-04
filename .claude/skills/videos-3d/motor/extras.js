@@ -30,8 +30,8 @@ function crearExtras(TL, scene, deco, PJ, $) {
   let est = null;
   if (LE) {
     const th = LE.ini + (LE.estampida.impacto ?? (LE.fin - LE.ini + 0.12)), v = 4.6;
-    const jx = gatoIni.x, jz = gatoIni.z; let caballosN = 0;
-    const caballos = [{ z: jz, off: 0, juan: true }, { z: jz + 0.62, off: 1.0 }, { z: jz - 0.95, off: -0.35 }].map(c => {
+    const jx = gatoIni.x, jz = gatoIni.z; let caballosN = 0, lamas = [];
+    const caballos = [{ z: jz, off: 0, juan: true }, { z: jz - 0.95, off: -0.6 }, { z: jz - 0.95, off: 0.55 }, { z: jz + 0.62, off: 1.0 }, { z: jz - 0.45, off: 1.45 }, { z: jz - 1.35, off: -0.95 }].map(c => {
       const h = crearCaballo(true); h.g.rotation.y = Math.PI; h.g.visible = false; scene.add(h.g);
       const tinte = [0xffffff, 0x5a4a44, 0xd8d0c8, 0x9a7a66][caballosN++ % 4]; h.g.traverse(o => { if (o.isMesh && o.material && o.material.vertexColors) o.material.color.setHex(tinte); });
       return { ...c, h };
@@ -48,11 +48,14 @@ function crearExtras(TL, scene, deco, PJ, $) {
       for (const z of [-1.6, 1.6]) { const p = malla(cajaRedonda(0.14, 3.0, 0.14, 0.02), MARCO, 0.004); p.position.set(0, 1.5, z); porton.add(p); }
       const viga = malla(cajaRedonda(0.18, 0.2, 3.4, 0.02), MARCO, 0.004); viga.position.set(0, 3.0, 0); porton.add(viga);
       const persiana = malla(cajaRedonda(0.08, 0.5, 3.2, 0.02), 0x9aa0aa, 0.004); persiana.position.set(0, 2.75, 0); porton.add(persiana);
+      // puerta cerrada hecha de lamas: salen volando cuando entran los caballos
+      lamas = Array.from({ length: 27 }, (_, n) => { const i = n % 9, j = Math.floor(n / 9); const l = malla(cajaRedonda(0.05, 0.3, 1.04, 0.015), i % 2 ? 0xa7adb6 : 0x959ba5, 0.003); l.position.set(2.6, 0.17 + i * 0.31, (j - 1) * 1.05); scene.add(l); return { l, y: 0.17 + i * 0.31, z: (j - 1) * 1.05, i: n }; });   // trozos de puerta
       for (const z of [-3.5, 3.5]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 6), toon(0xe8e5de)); m.rotation.y = -Math.PI / 2; m.position.set(2.6, 3, z); scene.add(m); }
       const fuera = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshBasicMaterial({ color: 0xbfe3f5 })); fuera.rotation.y = -Math.PI / 2; fuera.position.set(9, 3, 0); scene.add(fuera);
       const cesped = new THREE.Mesh(new THREE.PlaneGeometry(7, 14), toon(0x7fb069)); cesped.rotation.x = -Math.PI / 2; cesped.position.set(6.1, -0.001, 0); scene.add(cesped);
     }
-    est = { th, v, caballos, inicio: th - 2.4, polvo, cajasIni, mesaIni, sillaIni, jx };
+    const tPuerta = Math.min(...caballos.map(c => th + c.off - (2.6 + 1.15 - jx - 1.25) / v));   // cuando el primer morro llega a la puerta
+    est = { th, v, caballos, inicio: tPuerta - 0.6, polvo, cajasIni, mesaIni, sillaIni, jx, lamas, tPuerta };
   }
   scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshToonMaterial) { o.castShadow = true; o.receiveShadow = true; } });
 
@@ -66,6 +69,13 @@ function crearExtras(TL, scene, deco, PJ, $) {
       c.h.g.position.set(hx, 0, c.z);
       const manos = c.juan ? PJ.chico.brazos.map(b => b.mano.getWorldPosition(new THREE.Vector3())) : null;
       c.h.actualizar({ T: t + i * 0.37, velocidad: 1, manos });
+    });
+    est.lamas.forEach((q, i) => {                                       // la puerta revienta
+      const d = t - est.tPuerta;
+      if (d <= 0) { q.l.position.set(2.6, q.y, q.z); q.l.rotation.set(0, 0, 0); return; }
+      const a = Math.min(d, 1.2);
+      q.l.position.set(2.6 - (1.4 + Math.sin(q.i) * 0.5) * a, Math.max(0.05, q.y + (0.9 - (q.i % 9) * 0.08) * a - 4.9 * a * a), q.z + Math.sin(q.i * 1.7) * 0.6 * a);
+      q.l.rotation.set(Math.sin(q.i) * 2.5 * a, Math.cos(q.i) * 1.2 * a, (q.i % 2 ? 1 : -1) * 2.2 * a);
     });
     if (dt > 0) {
       // Jada sale volando
@@ -94,7 +104,7 @@ function crearExtras(TL, scene, deco, PJ, $) {
       });
     }
   }
-  function temblor(t) { if (!est) return 0; const d = t - est.th; return d > 0 && d < 1.1 ? 0.05 * (1 - d / 1.1) : (d > -1.3 && d <= 0 ? 0.008 : 0); }
+  function temblor(t) { if (!est) return 0; const dp = t - est.tPuerta; if (dp > 0 && dp < 0.5) return 0.04 * (1 - dp / 0.5); const d = t - est.th; return d > 0 && d < 1.1 ? 0.05 * (1 - d / 1.1) : (d > -1.3 && d <= 0 ? 0.008 : 0); }
   function jinete(t) { return !!est && t >= est.inicio; }
 
   // ---------- 2D ----------
@@ -230,5 +240,5 @@ function crearExtras(TL, scene, deco, PJ, $) {
     $("c").style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px) brightness(${(1 - blur / 40).toFixed(2)})` : "none";
     if (caja2d.dataset.h !== html) { caja2d.innerHTML = html; caja2d.dataset.h = html; }
   }
-  return { actualizar3D, temblor, jinete, capas2D, hayEstampida: !!est };
+  return { actualizar3D, temblor, jinete, capas2D, hayEstampida: !!est, tPuerta: est && est.tPuerta };
 }

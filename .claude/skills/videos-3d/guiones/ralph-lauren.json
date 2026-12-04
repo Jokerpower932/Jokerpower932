@@ -2,7 +2,7 @@
  "titulo": "ralph-lauren",
  "decorado": "almacen",
  "gancho": "¿Tu Ralph Lauren es <b>falsa</b>?",
- "final": "Episodio 2... muy pronto",
+ "final": "¿Y tu Ralph Lauren es real?<br><span style='font-size:70px;color:#ffd23c'>Compruébalo ahora mismo</span>",
  "pausa_base": 0.16,
  "musica_estilo": "jazz",
  "cola": 3.0,
@@ -107,16 +107,16 @@
    },
    "entrada": {
     "pos": [
-     -1.0,
-     1.5,
-     1.9
+     -2.1,
+     1.75,
+     3.4
     ],
     "mira": [
-     2.6,
-     1.4,
-     -1.0
+     2.4,
+     1.3,
+     -0.5
     ],
-    "fov": 42
+    "fov": 44
    }
   }
  },
@@ -444,15 +444,31 @@
   },
   {
    "quien": "gato",
-   "texto": "[feliz] ¿Y tú cuál tienes? Te leo en comentarios.",
+   "texto": "[feliz] ¿Y tú cuál tienes en el armario?",
    "clave": [
-    "comentarios."
+    "armario?"
    ],
    "plano": "jada_cerca",
    "emocion": "feliz",
    "mira": {
     "gato": "camara"
    }
+  },
+  {
+   "quien": "chico",
+   "texto": "¡Mira, Jada! ¡Soy Ralph Lauren!",
+   "clave": [
+    "ralph",
+    "lauren!"
+   ],
+   "plano": "jada_cerca",
+   "emocion": "feliz",
+   "emocion_otro": "confuso",
+   "mira": {
+    "gato": "camara"
+   },
+   "lejos": true,
+   "despues": 0.25
   },
   {
    "quien": "chico",
@@ -468,8 +484,12 @@
    "despues": 0.05,
    "sfx": [
     [
-     "archivo:sonidos/relincho.mp3|0|0|0.6",
-     0.0
+     "archivo:sonidos/golpe.mp3|0|0|0.8",
+     -0.1
+    ],
+    [
+     "archivo:sonidos/relincho.mp3|0|0|0.7",
+     0.1
     ]
    ]
   },
