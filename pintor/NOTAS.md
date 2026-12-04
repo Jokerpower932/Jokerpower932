@@ -1,5 +1,6 @@
 # Notas del pintor
 - PREFERENCIA: cuando el usuario pregunte algo, responder en UNA sola oración, fácil y sencilla.
+- REGLA FIJA: SIEMPRE vertical 9:16 de móvil (720x1280). Nunca hacer nada en horizontal ni de ordenador.
 - Hecho v2: Playa de los Locos (Torrevieja), pintor español (sombrero paja, bigote, camisa lino), brazos normales, retrato ~9 s, rosa = todos bailan 6 s (se acumula).
 - Hecho v3: sonidos (olas, gaviotas, pincel, ding, fanfarria+aplausos, música flamenca con palmas en rosa). Quitado "Olé".
 - Hecho v4: cola de muñequitos con foto de perfil como cabeza; el primero posa; al acabar el lienzo sube y se va, el retratado se marcha con ❤️ y entra el siguiente. "+N" si hay más de 8.
