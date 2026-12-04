@@ -57,3 +57,12 @@
 - Cada día BORRA la hoja y guarda los datos en otro sitio (PENDIENTE: dónde y cómo)
 - BONOS: LILA = 9 visitas | VERDE = 10 visitas, regalo pendiente (no paga). Hay clientes en 2ª-3ª vuelta
 - Política: si parece menor, se pide documento FÍSICO con foto. Sin él, no entra. (No guardar nº de DNI en la app)
+
+## Cierre del día (4-12-2026)
+- Hoy a mano: agenda del día (mañana+tarde) -> archivo del MES (ej. "Diciembre 26", detalle por cliente y totales) -> archivo ANUAL "2026 mensual" (importe y nº reservas por día, medias, comparativa con el año anterior)
+- Todo en Google Drive. Datos desde 2024 (antes, agenda de papel)
+- App: hacerlo SOLO y que lo vea SOLO la dueña (administradora)
+- Vídeos de limpieza: 1 semana. Vídeos de incidencias: se mandan al cliente por WhatsApp
+- A los clientes se les dice que el teléfono es "registro del día y se borra" -> CONTRADICCIÓN con guardarlo (bonos/incidencias). Avisado.
+- Campos nuevos: ninguno de momento
+- Nada de WhatsApp/SMS masivos a clientes (discreción)
