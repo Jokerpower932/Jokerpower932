@@ -93,3 +93,11 @@
 - Transición: primero la dueña sola con la app; empleadas siguen con la hoja; luego se pasa a todas
 - PAGO EXTRA = lo que paga de más si con el regalo quiere más horas (ej. regalo 1h, se queda 2h, paga 5€)
 - Fechas sin año: deducir el año por las visitas de al lado
+
+## Hoja diaria y mensual (estructura, SIN datos personales)
+- AVISO: el 2º CLIENTES.xlsx traía la LISTA NEGRA REAL (~65 nombres+teléfonos). Copias borradas del contenedor. NO guardar nada de eso.
+- Diaria: Nº RES, HAB, ENT, SAL, NOMBRE, TELÉFONO, PAGO (PA/BIZUM/BONO), EFECTIVO, TARJETA, BIZUM, RECIBO, REVOL/BBVA, VARIOS, OBSERVACIONES, IMPORTE (=suma), ACUM, COMENTARIO. Totales al final.
+- HAB puede llevar "4*" (preferencia) o "B"
+- La lista negra hoy vive en la misma hoja: nombre con etiquetas tipo "NUNCA!! FUMA / CERDOS / REMOLONES / BORRACHO" + fecha alta
+- Precios en la hoja: tríos 35€ 1h (+10€/h), tríos premium 45€ 1h (+10€/h)
+- Mensual: por día -> total €, nº reservas, semana, acumulado, medias, previsión fin de mes, €/reserva, evolución %, comparación con mismo día del año anterior (FAC 24/RES 24, diferencias acumuladas)
