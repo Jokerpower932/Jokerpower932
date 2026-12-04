@@ -89,3 +89,7 @@
 - Vídeos: borrar a los 7 días. Si falta espacio, Google One ~2€/mes 100GB: le parece bien
 - Copia mensual a disco duro externo: le parece bien
 - Empleadas: solo acceso a la app, NO a las hojas
+- 12 usuarias en total (fijas + suplentes + dueña), TODAS con Gmail -> entran con su cuenta de Google
+- Transición: primero la dueña sola con la app; empleadas siguen con la hoja; luego se pasa a todas
+- PAGO EXTRA = lo que paga de más si con el regalo quiere más horas (ej. regalo 1h, se queda 2h, paga 5€)
+- Fechas sin año: deducir el año por las visitas de al lado
