@@ -104,10 +104,10 @@ t('crear cliente y no repetir teléfono', () => {
 });
 
 t('dueña prohíbe y queda registrado', () => {
-  ctx.api_guardarCliente(dueña.token, { id: idPepe, nombre: 'Pepe Prueba', telefonos: '600000001', estado: 'prohibido', motivo: 'Fumó', etiquetas: ['fuma', 'inventada'] });
+  ctx.api_guardarCliente(dueña.token, { id: idPepe, nombre: 'Pepe Prueba', telefonos: '600000001', estado: 'prohibido', motivo: 'Fumó', etiquetas: ['Fuma', 'inventada', 'Otro: rompe cosas'] });
   const c = ctx.api_cliente(emp.token, idPepe);
   assert.strictEqual(c.estado, 'prohibido');
-  assert.deepStrictEqual(Array.from(c.etiquetas), ['fuma']);
+  assert.deepStrictEqual(Array.from(c.etiquetas), ['Fuma', 'Otro: rompe cosas']);
   assert.ok(libro.getSheetByName('REGISTRO').d.some(r => r[2] === 'cambio estado'));
 });
 

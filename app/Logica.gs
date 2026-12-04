@@ -127,7 +127,8 @@ function estadoBono(visitas) {
     horasRegalo: n >= VISITAS_POR_BONO ? Math.round(horas / VISITAS_POR_BONO * 100) / 100 : null,
     ciclosCompletados: ciclosCompletados,
     totalVisitas: totalVisitas,
-    totalGastado: totalGastado
+    totalGastado: totalGastado,
+    fechas: ciclo.map(function (v) { return v.fecha; })
   };
 }
 

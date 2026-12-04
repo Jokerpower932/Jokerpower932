@@ -13,7 +13,7 @@ var HOJAS = {
   AVISOS_IMPORTACION: ['aviso']
 };
 var ESTADOS = ['normal', 'prohibido', 'rehabilitado'];
-var ETIQUETAS = ['remolón', 'fuma', 'sucio', 'borracho', 'roba', 'otro'];
+var ETIQUETAS = ['Remolón', 'Fuma', 'Sucio', 'Borracho', 'Roba', 'Otro'];
 var HORAS_SESION = 6; // máximo que permite Google
 
 /* ---------------- INSTALACIÓN (la dueña la ejecuta 1 vez desde el editor) ---------------- */
@@ -133,6 +133,7 @@ function resumen_(c, conVisitas) {
     fechaAlta: c.fechaAlta ? Utilities.formatDate(new Date(c.fechaAlta), 'Europe/Madrid', 'dd/MM/yyyy') : '',
     bono: e
   };
+  e.fechas = (e.fechas || []).map(function (f) { return f ? Utilities.formatDate(new Date(f), 'Europe/Madrid', 'dd/MM/yy') : '?'; });
   if (conVisitas) {
     r.visitas = c.visitas.map(function (v) {
       return { fecha: v.fecha ? Utilities.formatDate(new Date(v.fecha), 'Europe/Madrid', 'dd/MM/yyyy') : '?',
@@ -190,7 +191,8 @@ function api_guardarCliente(token, datos) {
       c.vip = !!datos.vip;
       c.estado = datos.estado;
       c.motivo = String(datos.motivo || '');
-      c.etiquetas = (datos.etiquetas || []).filter(function (e) { return ETIQUETAS.indexOf(e) !== -1; }).join(', ');
+      c.etiquetas = (datos.etiquetas || []).filter(function (e) { return ETIQUETAS.indexOf(e) !== -1 || /^Otro: /.test(e); })
+        .map(function (e) { return String(e).replace(/,/g, ' ').slice(0, 60); }).join(', ');
     }
     c.actualizado = new Date();
     if (actual) h.getRange(actual._fila, 1, 1, HOJAS.CLIENTES.length).setValues([filaDe_('CLIENTES', c)]);
@@ -340,7 +342,7 @@ function api_datosPrueba(token) {
       filasC.push(filaDe_('CLIENTES', { id: id,
         nombre: nombres[i % nombres.length] + ' ' + apodos[i % apodos.length] + ' Prueba' + (i > 40 ? ' ' + i : ''),
         alias: '', telefonos: tels.join(', '), fechaAlta: new Date(2024, i % 12, 1 + (i % 28)),
-        vip: Math.random() < 0.03, estado: estado, etiquetas: estado !== 'normal' ? 'fuma' : (Math.random() < 0.05 ? 'remolón' : ''),
+        vip: Math.random() < 0.03, estado: estado, etiquetas: estado !== 'normal' ? 'Fuma' : (Math.random() < 0.05 ? 'Remolón' : ''),
         motivo: estado !== 'normal' ? 'Prueba: dejó colillas' : '', notas: '', actualizado: ahora }));
       var n = Math.floor(Math.random() * 24), cuenta = 0;
       for (var k = 0; k < n; k++) {

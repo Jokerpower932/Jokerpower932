@@ -117,3 +117,11 @@
 - Limpieza: a veces pasa de 15 min por OLOR (ventilar), no solo suciedad. La dueña ya se entera de quién la deja mal
 - FUTURO: botón "Añadir incidencia" -> abre la cámara -> foto/vídeo guardado en la ficha (tipo Wallapop). Pega: vídeos largos pesan mucho
 - Incidencias: TEXTO OBLIGATORIO, foto/vídeo OPCIONAL
+
+## Opiniones de la dueña sobre la demo (4-12-2026) - APLICADO
+- Bonos: quiere ver las FECHAS de cada visita (como la hoja) -> tabla Bonos con columnas 1-10
+- Habitación por código: E (cualquier estándar), D (diván 1,2,4,5), C (columpio 3,6), B, 7, o número
+- "¿Cuenta para el bono?" Sí / No / Usa el regalo. Fecha = hoy automática
+- Etiquetas con mayúscula; "Otro" pide escribir qué
+- Botón 🎤 para dictar motivo/notas (Maribel todo por voz). Si el móvil no deja: micro del teclado
+- Pantalla Revisar era confusa -> reescrita. Ajustes: pulir más adelante
