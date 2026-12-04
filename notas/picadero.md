@@ -131,3 +131,4 @@
 - Diseño: morado oscuro elegante, tarjetas, barra de pestañas abajo (como app). Pendiente: emparejar a mano visitas antiguas sin cliente
 - Imágenes de ChatGPT metidas en la app (iconos, banner, fondos). Index ~160 KB
 - Pedido: poder apuntar RESERVAS FUTURAS (mañana, dentro de una semana) -> fase 2 agenda. Demo interactiva: node app/pruebas/hacer_demo.js salida.html
+- REHECHO (4-12): pestaña ENTRADA tipo Access para móvil (teléfono -> nombre solo -> botones grandes habitación/horas/bono -> guardar). Pestaña INCIDENCIAS aparte (texto obligatorio, etiquetas, foto opcional reducida, solo dueña ve fotos y cambia estado). Bonos: solo "lleva X/10", sin fechas. Nº de cliente 0001...

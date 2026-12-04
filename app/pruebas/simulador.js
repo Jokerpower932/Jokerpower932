@@ -39,6 +39,7 @@ const ctx = {
   SpreadsheetApp: { getActiveSpreadsheet: () => libro, openByUrl: () => origen },
   Utilities: {
     getUuid: () => crypto.randomUUID(),
+    newBlob: (d, t, n) => ({ d, t, n }), base64Decode: x => Buffer.from(x, 'base64'),
     computeDigest: (_, s) => Array.from(crypto.createHash('sha256').update(s).digest()).map(b => b > 127 ? b - 256 : b),
     DigestAlgorithm: { SHA_256: 1 },
     formatDate: d => d.toISOString().slice(0, 10)
@@ -46,7 +47,9 @@ const ctx = {
   PropertiesService: { getScriptProperties: () => ({ p: {}, getProperty(k) { return this.p[k]; }, setProperty(k, v) { this.p[k] = v; } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-  HtmlService: {}
+  HtmlService: {},
+  DriveApp: { _f: [], getFoldersByName() { const f = this; return { hasNext: () => f._c, next: () => f._c }; },
+    createFolder() { const f = this; f._c = { createFile: b => { f._f.push(b); return { getId: () => 'foto' + f._f.length }; } }; return f._c; } }
 };
 // Las propiedades del script deben persistir (la "sal" del PIN)
 const props = { p: {}, getProperty(k) { return this.p[k]; }, setProperty(k, v) { this.p[k] = v; } };
@@ -104,8 +107,16 @@ t('crear cliente y no repetir teléfono', () => {
 });
 
 t('dueña prohíbe y queda registrado', () => {
-  ctx.api_guardarCliente(dueña.token, { id: idPepe, nombre: 'Pepe Prueba', telefonos: '600000001', estado: 'prohibido', motivo: 'Fumó', etiquetas: ['Fuma', 'inventada', 'Otro: rompe cosas'] });
+  err(() => ctx.api_estadoCliente(emp.token, idPepe, 'prohibido', 'x'), 'Solo la dueña');
+  err(() => ctx.api_estadoCliente(dueña.token, idPepe, 'prohibido', ''), 'motivo');
+  ctx.api_estadoCliente(dueña.token, idPepe, 'prohibido', 'Fumó');
+  err(() => ctx.api_agregarIncidencia(emp.token, idPepe, '', ['Fuma']), 'obligatorio');
+  ctx.api_agregarIncidencia(emp.token, idPepe, 'Colillas en la cama', ['Fuma', 'inventada', 'Otro: rompe cosas'], { datos: Buffer.from('jpg').toString('base64'), tipo: 'image/jpeg' });
+  const inc = ctx.api_incidencias(emp.token, idPepe), incD = ctx.api_incidencias(dueña.token, idPepe);
+  assert.strictEqual(inc.length, 1); assert.strictEqual(inc[0].tieneFoto, true);
+  assert.strictEqual(inc[0].fotoUrl, ''); assert.ok(incD[0].fotoUrl.includes('foto1')); // la foto solo la dueña
   const c = ctx.api_cliente(emp.token, idPepe);
+  assert.strictEqual(c.codigo, '0001');
   assert.strictEqual(c.estado, 'prohibido');
   assert.deepStrictEqual(Array.from(c.etiquetas), ['Fuma', 'Otro: rompe cosas']);
   assert.ok(libro.getSheetByName('REGISTRO').d.some(r => r[2] === 'cambio estado'));

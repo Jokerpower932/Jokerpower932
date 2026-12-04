@@ -89,20 +89,39 @@
   nav button.on .ic { transform:translateY(-2px) scale(1.12); } nav button .ic { transition:transform .2s; }
   tbody tr { transition:background .15s; } tbody tr:active { background:#d4a63a22; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+  nav button[data-v=entrada] .ic { background-image:var(--ic-buscar); }
+  nav button[data-v=incid] .ic { font-size:24px; line-height:30px; }
+  .form { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
+  .form .ancho { grid-column:1 / -1; }
+  .codigo { background:#f3edf8; font-weight:800; color:var(--marca); text-align:center; }
+  #eCand .res { padding:8px 12px; margin:6px 0; }
+  .peq { font-size:13px; color:var(--suave); }
+  .enlace { background:none; border:0; color:var(--marca2); text-decoration:underline; padding:4px 0; font-weight:700; }
+  .botones { display:flex; gap:8px; margin-top:12px; } .botones .prim { flex:2; } .botones button:not(.prim) { flex:1; }
+  #iFotoPrev { max-width:100%; border-radius:12px; margin-top:8px; }
+  .grupo { display:grid; grid-template-columns:repeat(auto-fill, minmax(58px, 1fr)); gap:6px; }
+  .grupo.g3 { grid-template-columns:1fr 1fr 1fr; }
+  #gHab { grid-template-columns:repeat(6, 1fr); } #gHoras { grid-template-columns:repeat(5, 1fr); }
+  .grupo button { padding:12px 4px; font-size:17px; border-radius:12px; border:1.5px solid var(--borde); background:#fff; min-height:50px; line-height:1.1; }
+  .grupo button small { display:block; font-size:10px; font-weight:600; color:var(--suave); }
+  .grupo button.sel { background:linear-gradient(120deg, var(--marca), var(--marca2)); color:#fff; border-color:transparent; box-shadow:0 3px 10px #3d126055; transform:scale(1.04); }
+  .grupo button.sel small { color:#ffffffcc; }
+  .inc { border-left:4px solid var(--oro); background:#fffaf0; border-radius:10px; padding:8px 10px; margin:8px 0; font-size:15px; }
 </style>
 </head>
 <body>
 
 <!-- ENTRAR -->
 <div id="vEntrar">
-  <div class="logo"><div style="width:190px;height:180px;margin:0 auto 6px;background:var(--logo) center/contain no-repeat;filter:drop-shadow(0 10px 22px #000a) drop-shadow(0 0 18px #b26cff55)"></div><br><b>DIFFERENT ROOMS</b></div>
+  <div class="logo"><div style="width:190px;height:180px;margin:0 auto 6px;background:var(--logo) center/contain no-repeat;filter:drop-shadow(0 10px 22px #000a) drop-shadow(0 0 18px #b26cff55)"></div><b>DIFFERENT ROOMS</b></div>
   <div class="caja-entrar">
-  <h2>Entrar</h2>
-  <label>¿Quién eres?</label>
-  <select id="eNombre"></select>
-  <label>PIN</label>
-  <input id="ePin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
-  <p><button class="prim" style="width:100%" onclick="entrar()">Entrar</button></p>
+    <h2>Entrar</h2>
+    <label>¿Quién eres?</label>
+    <select id="lNombre"></select>
+    <label>PIN</label>
+    <input id="lPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <p><button class="prim" style="width:100%" onclick="entrar()">Entrar</button></p>
   </div>
 </div>
 
@@ -110,86 +129,106 @@
 <div id="vApp" class="oculto">
   <header><b id="hUsuaria"></b><button onclick="salir()">Salir</button></header>
   <nav>
-    <button data-v="buscar" onclick="ver('buscar')"><span class="ic">🔍</span>Buscar</button>
-    <button data-v="bonos" onclick="ver('bonos')"><span class="ic">🎁</span>Bonos</button>
-    <button data-v="nuevo" onclick="nuevoCliente()"><span class="ic">➕</span>Cliente</button>
-    <button data-v="stats" class="soloDueña" onclick="ver('stats')"><span class="ic">📊</span>Mejores</button>
-    <button data-v="revisar" class="soloDueña" onclick="ver('revisar')"><span class="ic">🧹</span>Revisar</button>
-    <button data-v="ajustes" class="soloDueña" onclick="ver('ajustes')"><span class="ic">⚙️</span>Ajustes</button>
+    <button data-v="entrada" onclick="ver('entrada')"><span class="ic"></span>Entrada</button>
+    <button data-v="bonos" onclick="ver('bonos')"><span class="ic"></span>Bonos</button>
+    <button data-v="incid" onclick="ver('incid')"><span class="ic">⚠️</span>Incidencias</button>
+    <button data-v="stats" class="soloDueña" onclick="ver('stats')"><span class="ic"></span>Mejores</button>
+    <button data-v="revisar" class="soloDueña" onclick="ver('revisar')"><span class="ic"></span>Revisar</button>
+    <button data-v="ajustes" class="soloDueña" onclick="ver('ajustes')"><span class="ic"></span>Ajustes</button>
   </nav>
   <main>
-    <div id="pinAviso" class="alerta amarilla oculto">Tu PIN es 0000. Cámbialo en ⚙️ Ajustes.</div>
+    <div id="pinAviso" class="alerta amarilla oculto">Tu PIN es 0000. Cámbialo en Ajustes.</div>
 
-    <!-- BUSCAR -->
-    <section id="sBuscar">
-      <div class="fila2">
-        <div><label>Teléfono</label><input id="bTel" inputmode="tel" autocomplete="off"></div>
-        <div><label>Nombre o apodo</label><input id="bNom" autocomplete="off"></div>
+    <!-- ENTRADA (formulario tipo Access) -->
+    <section id="sEntrada">
+      <h2>Nueva entrada</h2>
+      <div class="form">
+        <div><label>Nº cliente</label><input id="eCod" class="codigo" readonly tabindex="-1" value="—"></div>
+        <div><label>Teléfono</label><input id="eTel" class="paso" type="tel" inputmode="tel" enterkeyhint="next" autocomplete="off"></div>
+        <div class="ancho"><label>Nombre</label><input id="eNom" class="paso" enterkeyhint="next" autocomplete="off" autocapitalize="words"></div>
+        <div class="ancho" id="eAvisos"></div>
+        <div class="ancho" id="eCand"></div>
+        <div class="ancho"><label>Habitación</label><div class="grupo" id="gHab"></div><select id="eHab" class="oculto" onchange="ponerPrecio()"></select></div>
+        <div class="ancho"><label>Horas</label><div class="grupo" id="gHoras"></div><select id="eHoras" class="oculto" onchange="ponerPrecio()"></select></div>
+        <div><label>Importe €</label><input id="eImp" class="paso" inputmode="decimal" enterkeyhint="done"></div>
+        <div><label>Fecha</label><input id="eFecha" class="paso" type="date"></div>
+        <div class="ancho"><label>¿Cuenta para el bono?</label><div class="grupo g3" id="gTipo"></div>
+          <select id="eTipo" class="oculto" onchange="ponerPrecio()">
+            <option value="promo">Sí, cuenta</option><option value="sinpromo">No (no quiere la promo)</option><option value="regalo">🎁 Usa el REGALO</option>
+          </select></div>
+        <div class="ancho oculto" id="eExtraCaja"><label>Pago extra € (si se queda más horas que el regalo)</label><input id="eExtra" inputmode="decimal" value="0"></div>
       </div>
-      <p><button class="prim" style="width:100%" onclick="buscar()">Buscar</button></p>
-      <div id="bRes"></div>
+      <div class="botones"><button class="prim" onclick="guardarEntrada()">Guardar entrada</button><button onclick="limpiarEntrada()">Limpiar</button></div>
+      <p><button class="enlace oculto" id="eVerFicha" onclick="abrir(cliSel.id)">Ver / editar ficha del cliente →</button></p>
     </section>
 
     <!-- FICHA -->
     <section id="sFicha" class="oculto">
+      <p><button class="enlace" onclick="ver('entrada')">← Volver</button></p>
       <div id="fAvisos"></div>
       <h2 id="fTitulo"></h2>
       <div id="fDatos"></div>
-
-      <h2>Nueva visita</h2>
-      <div class="fila2">
-        <div><label>Habitación</label><select id="vHab" onchange="ponerPrecio()"></select></div>
-        <div><label>Horas</label><select id="vHoras" onchange="ponerPrecio()"></select></div>
-        <div><label>Importe €</label><input id="vImporte" inputmode="decimal"></div>
-        <div><label>Fecha</label><input id="vFecha" type="date"></div>
+      <div class="form">
+        <div class="ancho"><label>Nombre</label><input id="cNombre"></div>
+        <div class="ancho"><label>Apodos / otros nombres</label><input id="cAlias"></div>
+        <div class="ancho"><label>Teléfonos (separados por coma)</label><input id="cTels" inputmode="tel"></div>
+        <div class="ancho"><label>Notas fijas (ej.: "prefiere la 7") <button type="button" onclick="dictar('cNotas')">🎤</button></label><textarea id="cNotas" rows="2"></textarea></div>
+        <div class="ancho soloDueña"><label><input type="checkbox" id="cVip" style="width:auto"> VIP: puede reservar y pagar aquí, sin adelantar</label></div>
       </div>
-      <label>¿Cuenta para el bono?</label>
-      <select id="vTipo" onchange="ponerPrecio()">
-        <option value="promo">Sí, cuenta</option>
-        <option value="sinpromo">No (no quiere la promo)</option>
-        <option value="regalo">🎁 Usa el REGALO</option>
-      </select>
-      <div id="vExtraCaja" class="oculto"><label>Pago extra € (si se queda más horas que el regalo)</label><input id="vExtra" inputmode="decimal" value="0"></div>
-      <p><button class="prim" style="width:100%" onclick="guardarVisita()">Guardar visita</button></p>
-
-      <h2>Datos del cliente</h2>
-      <label>Nombre</label><input id="cNombre">
-      <label>Apodos / otros nombres</label><input id="cAlias">
-      <label>Teléfonos (separados por coma)</label><input id="cTels" inputmode="tel">
-      <label>Notas fijas (ej.: "prefiere la 7", "viene siempre a las 10") <button type="button" onclick="dictar('cNotas')">🎤</button></label><textarea id="cNotas" rows="2"></textarea>
-      <div class="soloDueña">
-        <label><input type="checkbox" id="cVip" style="width:auto"> VIP (puede pagar aquí, sin adelantar)</label>
-        <label>Estado</label>
-        <select id="cEstado"><option value="normal">Normal</option><option value="prohibido">⛔ PROHIBIDO</option><option value="rehabilitado">Rehabilitado</option></select>
-        <label>Etiquetas</label><div id="cEtiquetas"></div><input id="cOtro" class="oculto" placeholder="Otro: ¿qué?">
-        <label>Motivo (qué pasó y cuándo) <button type="button" onclick="dictar('cMotivo')">🎤</button></label><textarea id="cMotivo" rows="2"></textarea>
-      </div>
-      <p><button class="prim" style="width:100%" onclick="guardarCliente()">Guardar datos</button></p>
-
+      <div class="botones"><button class="prim" onclick="guardarFicha()">Guardar datos</button><button onclick="irIncidencia()">⚠️ Incidencia</button></div>
+      <h2>Incidencias</h2><div id="fIncid" class="peq">—</div>
       <h2 class="soloDueña">Todas sus visitas (solo tú lo ves)</h2>
-      <div class="scroll soloDueña"><table><thead><tr><th>Fecha</th><th>Horas</th><th>€</th><th>Tipo</th><th>Quién</th></tr></thead><tbody id="fVisitas"></tbody></table></div>
+      <div class="scroll soloDueña"><table><thead><tr><th>Fecha</th><th>Horas</th><th>€</th><th>Bono</th><th>Quién</th></tr></thead><tbody id="fVisitas"></tbody></table></div>
     </section>
 
     <!-- BONOS -->
     <section id="sBonos" class="oculto">
-      <input id="bonosFiltro" placeholder="Filtrar por nombre o teléfono" oninput="pintarBonos()">
-      <p>Lila = 9 visitas · Verde = la próxima es GRATIS</p>
-      <div class="scroll"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Visitas</th><th>Regalo</th><th>Vueltas</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody id="bonosTabla"></tbody></table></div>
+      <h2>Bonos</h2>
+      <input id="bonosFiltro" placeholder="Buscar por nombre, teléfono o nº" oninput="pintarBonos()">
+      <p class="peq">Lila = lleva 9 · Verde = la próxima es GRATIS</p>
+      <div class="scroll"><table><thead><tr><th>Nº</th><th>Nombre</th><th>Teléfono</th><th>Lleva</th><th>Regalo</th><th>Vueltas</th></tr></thead><tbody id="bonosTabla"></tbody></table></div>
+    </section>
+
+    <!-- INCIDENCIAS -->
+    <section id="sIncid" class="oculto">
+      <h2>Incidencias</h2>
+      <div class="form">
+        <div><label>Teléfono</label><input id="iTel" inputmode="tel" autocomplete="off"></div>
+        <div><label>Nombre</label><input id="iNom" autocomplete="off"></div>
+      </div>
+      <div id="iCand"></div>
+      <div id="iForm" class="oculto">
+        <div id="iCliente" class="alerta amarilla"></div>
+        <label>¿Qué ha pasado? (obligatorio) <button type="button" onclick="dictar('iTexto')">🎤</button></label>
+        <textarea id="iTexto" rows="3" placeholder="Ej.: colillas en la cama, olor a tabaco, han tardado 20 min en salir…"></textarea>
+        <label>Etiquetas</label><div id="iEtiq"></div><input id="iOtro" class="oculto" placeholder="Otro: ¿qué?">
+        <label>Foto (opcional)</label>
+        <input id="iFoto" type="file" accept="image/*" capture="environment" onchange="prepararFoto(this)">
+        <img id="iFotoPrev" class="oculto" alt="">
+        <div class="botones"><button class="prim" onclick="guardarIncidencia()">Guardar incidencia</button></div>
+        <div class="soloDueña">
+          <h2>Estado del cliente (solo tú)</h2>
+          <select id="iEstado"><option value="normal">Normal</option><option value="prohibido">⛔ PROHIBIDO</option><option value="rehabilitado">Rehabilitado</option></select>
+          <label>Motivo</label><textarea id="iMotivo" rows="2"></textarea>
+          <div class="botones"><button class="prim" onclick="guardarEstado()">Guardar estado</button></div>
+        </div>
+        <h2>Historial de incidencias</h2><div id="iLista" class="peq"></div>
+      </div>
     </section>
 
     <!-- MEJORES CLIENTES -->
     <section id="sStats" class="oculto">
       <h2>Los 30 que más vienen</h2>
-      <div class="scroll"><table><thead><tr><th>Nombre</th><th>Visitas</th><th>Gastado</th><th>Vueltas</th></tr></thead><tbody id="statsTabla"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Nº</th><th>Nombre</th><th>Visitas</th><th>Gastado</th><th>Vueltas</th></tr></thead><tbody id="statsTabla"></tbody></table></div>
     </section>
 
     <!-- REVISAR -->
     <section id="sRevisar" class="oculto">
       <h2>1. Clientes que pueden estar repetidos</h2>
-      <p>Mismo nombre o teléfonos que se parecen mucho (un número cambiado). Si es la misma persona, pulsa "juntar". Si no, no hagas nada.</p>
+      <p class="peq">Mismo nombre o teléfonos casi iguales. Si es la misma persona, pulsa "juntar". Si no, no hagas nada.</p>
       <div id="dupLista"></div>
       <h2>2. Cargar tus clientes de verdad (una sola vez)</h2>
-      <p>Pega el enlace de tu hoja de Google. Los datos no salen de tu cuenta.</p>
+      <p class="peq">Pega el enlace de tu hoja BONOS de Google. Tu hoja no se toca y los datos no salen de tu cuenta.</p>
       <input id="impEnlace" placeholder="https://docs.google.com/spreadsheets/...">
       <p><button onclick="importar()">Importar</button></p>
       <div id="impRes"></div>
@@ -203,13 +242,13 @@
       <h2>Usuarias</h2>
       <div class="scroll"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Activa</th></tr></thead><tbody id="usuTabla"></tbody></table></div>
       <h2>Añadir o cambiar</h2>
-      <label>Nombre</label><input id="uNombre">
-      <label>PIN (solo para dueña; las empleadas usan el PIN común)</label><input id="uPin" class="pin" inputmode="numeric" maxlength="6">
+      <label>Nombre o iniciales</label><input id="uNombre">
       <label>Rol</label><select id="uRol"><option value="empleada">Empleada</option><option value="dueña">Dueña</option></select>
+      <label>PIN (solo dueña; las empleadas usan el PIN común)</label><input id="uPin" class="pin" inputmode="numeric" maxlength="6">
       <label><input type="checkbox" id="uActiva" checked style="width:auto"> Activa</label>
       <p><button class="prim" onclick="guardarUsuaria()">Guardar</button></p>
       <h2>PIN común de las empleadas</h2>
-      <p>Si una deja de trabajar: desactívala arriba y cambia este PIN.</p>
+      <p class="peq">Si una deja de trabajar: desactívala arriba y cambia este PIN.</p>
       <input id="pinComun" class="pin" inputmode="numeric" maxlength="6">
       <p><button class="prim" onclick="api('api_cambiarPinEmpleadas',[$('pinComun').value],function(){aviso('✅ PIN cambiado');$('pinComun').value='';})">Cambiar PIN común</button></p>
     </section>
@@ -221,28 +260,15 @@
 var TARIFAS = <?!= JSON.stringify(TARIFAS) ?>;
 var HABITACIONES = <?!= JSON.stringify(HABITACIONES) ?>;
 var ETIQUETAS = <?!= JSON.stringify(ETIQUETAS) ?>;
-var yo = null, fichaActual = null, bonosCache = [];
+var yo = null, cliSel = null, fichaActual = null, incSel = null, fotoLista = null, bonosCache = [];
 // Como en la hoja: E cualquier estándar, D diván (1,2,4,5), C columpio (3,6), B básica, 7 premium
 var CODIGOS_HAB = [['E','E (estándar)'],['D','D (diván)'],['C','C (columpio)'],['B','B (básica)'],['7','7 (premium)'],
   ['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6']];
 function tipoHab(c) { return c === 'B' ? 'Básica' : (c === '7' ? 'Premium' : 'Standard'); }
-/** Micrófono: dicta y lo escribe. Si el móvil no deja, usar el micro del teclado. */
-function dictar(id) {
-  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!R) return aviso('Este móvil no deja: usa el 🎤 del teclado');
-  try {
-    var r = new R(); r.lang = 'es-ES'; r.interimResults = false;
-    r.onresult = function (e) { var t = e.results[0][0].transcript; $(id).value = ($(id).value ? $(id).value + ' ' : '') + t.charAt(0).toUpperCase() + t.slice(1); };
-    r.onerror = function () { aviso('No se pudo usar el micro aquí: usa el 🎤 del teclado'); };
-    r.start(); aviso('🎤 Habla ahora…');
-  } catch (e) { aviso('Usa el 🎤 del teclado'); }
-}
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function aviso(t) { var m = $('msg'); m.textContent = t; m.classList.remove('oculto'); clearTimeout(m._t); m._t = setTimeout(function () { m.classList.add('oculto'); }, 3500); }
-
-/** Llama al servidor. Si la sesión caduca, vuelve a la pantalla de entrar. */
 function api(fn, args, ok) {
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
     var t = (e && e.message) || String(e);
@@ -251,197 +277,280 @@ function api(fn, args, ok) {
   });
   r[fn].apply(r, [yo && yo.token].concat(args || []));
 }
+function retrasar(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); }; }
+
+/** Micrófono: dicta y lo escribe. Si el móvil no deja, usar el micro del teclado. */
+function dictar(id) {
+  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return aviso('Este móvil no deja: usa el 🎤 del teclado');
+  try {
+    var r = new R(); r.lang = 'es-ES';
+    r.onresult = function (e) { var t = e.results[0][0].transcript; $(id).value = ($(id).value ? $(id).value + ' ' : '') + t.charAt(0).toUpperCase() + t.slice(1); };
+    r.onerror = function () { aviso('No se pudo usar el micro aquí: usa el 🎤 del teclado'); };
+    r.start(); aviso('🎤 Habla ahora…');
+  } catch (e) { aviso('Usa el 🎤 del teclado'); }
+}
 
 /* ---- Entrar ---- */
 google.script.run.withSuccessHandler(function (ns) {
-  $('eNombre').innerHTML = ns.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
-  try { var ult = localStorage.getItem('ultimaUsuaria'); if (ult) $('eNombre').value = ult; } catch (e) {}
+  $('lNombre').innerHTML = ns.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+  try { var u = localStorage.getItem('ultimaUsuaria'); if (u) $('lNombre').value = u; } catch (e) {}
 }).api_nombresUsuarias();
 try { var guardada = JSON.parse(sessionStorage.getItem('sesion') || 'null'); if (guardada) arrancar(guardada); } catch (e) {}
-$('ePin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
-
+$('lPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
 function entrar() {
   google.script.run.withSuccessHandler(function (s) {
     try { localStorage.setItem('ultimaUsuaria', s.nombre); sessionStorage.setItem('sesion', JSON.stringify(s)); } catch (e) {}
-    $('ePin').value = '';
-    arrancar(s);
-  }).withFailureHandler(function (e) { aviso('⚠️ ' + e.message); $('ePin').value = ''; })
-    .api_entrar($('eNombre').value, $('ePin').value);
+    $('lPin').value = ''; arrancar(s);
+  }).withFailureHandler(function (e) { aviso('⚠️ ' + e.message); $('lPin').value = ''; }).api_entrar($('lNombre').value, $('lPin').value);
 }
 function arrancar(s) {
-  yo = s;
-  $('hUsuaria').textContent = s.nombre;
+  yo = s; $('hUsuaria').textContent = s.nombre;
   $('vEntrar').classList.add('oculto'); $('vApp').classList.remove('oculto');
   document.querySelectorAll('.soloDueña').forEach(function (x) { x.classList.toggle('oculto', s.rol !== 'dueña'); });
   $('pinAviso').classList.toggle('oculto', !s.pinPorDefecto);
-  ver('buscar');
+  pintarEtiquetas(); limpiarEntrada(); ver('entrada');
 }
-function salir() {
-  yo = null; try { sessionStorage.removeItem('sesion'); } catch (e) {}
-  $('vApp').classList.add('oculto'); $('vEntrar').classList.remove('oculto');
-}
+function salir() { yo = null; try { sessionStorage.removeItem('sesion'); } catch (e) {} $('vApp').classList.add('oculto'); $('vEntrar').classList.remove('oculto'); }
 
 /* ---- Pantallas ---- */
+var PANT = { entrada: 'sEntrada', ficha: 'sFicha', bonos: 'sBonos', incid: 'sIncid', stats: 'sStats', revisar: 'sRevisar', ajustes: 'sAjustes' };
 function ver(v) {
-  ['buscar', 'ficha', 'bonos', 'stats', 'revisar', 'ajustes'].forEach(function (x) {
-    $('s' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('oculto', x !== v);
-  });
-  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
-  if (v === 'buscar') $('bTel').focus();
+  Object.keys(PANT).forEach(function (k) { $(PANT[k]).classList.toggle('oculto', k !== v); });
+  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v === 'ficha' && b.dataset.v === 'entrada')); });
+  window.scrollTo(0, 0);
+  if (v === 'entrada' && !cliSel) $('eTel').focus();
   if (v === 'bonos') api('api_listaBonos', [], function (l) { bonosCache = l; pintarBonos(); });
   if (v === 'stats') api('api_estadisticas', [], pintarStats);
   if (v === 'revisar') api('api_duplicados', [], pintarDuplicados);
   if (v === 'ajustes') api('api_usuarias', [], pintarUsuarias);
 }
-
-/* ---- Buscar ---- */
-$('bTel').addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
-// Formulario tipo Access: al llegar a 9 números busca solo, sin pulsar nada
-$('bTel').addEventListener('input', function () {
-  clearTimeout(this._t);
-  if (this.value.replace(/\D/g, '').length >= 9) this._t = setTimeout(buscar, 400);
-});
-$('bNom').addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
-function buscar() {
-  var tel = $('bTel').value, nom = $('bNom').value;
-  if (!tel.replace(/\D/g, '') && !nom.trim()) return aviso('Escribe un teléfono o un nombre');
-  $('bRes').innerHTML = 'Buscando…';
-  api('api_buscar', [tel, nom], function (rs) {
-    if (!rs.length) {
-      $('bRes').innerHTML = '<div class="alerta amarilla">No hay nadie parecido. ¿Cliente nuevo?</div>' +
-        '<button class="prim" onclick="nuevoCliente()">➕ Crear cliente nuevo</button>';
-      return;
-    }
-    $('bRes').innerHTML = rs.map(function (c) {
-      var cls = c.estado === 'prohibido' ? 'prohibido' : c.bono.color;
-      var exact = c.fallos === 0 ? '<span class="chip azul">MISMO NÚMERO</span>' :
-        (c.fallos ? '<span class="chip">parecido (' + c.fallos + ' fallo' + (c.fallos > 1 ? 's' : '') + ')</span>' : '');
-      return '<div class="res ' + cls + '" onclick="abrir(\'' + esc(c.id) + '\')"><b>' + esc(c.nombre) + '</b> ' +
-        (c.alias ? '<small>(' + esc(c.alias) + ')</small> ' : '') + '<br>' + esc(c.telefonoEncontrado) + ' ' + exact +
-        chips(c) + '</div>';
-    }).join('');
-  });
-}
 function chips(c) {
   var h = '';
   if (c.estado === 'prohibido') h += '<span class="chip rojo">⛔ PROHIBIDO</span>';
-  if (c.estado === 'rehabilitado') h += '<span class="chip">rehabilitado</span>';
+  if (c.estado === 'rehabilitado') h += '<span class="chip">Rehabilitado</span>';
   if (c.vip) h += '<span class="chip vip">VIP</span>';
   (c.etiquetas || []).forEach(function (e) { h += '<span class="chip">' + esc(e) + '</span>'; });
-  h += '<span class="chip">bono ' + c.bono.visitasBono + '/10</span>';
-  return h;
+  return h + '<span class="chip">Lleva ' + c.bono.visitasBono + '/10</span>';
 }
-
-/* ---- Ficha ---- */
-function nuevoCliente() {
-  fichaActual = { id: '', nombre: $('bNom').value, alias: '', telefonos: $('bTel').value ? [$('bTel').value] : [],
-    vip: false, estado: 'normal', etiquetas: [], motivo: '', notas: '', visitas: [], bono: null };
-  pintarFicha();
-  ver('ficha');
-}
-function abrir(id) { api('api_cliente', [id], function (c) { fichaActual = c; pintarFicha(); ver('ficha'); }); }
-
-function pintarFicha() {
-  var c = fichaActual, a = '';
+function avisosCliente(c) {
+  var a = '';
   if (c.estado === 'prohibido') a += '<div class="alerta roja">⛔ NO PUEDE ENTRAR. Consultar con la dueña.<br><small>' + esc(c.motivo) + '</small></div>';
   if (c.estado === 'rehabilitado') a += '<div class="alerta amarilla">Rehabilitado. Antes: ' + esc(c.motivo) + '</div>';
   if ((c.etiquetas || []).indexOf('Remolón') !== -1) a += '<div class="alerta amarilla">⏰ REMOLÓN: avisar bien de la hora de salida</div>';
-  if (c.bono && c.bono.regaloPendiente) a += '<div class="alerta verde">🎁 ¡HOY ES GRATIS! Regalo de ' + c.bono.valorRegalo + ' € (' + c.bono.horasRegalo + ' h de media)</div>';
-  else if (c.bono && c.bono.color === 'lila') a += '<div class="alerta lila">Lleva 9 visitas: la próxima completa el bono</div>';
-  $('fAvisos').innerHTML = a;
-  $('fTitulo').textContent = c.id ? c.nombre : 'Cliente nuevo';
-  $('fDatos').innerHTML = c.id ? (chips(c) + '<p>Alta: ' + esc(c.fechaAlta) + ' · Visitas totales: ' + c.bono.totalVisitas +
-    ' · Vueltas completas: ' + c.bono.ciclosCompletados + '</p>' +
-    (c.ultimaVisita ? '<div class="alerta amarilla">Última visita: ' + esc(c.ultimaVisita) + ' (hace ' + c.diasDesdeUltima + ' días)</div>' : '')) : '';
-  $('cNombre').value = c.nombre || ''; $('cAlias').value = c.alias || '';
-  $('cTels').value = (c.telefonos || []).join(', '); $('cNotas').value = c.notas || '';
-  $('cVip').checked = !!c.vip; $('cEstado').value = c.estado || 'normal'; $('cMotivo').value = c.motivo || '';
-  var otro = (c.etiquetas || []).filter(function (e) { return /^Otro: /.test(e); })[0];
-  $('cEtiquetas').innerHTML = ETIQUETAS.map(function (e) {
-    var marcada = (c.etiquetas || []).indexOf(e) !== -1 || (e === 'Otro' && otro);
-    return '<label style="display:inline-block;font-weight:normal;margin-right:10px"><input type="checkbox" style="width:auto" value="' + esc(e) + '"' +
-      (marcada ? ' checked' : '') + (e === 'Otro' ? ' onchange="$(\'cOtro\').classList.toggle(\'oculto\',!this.checked)"' : '') + '> ' + esc(e) + '</label>';
+  if (c.bono.regaloPendiente) a += '<div class="alerta verde">🎁 ¡HOY ES GRATIS! Regalo de ' + c.bono.valorRegalo + ' € (' + c.bono.horasRegalo + ' h de media)</div>';
+  else if (c.bono.color === 'lila') a += '<div class="alerta lila">Lleva 9: con la de hoy completa el bono</div>';
+  return a;
+}
+function listaCand(rs, fn) {
+  return rs.map(function (c, i) {
+    var cls = c.estado === 'prohibido' ? 'prohibido' : c.bono.color;
+    var extra = c.fallos === 0 ? '<span class="chip azul">MISMO NÚMERO</span>' : (c.fallos ? '<span class="chip">parecido (' + c.fallos + ' fallo' + (c.fallos > 1 ? 's' : '') + ')</span>' : '');
+    return '<div class="res ' + cls + '" onclick="' + fn + '(' + i + ')"><b>Nº ' + esc(c.codigo) + ' · ' + esc(c.nombre) + '</b> ' +
+      (c.alias ? '<small>(' + esc(c.alias) + ')</small>' : '') + '<br>' + esc(c.telefonoEncontrado) + ' ' + extra + chips(c) + '</div>';
   }).join('');
-  $('cOtro').value = otro ? otro.slice(6) : '';
-  $('cOtro').classList.toggle('oculto', !otro);
-  $('fVisitas').innerHTML = (c.visitas || []).map(function (v) {
-    var t = { promo: 'bono', sinpromo: 'sin promo', regalo: '🎁 regalo' }[v.tipo] || v.tipo;
-    return '<tr' + (v.tipo === 'sinpromo' ? ' style="color:#c27ba0"' : '') + '><td>' + esc(v.fecha) + '</td><td>' + esc(v.horas) + '</td><td>' + esc(v.importe) +
-      (Number(v.pagoExtra) ? ' +' + esc(v.pagoExtra) : '') + '</td><td>' + t + '</td><td>' + esc(v.empleada) + '</td></tr>';
-  }).join('');
-  // Formulario de visita
-  $('vHab').innerHTML = CODIGOS_HAB.map(function (h) { return '<option value="' + h[0] + '">' + h[1] + '</option>'; }).join('');
-  $('vHab').value = 'E';
-  $('vHoras').innerHTML = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return '<option value="' + h + '">' + String(h).replace('.', ',') + ' h</option>'; }).join('');
-  $('vHoras').value = '2';
-  $('vFecha').value = new Date().toISOString().slice(0, 10);
-  $('vTipo').value = c.bono && c.bono.regaloPendiente ? 'regalo' : 'promo';
-  $('vExtra').value = 0;
-  ponerPrecio();
-}
-function ponerPrecio() {
-  var tipo = $('vTipo').value;
-  $('vExtraCaja').classList.toggle('oculto', tipo !== 'regalo');
-  var p = TARIFAS[tipoHab($('vHab').value)][$('vHoras').value];
-  $('vImporte').value = tipo === 'regalo' ? 0 : (p == null ? '' : p);
-  $('vImporte').disabled = tipo === 'regalo';
-}
-function guardarVisita() {
-  var v = { habitacion: $('vHab').value, horas: $('vHoras').value, importe: $('vImporte').value,
-    fecha: $('vFecha').value, tipo: $('vTipo').value, pagoExtra: $('vExtra').value };
-  if (fichaActual.id) return api('api_agregarVisita', [fichaActual.id, v], function () { aviso('✅ Visita guardada'); abrir(fichaActual.id); });
-  // Cliente nuevo: primero se guarda el cliente y luego la visita, de un solo toque
-  var d = datosCliente_();
-  if (!d.nombre.trim() && !d.telefonos.trim()) return aviso('Pon al menos el nombre o el teléfono abajo');
-  api('api_guardarCliente', [d], function (id) {
-    api('api_agregarVisita', [id, v], function () { aviso('✅ Cliente y visita guardados'); abrir(id); });
-  });
-}
-function datosCliente_() {
-  return { id: fichaActual.id, nombre: $('cNombre').value, alias: $('cAlias').value, telefonos: $('cTels').value,
-    notas: $('cNotas').value, vip: $('cVip').checked, estado: $('cEstado').value, motivo: $('cMotivo').value,
-    etiquetas: Array.prototype.map.call(document.querySelectorAll('#cEtiquetas input:checked'), function (x) {
-      return x.value === 'Otro' ? 'Otro: ' + ($('cOtro').value.trim() || '?') : x.value; }) };
-}
-function guardarCliente() {
-  var d = datosCliente_();
-  if (d.estado === 'prohibido' && !d.motivo.trim()) return aviso('Pon el motivo de la prohibición');
-  api('api_guardarCliente', [d], function (id) { aviso('✅ Guardado'); abrir(id); });
 }
 
-/* ---- Bonos ---- */
+/* ---- ENTRADA ---- */
+var ORDEN = ['eTel', 'eNom', 'eImp'];
+ORDEN.forEach(function (id, i) {
+  $(id).addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (i === ORDEN.length - 1) return guardarEntrada();
+    $(ORDEN[i + 1]).focus();
+  });
+});
+var candEntrada = [];
+var buscarEntrada = retrasar(function () {
+  var tel = $('eTel').value, nom = cliSel ? '' : $('eNom').value;
+  if (tel.replace(/\D/g, '').length < 6 && nom.trim().length < 3) { $('eCand').innerHTML = ''; return; }
+  api('api_buscar', [tel, nom], function (rs) {
+    candEntrada = rs;
+    if (rs.length && rs[0].fallos === 0) return elegirEntrada(0);
+    $('eCand').innerHTML = rs.length ? '<p class="peq">¿Es alguno de estos? Si no, sigue: se crea cliente nuevo.</p>' + listaCand(rs, 'elegirEntrada')
+      : '<p class="peq">🆕 Cliente nuevo: pon su nombre y sigue.</p>';
+  });
+}, 450);
+$('eTel').addEventListener('input', function () { if (cliSel) quitarCliente(); buscarEntrada(); });
+$('eNom').addEventListener('input', function () { if (!cliSel) buscarEntrada(); });
+function elegirEntrada(i) {
+  var c = candEntrada[i]; cliSel = c;
+  $('eCod').value = c.codigo; $('eNom').value = c.nombre;
+  if (!$('eTel').value || c.fallos !== 0) $('eTel').value = c.telefonoEncontrado;
+  $('eCand').innerHTML = '';
+  $('eAvisos').innerHTML = '<div style="margin-bottom:6px">' + chips(c) + '</div>' + avisosCliente(c);
+  $('eTipo').value = c.bono.regaloPendiente ? 'regalo' : 'promo';
+  $('eVerFicha').classList.remove('oculto');
+  ponerPrecio(); $('eTel').blur(); $('eNom').blur();
+}
+function quitarCliente() { cliSel = null; $('eCod').value = '—'; $('eAvisos').innerHTML = ''; $('eVerFicha').classList.add('oculto'); $('eTipo').value = 'promo'; ponerPrecio(); }
+function limpiarEntrada() {
+  quitarCliente(); $('eTel').value = ''; $('eNom').value = ''; $('eCand').innerHTML = '';
+  $('eHab').innerHTML = CODIGOS_HAB.map(function (h) { return '<option value="' + h[0] + '">' + h[1] + '</option>'; }).join('');
+  $('eHab').value = 'E';
+  $('eHoras').innerHTML = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return '<option value="' + h + '">' + String(h).replace('.', ',') + ' h</option>'; }).join('');
+  $('eHoras').value = '2';
+  $('eFecha').value = new Date().toISOString().slice(0, 10); $('eExtra').value = 0;
+  botonera('gHab', 'eHab', [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],
+    ['E','E<small>estánd.</small>'],['D','D<small>diván</small>'],['C','C<small>columpio</small>'],['B','B<small>básica</small>'],['7','7<small>premium</small>']]);
+  botonera('gHoras', 'eHoras', [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return [String(h), String(h).replace('.', ',') + '<small>h</small>']; }));
+  botonera('gTipo', 'eTipo', [['promo', '✔ Sí'], ['sinpromo', '✖ No'], ['regalo', '🎁 Regalo']]);
+  ponerPrecio(); setTimeout(function () { $('eTel').focus(); }, 50);
+}
+/** Botones grandes para el dedo: sustituyen a los desplegables. */
+function botonera(idGrupo, idSelect, opciones) {
+  $(idGrupo).innerHTML = opciones.map(function (o) {
+    return '<button type="button" data-v="' + esc(o[0]) + '">' + o[1] + '</button>';
+  }).join('');
+  $(idGrupo).onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    $(idSelect).value = b.dataset.v; marcar(idGrupo, idSelect); ponerPrecio();
+    if (navigator.vibrate) navigator.vibrate(8);
+  };
+}
+function marcar(idGrupo, idSelect) {
+  $(idGrupo).querySelectorAll('button').forEach(function (b) { b.classList.toggle('sel', b.dataset.v === $(idSelect).value); });
+}
+function ponerPrecio() {
+  ['gHab:eHab', 'gHoras:eHoras', 'gTipo:eTipo'].forEach(function (x) { var p = x.split(':'); if ($(p[0]).children.length) marcar(p[0], p[1]); });
+  var tipo = $('eTipo').value;
+  $('eExtraCaja').classList.toggle('oculto', tipo !== 'regalo');
+  var p = TARIFAS[tipoHab($('eHab').value)][$('eHoras').value];
+  $('eImp').value = tipo === 'regalo' ? 0 : (p == null ? '' : p);
+  $('eImp').disabled = tipo === 'regalo';
+}
+function guardarEntrada() {
+  var v = { habitacion: $('eHab').value, horas: $('eHoras').value, importe: $('eImp').value, fecha: $('eFecha').value,
+    tipo: $('eTipo').value, pagoExtra: $('eExtra').value };
+  function hecho() { aviso('✅ Entrada guardada'); limpiarEntrada(); }
+  if (cliSel) {
+    if (cliSel.estado === 'prohibido' && !confirm('⛔ Este cliente está PROHIBIDO. ¿Lo ha autorizado la dueña?')) return;
+    return api('api_agregarVisita', [cliSel.id, v], hecho);
+  }
+  if (!$('eNom').value.trim() && !$('eTel').value.trim()) return aviso('Pon el teléfono o el nombre');
+  api('api_guardarCliente', [{ nombre: $('eNom').value, telefonos: $('eTel').value }], function (id) { api('api_agregarVisita', [id, v], hecho); });
+}
+
+/* ---- FICHA ---- */
+function abrir(id) { api('api_cliente', [id], function (c) { fichaActual = c; pintarFicha(); ver('ficha'); }); }
+function pintarFicha() {
+  var c = fichaActual;
+  $('fAvisos').innerHTML = avisosCliente(c);
+  $('fTitulo').textContent = 'Nº ' + c.codigo + ' · ' + c.nombre;
+  $('fDatos').innerHTML = chips(c) + '<p class="peq">Alta: ' + esc(c.fechaAlta) + ' · Visitas: ' + c.bono.totalVisitas + ' · Vueltas completas: ' + c.bono.ciclosCompletados + '</p>' +
+    (c.ultimaVisita ? '<div class="alerta amarilla">Última visita: ' + esc(c.ultimaVisita) + ' (hace ' + c.diasDesdeUltima + ' días)</div>' : '');
+  $('cNombre').value = c.nombre || ''; $('cAlias').value = c.alias || ''; $('cTels').value = (c.telefonos || []).join(', ');
+  $('cNotas').value = c.notas || ''; $('cVip').checked = !!c.vip;
+  $('fVisitas').innerHTML = (c.visitas || []).map(function (v) {
+    var t = { promo: 'sí', sinpromo: 'no', regalo: '🎁 regalo' }[v.tipo] || v.tipo;
+    return '<tr><td>' + esc(v.fecha) + '</td><td>' + esc(v.horas) + '</td><td>' + esc(v.importe) + (Number(v.pagoExtra) ? ' +' + esc(v.pagoExtra) : '') +
+      '</td><td>' + t + '</td><td>' + esc(v.empleada) + '</td></tr>';
+  }).join('');
+  api('api_incidencias', [c.id], function (l) { $('fIncid').innerHTML = pintarInc(l); });
+}
+function guardarFicha() {
+  api('api_guardarCliente', [{ id: fichaActual.id, nombre: $('cNombre').value, alias: $('cAlias').value, telefonos: $('cTels').value,
+    notas: $('cNotas').value, vip: $('cVip').checked }], function (id) { aviso('✅ Guardado'); abrir(id); });
+}
+function irIncidencia() { ver('incid'); elegirClienteInc(fichaActual); }
+
+/* ---- BONOS ---- */
 function pintarBonos() {
   var f = $('bonosFiltro').value.toLowerCase();
-  var l = bonosCache.filter(function (c) {
-    return !f || (c.nombre + ' ' + c.alias + ' ' + c.telefonos.join(' ')).toLowerCase().indexOf(f) !== -1;
-  }).slice(0, 300);
-  $('bonosTabla').innerHTML = l.map(function (c) {
-    return '<tr class="' + (c.estado === 'prohibido' ? 'prohibido' : c.bono.color) + '" onclick="abrir(\'' + esc(c.id) + '\')"><td>' + esc(c.nombre) +
-      '</td><td>' + esc(c.telefonos[0] || '') + '</td><td>' + c.bono.visitasBono + '/10</td><td>' +
-      (c.bono.regaloPendiente ? c.bono.valorRegalo + ' €' : '') + '</td><td>' + c.bono.ciclosCompletados + '</td>' +
-      [0,1,2,3,4,5,6,7,8,9].map(function (i) { return '<td>' + esc((c.bono.fechas || [])[i] || '') + '</td>'; }).join('') + '</tr>';
+  $('bonosTabla').innerHTML = bonosCache.filter(function (c) {
+    return !f || (c.codigo + ' ' + c.nombre + ' ' + c.alias + ' ' + c.telefonos.join(' ')).toLowerCase().indexOf(f) !== -1;
+  }).slice(0, 300).map(function (c) {
+    return '<tr class="' + (c.estado === 'prohibido' ? 'prohibido' : c.bono.color) + '" onclick="abrir(\'' + esc(c.id) + '\')"><td>' + esc(c.codigo) + '</td><td>' + esc(c.nombre) +
+      '</td><td>' + esc(c.telefonos[0] || '') + '</td><td><b>' + c.bono.visitasBono + '</b>/10</td><td>' + (c.bono.regaloPendiente ? c.bono.valorRegalo + ' €' : '') +
+      '</td><td>' + c.bono.ciclosCompletados + '</td></tr>';
   }).join('');
 }
+
+/* ---- INCIDENCIAS ---- */
+function pintarEtiquetas() {
+  $('iEtiq').innerHTML = ETIQUETAS.map(function (e) {
+    return '<label style="display:inline-block;margin-right:12px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--texto)"><input type="checkbox" style="width:auto" value="' + esc(e) + '"' +
+      (e === 'Otro' ? ' onchange="$(\'iOtro\').classList.toggle(\'oculto\',!this.checked)"' : '') + '> ' + esc(e) + '</label>';
+  }).join('');
+}
+var candInc = [];
+var buscarInc = retrasar(function () {
+  var tel = $('iTel').value, nom = $('iNom').value;
+  if (tel.replace(/\D/g, '').length < 6 && nom.trim().length < 3) { $('iCand').innerHTML = ''; return; }
+  api('api_buscar', [tel, nom], function (rs) {
+    candInc = rs;
+    $('iCand').innerHTML = rs.length ? listaCand(rs, 'elegirInc') : '<p class="peq">No encuentro a nadie. Primero tiene que tener una entrada.</p>';
+  });
+}, 450);
+$('iTel').addEventListener('input', buscarInc); $('iNom').addEventListener('input', buscarInc);
+function elegirInc(i) { elegirClienteInc(candInc[i]); }
+function elegirClienteInc(c) {
+  incSel = c; $('iCand').innerHTML = ''; $('iForm').classList.remove('oculto');
+  $('iTel').value = (c.telefonos || [])[0] || ''; $('iNom').value = c.nombre;
+  $('iCliente').innerHTML = 'Nº ' + esc(c.codigo) + ' · ' + esc(c.nombre) + '<br>' + chips(c);
+  $('iTexto').value = ''; $('iOtro').value = ''; $('iOtro').classList.add('oculto'); $('iFoto').value = ''; $('iFotoPrev').classList.add('oculto'); fotoLista = null;
+  document.querySelectorAll('#iEtiq input').forEach(function (x) { x.checked = false; });
+  $('iEstado').value = c.estado || 'normal'; $('iMotivo').value = c.motivo || '';
+  api('api_incidencias', [c.id], function (l) { $('iLista').innerHTML = pintarInc(l); });
+  setTimeout(function () { $('iTexto').focus(); }, 100);
+}
+function pintarInc(l) {
+  if (!l.length) return 'Sin incidencias.';
+  return l.map(function (x) {
+    return '<div class="inc"><b>' + esc(x.fecha) + '</b> · ' + esc(x.empleada) + (x.etiquetas ? ' · ' + esc(x.etiquetas) : '') + '<br>' + esc(x.texto) +
+      (x.fotoUrl ? '<br><a href="' + esc(x.fotoUrl) + '" target="_blank">📷 Ver foto</a>' : (x.tieneFoto ? '<br>📷 Tiene foto (solo la dueña)' : '')) + '</div>';
+  }).join('');
+}
+/** Reduce la foto en el móvil (máx. 1280 px) para que suba rápido y ocupe poco. */
+function prepararFoto(inp) {
+  fotoLista = null; var f = inp.files[0]; if (!f) return;
+  if (!/^image\//.test(f.type)) { aviso('Solo fotos'); inp.value = ''; return; }
+  var r = new FileReader();
+  r.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var url = c.toDataURL('image/jpeg', 0.72);
+      fotoLista = { datos: url.split(',')[1], tipo: 'image/jpeg' };
+      $('iFotoPrev').src = url; $('iFotoPrev').classList.remove('oculto');
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+function guardarIncidencia() {
+  if (!incSel) return aviso('Elige primero el cliente');
+  var t = $('iTexto').value.trim();
+  if (t.length < 3) { $('iTexto').focus(); return aviso('Escribe qué ha pasado (es obligatorio)'); }
+  var et = Array.prototype.map.call(document.querySelectorAll('#iEtiq input:checked'), function (x) {
+    return x.value === 'Otro' ? 'Otro: ' + ($('iOtro').value.trim() || '?') : x.value; });
+  aviso('Guardando…');
+  api('api_agregarIncidencia', [incSel.id, t, et, fotoLista], function () { aviso('✅ Incidencia guardada'); refrescarInc(); });
+}
+function guardarEstado() {
+  api('api_estadoCliente', [incSel.id, $('iEstado').value, $('iMotivo').value], function () { aviso('✅ Estado guardado'); refrescarInc(); });
+}
+function refrescarInc() { api('api_cliente', [incSel.id], function (c) { elegirClienteInc(c); }); }
 
 /* ---- Solo dueña ---- */
 function pintarStats(l) {
   $('statsTabla').innerHTML = l.map(function (c) {
-    return '<tr onclick="abrir(\'' + esc(c.id) + '\')"><td>' + esc(c.nombre) + '</td><td>' + c.bono.totalVisitas + '</td><td>' +
+    return '<tr onclick="abrir(\'' + esc(c.id) + '\')"><td>' + esc(c.codigo) + '</td><td>' + esc(c.nombre) + '</td><td>' + c.bono.totalVisitas + '</td><td>' +
       c.bono.totalGastado + ' €</td><td>' + c.bono.ciclosCompletados + '</td></tr>';
   }).join('');
 }
 function pintarDuplicados(l) {
   if (!l.length) { $('dupLista').innerHTML = '<p>✅ No hay parecidos.</p>'; return; }
   $('dupLista').innerHTML = l.map(function (p) {
-    return '<div class="res" style="cursor:default"><small>' + esc(p.motivo) + '</small><br><b>A:</b> ' + esc(p.a.nombre) + ' · ' + esc(p.a.telefonos.join(', ')) +
-      ' (' + p.a.bono.totalVisitas + ' visitas)<br><b>B:</b> ' + esc(p.b.nombre) + ' · ' + esc(p.b.telefonos.join(', ')) + ' (' + p.b.bono.totalVisitas +
+    return '<div class="res" style="cursor:default"><small>' + esc(p.motivo) + '</small><br><b>A:</b> Nº ' + esc(p.a.codigo) + ' ' + esc(p.a.nombre) + ' · ' + esc(p.a.telefonos.join(', ')) +
+      ' (' + p.a.bono.totalVisitas + ' visitas)<br><b>B:</b> Nº ' + esc(p.b.codigo) + ' ' + esc(p.b.nombre) + ' · ' + esc(p.b.telefonos.join(', ')) + ' (' + p.b.bono.totalVisitas +
       ' visitas)<br><button onclick="fusionar(\'' + esc(p.a.id) + '\',\'' + esc(p.b.id) + '\')">Son el mismo: juntar B en A</button></div>';
   }).join('');
 }
-function fusionar(a, b) {
-  if (!confirm('¿Seguro que son la misma persona? Se juntan teléfonos y visitas.')) return;
-  api('api_fusionar', [a, b], function () { aviso('✅ Juntados'); ver('revisar'); });
-}
+function fusionar(a, b) { if (confirm('¿Seguro que son la misma persona? Se juntan teléfonos y visitas.')) api('api_fusionar', [a, b], function () { aviso('✅ Juntados'); ver('revisar'); }); }
 function importar() {
   if (!confirm('¿Importar ahora? Tarda un poco.')) return;
   $('impRes').innerHTML = 'Importando…';
@@ -452,10 +561,7 @@ function importar() {
   });
 }
 function datosPrueba() { api('api_datosPrueba', [], function (t) { aviso('✅ ' + t); }); }
-function vaciar() {
-  var c = prompt('Esto borra TODOS los clientes y visitas. Escribe BORRAR:');
-  if (c) api('api_vaciar', [c], function () { aviso('✅ Vaciado'); });
-}
+function vaciar() { var c = prompt('Esto borra TODOS los clientes y visitas. Escribe BORRAR:'); if (c) api('api_vaciar', [c], function () { aviso('✅ Vaciado'); }); }
 function pintarUsuarias(l) {
   $('usuTabla').innerHTML = l.map(function (u) {
     return '<tr onclick="$(\'uNombre\').value=\'' + esc(u.nombre) + '\';$(\'uRol\').value=\'' + esc(u.rol) + '\';$(\'uActiva\').checked=' + u.activo + '"><td>' +
@@ -463,9 +569,7 @@ function pintarUsuarias(l) {
   }).join('');
 }
 function guardarUsuaria() {
-  api('api_guardarUsuaria', [$('uNombre').value, $('uPin').value, $('uRol').value, $('uActiva').checked], function () {
-    aviso('✅ Guardada'); $('uPin').value = ''; ver('ajustes');
-  });
+  api('api_guardarUsuaria', [$('uNombre').value, $('uPin').value, $('uRol').value, $('uActiva').checked], function () { aviso('✅ Guardada'); $('uPin').value = ''; ver('ajustes'); });
 }
 </script>
 </body>

@@ -10,6 +10,7 @@ var HOJAS = {
   VISITAS: ['id', 'clienteId', 'fecha', 'horas', 'importe', 'tipo', 'pagoExtra', 'habitacion', 'empleada', 'creado'],
   USUARIOS: ['nombre', 'pin', 'rol', 'activo'],
   REGISTRO: ['fecha', 'usuaria', 'accion', 'detalle'],
+  INCIDENCIAS: ['id', 'clienteId', 'fecha', 'empleada', 'texto', 'etiquetas', 'fotoId'],
   AVISOS_IMPORTACION: ['aviso']
 };
 var ESTADOS = ['normal', 'prohibido', 'rehabilitado'];
@@ -87,6 +88,13 @@ function sesion_(token, soloDueña) {
 
 /* ---------------- LEER / ESCRIBIR HOJAS ---------------- */
 
+/** Número de cliente: el siguiente al más alto (1, 2, 3...). */
+function siguienteId_() {
+  var max = 0;
+  leer_('CLIENTES').forEach(function (c) { var n = Number(c.id); if (n > max) max = n; });
+  return max + 1;
+}
+
 function hoja_(n) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); }
 
 function leer_(n) {
@@ -128,7 +136,7 @@ function clientesConVisitas_() {
 function resumen_(c, conVisitas) {
   var e = estadoBono(c.visitas);
   var r = {
-    id: c.id, nombre: c.nombre, alias: c.alias, telefonos: c.telefonos, vip: c.vip,
+    id: c.id, codigo: String(c.id).padStart(4, '0'), nombre: c.nombre, alias: c.alias, telefonos: c.telefonos, vip: c.vip,
     estado: c.estado || 'normal', etiquetas: c.etiquetas, motivo: c.motivo, notas: c.notas,
     fechaAlta: c.fechaAlta ? Utilities.formatDate(new Date(c.fechaAlta), 'Europe/Madrid', 'dd/MM/yyyy') : '',
     bono: e
@@ -187,20 +195,12 @@ function api_guardarCliente(token, datos) {
       });
     });
     var actual = datos.id ? todos.filter(function (o) { return String(o.id) === String(datos.id); })[0] : null;
-    var c = actual || { id: Utilities.getUuid().slice(0, 8), fechaAlta: new Date(), vip: false, estado: 'normal', etiquetas: '', motivo: '' };
+    var c = actual || { id: siguienteId_(), fechaAlta: new Date(), vip: false, estado: 'normal', etiquetas: '', motivo: '' };
     c.nombre = String(datos.nombre || '').trim();
     c.alias = String(datos.alias || '').trim();
     c.telefonos = tels.join(', ');
     c.notas = String(datos.notas || '');
-    if (s.rol === 'dueña') {
-      if (ESTADOS.indexOf(datos.estado) === -1) datos.estado = 'normal';
-      if (c.estado !== datos.estado) registrar_(s.nombre, 'cambio estado', c.nombre + ': ' + c.estado + ' → ' + datos.estado + ' (' + datos.motivo + ')');
-      c.vip = !!datos.vip;
-      c.estado = datos.estado;
-      c.motivo = String(datos.motivo || '');
-      c.etiquetas = (datos.etiquetas || []).filter(function (e) { return ETIQUETAS.indexOf(e) !== -1 || /^Otro: /.test(e); })
-        .map(function (e) { return String(e).replace(/,/g, ' ').slice(0, 60); }).join(', ');
-    }
+    if (s.rol === 'dueña') c.vip = !!datos.vip;
     c.actualizado = new Date();
     if (actual) h.getRange(actual._fila, 1, 1, HOJAS.CLIENTES.length).setValues([filaDe_('CLIENTES', c)]);
     else h.appendRow(filaDe_('CLIENTES', c));
@@ -306,9 +306,9 @@ function api_importar(token, enlace) {
         .filter(Boolean);
     }
     var r = prepararImportacion(filas(hCanc, 'BONOS CANCELADOS'), filas(hBonos, 'BONOS'));
-    var filasC = [], filasV = [], ahora = new Date();
+    var filasC = [], filasV = [], ahora = new Date(), sig = siguienteId_();
     r.clientes.forEach(function (c) {
-      var id = Utilities.getUuid().slice(0, 8);
+      var id = sig++;
       var primera = c.visitas.filter(function (v) { return v.fecha; })[0];
       filasC.push(filaDe_('CLIENTES', { id: id, nombre: c.nombre, alias: c.alias, telefonos: c.telefonos.join(', '),
         fechaAlta: primera ? primera.fecha : '', vip: false, estado: 'normal', etiquetas: '', motivo: '', notas: '', actualizado: ahora }));
@@ -339,7 +339,7 @@ function api_datosPrueba(token) {
     var tipos = ['Standard', 'Standard', 'Standard', 'Básica', 'Premium'], horasPosibles = [1, 1, 2, 2, 2, 3, 4];
     var filasC = [], filasV = [], usados = {}, ahora = new Date();
     for (var i = 0; i < 900; i++) {
-      var id = 'p' + i, tels = [];
+      var id = i + 1, tels = [];
       var nTel = Math.random() < 0.05 ? 2 + Math.floor(Math.random() * 4) : 1;
       while (tels.length < nTel) {
         var t = '6' + String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
@@ -412,4 +412,67 @@ function api_cambiarPinEmpleadas(token, pin) {
   PropertiesService.getScriptProperties().setProperty('PIN_EMPLEADAS', hashPin_(String(pin)));
   registrar_(s.nombre, 'cambiar PIN empleadas', '');
   return true;
+}
+
+/* ---------------- INCIDENCIAS ---------------- */
+
+function carpetaFotos_() {
+  var nombre = 'DIFFERENT ROOMS - fotos incidencias (privado)';
+  var it = DriveApp.getFoldersByName(nombre);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(nombre);
+}
+
+/** Cualquier usuaria apunta una incidencia. Texto obligatorio; foto opcional (ya reducida en el móvil). */
+function api_agregarIncidencia(token, clienteId, texto, etiquetas, foto) {
+  var s = sesion_(token);
+  texto = String(texto || '').trim();
+  if (texto.length < 3) throw new Error('Escribe qué ha pasado (es obligatorio)');
+  etiquetas = (etiquetas || []).filter(function (e) { return ETIQUETAS.indexOf(e) !== -1 || /^Otro: /.test(e); })
+    .map(function (e) { return String(e).replace(/,/g, ' ').slice(0, 60); });
+  return conBloqueo_(function () {
+    var c = leer_('CLIENTES').filter(function (x) { return String(x.id) === String(clienteId); })[0];
+    if (!c) throw new Error('No existe ese cliente');
+    var fotoId = '';
+    if (foto && foto.datos) {
+      if (foto.datos.length > 8000000) throw new Error('La foto es demasiado grande');
+      var blob = Utilities.newBlob(Utilities.base64Decode(foto.datos), foto.tipo || 'image/jpeg',
+        'cliente' + c.id + '_' + Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyyMMdd_HHmm') + '.jpg');
+      fotoId = carpetaFotos_().createFile(blob).getId();
+    }
+    hoja_('INCIDENCIAS').appendRow(filaDe_('INCIDENCIAS', { id: Utilities.getUuid().slice(0, 8), clienteId: c.id, fecha: new Date(),
+      empleada: s.nombre, texto: texto.slice(0, 2000), etiquetas: etiquetas.join(', '), fotoId: fotoId }));
+    // Las etiquetas se suman a la ficha del cliente
+    var actuales = String(c.etiquetas || '').split(',').map(function (x) { return x.trim(); }).filter(String);
+    etiquetas.forEach(function (e) { if (actuales.indexOf(e) === -1) actuales.push(e); });
+    hoja_('CLIENTES').getRange(c._fila, HOJAS.CLIENTES.indexOf('etiquetas') + 1).setValue(actuales.join(', '));
+    registrar_(s.nombre, 'incidencia', c.nombre + ': ' + texto.slice(0, 80));
+    return true;
+  });
+}
+
+/** Incidencias de un cliente. La foto solo la ve la dueña. */
+function api_incidencias(token, clienteId) {
+  var s = sesion_(token);
+  return leer_('INCIDENCIAS').filter(function (i) { return String(i.clienteId) === String(clienteId); })
+    .map(function (i) {
+      return { fecha: Utilities.formatDate(new Date(i.fecha), 'Europe/Madrid', 'dd/MM/yyyy HH:mm'), empleada: i.empleada, texto: i.texto,
+        etiquetas: String(i.etiquetas || ''), tieneFoto: !!i.fotoId,
+        fotoUrl: s.rol === 'dueña' && i.fotoId ? 'https://drive.google.com/file/d/' + i.fotoId + '/view' : '' };
+    }).reverse();
+}
+
+/** Solo la dueña: prohibir, rehabilitar o dejar normal, con motivo. Queda en el REGISTRO. */
+function api_estadoCliente(token, clienteId, estado, motivo) {
+  var s = sesion_(token, true);
+  if (ESTADOS.indexOf(estado) === -1) throw new Error('Estado no válido');
+  if (estado !== 'normal' && !String(motivo || '').trim()) throw new Error('Pon el motivo');
+  return conBloqueo_(function () {
+    var c = leer_('CLIENTES').filter(function (x) { return String(x.id) === String(clienteId); })[0];
+    if (!c) throw new Error('No existe ese cliente');
+    registrar_(s.nombre, 'cambio estado', c.nombre + ': ' + c.estado + ' → ' + estado + ' (' + motivo + ')');
+    var h = hoja_('CLIENTES');
+    h.getRange(c._fila, HOJAS.CLIENTES.indexOf('estado') + 1).setValue(estado);
+    h.getRange(c._fila, HOJAS.CLIENTES.indexOf('motivo') + 1).setValue(String(motivo || ''));
+    return true;
+  });
 }

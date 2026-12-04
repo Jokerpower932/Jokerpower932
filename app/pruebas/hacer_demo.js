@@ -16,7 +16,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   var n = 0, usuarias = [{ nombre: 'Dueña', rol: 'dueña', activo: true }, { nombre: 'MB', rol: 'empleada', activo: true }, { nombre: 'AN', rol: 'empleada', activo: true }];
   var C = [];
   function nuevo(nombre, tels, extra, nVis, imp) {
-    var c = Object.assign({ id: 'c' + (++n), nombre: nombre, alias: '', telefonos: tels, vip: false, estado: 'normal', etiquetas: [], motivo: '', notas: '', fechaAlta: d('01/0' + (1 + n % 9) + '/2025'), visitas: [] }, extra || {});
+    var c = Object.assign({ id: String(++n), nombre: nombre, alias: '', telefonos: tels, vip: false, estado: 'normal', etiquetas: [], motivo: '', notas: '', fechaAlta: d('01/0' + (1 + n % 9) + '/2025'), visitas: [] }, extra || {});
     for (var i = 0; i < nVis; i++) c.visitas.push({ fecha: new Date(2026, 7, 1 + i * 3, 12), horas: 2, importe: imp || 30, tipo: 'promo', pagoExtra: 0, empleada: ['MB', 'AN'][i % 2] });
     C.push(c); return c;
   }
@@ -29,12 +29,12 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   ['Pepe', 'Paco', 'Juan Taxi', 'Manolo', 'Carlos Barba', 'Sergio Alto', 'Pablo', 'Javier Rubio', 'Miguel', 'David', 'Laura', 'Marta', 'Sara', 'Lucía'].forEach(function (x, i) {
     nuevo(x + ' Prueba', ['6' + String(10000000 + i * 7919123).slice(0, 8)], {}, (i * 3) % 10, [25, 30, 40][i % 3]);
   });
-  var yo = null;
+  var yo = null, INC = { '1': [{ fecha: '03/11/2026 18:40', empleada: 'MB', texto: 'Colillas en la cama y olor a tabaco. 25 min ventilando.', etiquetas: 'Fuma', foto: '' }] };
   function cli(id) { var c = C.filter(function (x) { return x.id === id; })[0]; if (!c) throw new Error('No existe ese cliente'); return c; }
   function res(c, con) {
     c.visitas.sort(function (a, b) { return a.fecha - b.fecha; });
     var e = estadoBono(c.visitas); e.fechas = e.fechas.map(fc);
-    var r = { id: c.id, nombre: c.nombre, alias: c.alias, telefonos: c.telefonos.slice(), vip: c.vip, estado: c.estado, etiquetas: c.etiquetas.slice(),
+    var r = { id: c.id, codigo: ('000' + c.id).slice(-4), nombre: c.nombre, alias: c.alias, telefonos: c.telefonos.slice(), vip: c.vip, estado: c.estado, etiquetas: c.etiquetas.slice(),
       motivo: c.motivo, notas: c.notas, fechaAlta: f(c.fechaAlta), bono: e };
     if (con) {
       var u = c.visitas.slice(-1)[0];
@@ -55,7 +55,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
       tels.forEach(function (tt) { C.forEach(function (o) { if (o.id !== x.id && o.telefonos.indexOf(tt) !== -1) throw new Error('El teléfono ' + tt + ' ya es de otro cliente: ' + o.nombre); }); });
       var c = x.id ? cli(x.id) : nuevo('', [], { fechaAlta: new Date() }, 0);
       c.nombre = String(x.nombre || '').trim(); c.alias = x.alias || ''; c.telefonos = tels; c.notas = x.notas || '';
-      if (yo.rol === 'dueña') { c.vip = !!x.vip; c.estado = x.estado; c.motivo = x.motivo || ''; c.etiquetas = x.etiquetas || []; }
+      if (yo.rol === 'dueña') c.vip = !!x.vip;
       return c.id;
     },
     api_agregarVisita: function (t, id, v) {
@@ -80,7 +80,16 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
     api_usuarias: function () { dueña(); return usuarias; },
     api_guardarUsuaria: function (t, nom, pin, rol, act) { dueña(); var u = usuarias.filter(function (x) { return x.nombre === nom; })[0];
       if (!nom) throw new Error('Falta el nombre'); if (u) { u.rol = rol; u.activo = act; } else usuarias.push({ nombre: nom, rol: rol, activo: act }); return true; },
-    api_cambiarPinEmpleadas: function () { dueña(); return true; }
+    api_cambiarPinEmpleadas: function () { dueña(); return true; },
+    api_incidencias: function (t, id) { return (INC[id] || []).map(function (i) { return { fecha: i.fecha, empleada: i.empleada, texto: i.texto, etiquetas: i.etiquetas,
+      tieneFoto: !!i.foto, fotoUrl: yo.rol === 'dueña' && i.foto ? i.foto : '' }; }).reverse(); },
+    api_agregarIncidencia: function (t, id, texto, et, foto) {
+      if (String(texto || '').trim().length < 3) throw new Error('Escribe qué ha pasado (es obligatorio)');
+      var c = cli(id); (INC[id] = INC[id] || []).push({ fecha: f(new Date()), empleada: yo.nombre, texto: texto, etiquetas: (et || []).join(', '),
+        foto: foto && foto.datos ? 'data:image/jpeg;base64,' + foto.datos : '' });
+      (et || []).forEach(function (e) { if (c.etiquetas.indexOf(e) === -1) c.etiquetas.push(e); }); return true; },
+    api_estadoCliente: function (t, id, est, mot) { dueña(); if (est !== 'normal' && !String(mot || '').trim()) throw new Error('Pon el motivo');
+      var c = cli(id); c.estado = est; c.motivo = mot || ''; return true; }
   };
   function R(ok, ko) {
     var r = { withSuccessHandler: function (fn) { return R(fn, ko); }, withFailureHandler: function (fn) { return R(ok, fn); } };
