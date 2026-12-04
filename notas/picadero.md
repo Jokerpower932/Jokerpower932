@@ -22,3 +22,11 @@
 - Quiere pantalla tipo cuadrícula como Sheets, NO tarjetas grandes
 - Caja por turno, roles (empleado/propietaria), copias de seguridad
 - MIEDO: privacidad de nombres y teléfonos. Pasarme SOLO copia anonimizada
+
+## Aclaración fotos/incidencias (4-12-2026)
+- Fotos/vídeos = pruebas de la habitación (colillas, suciedad, quemaduras), NO de personas
+- Se usan para avisar al cliente y, si repite, prohibirle la entrada
+- Al meter el teléfono en recepción -> la app debe avisar si tiene incidencias/prohibición
+- Clientes a veces dan nombre/teléfono falso o no lo dan
+- Solo importar los ~927 de BONOS (no los 13.000 de la agenda, mezclados con personales)
+- Al principio usar app + Google Sheets en paralelo
