@@ -101,3 +101,4 @@
 - La lista negra hoy vive en la misma hoja: nombre con etiquetas tipo "NUNCA!! FUMA / CERDOS / REMOLONES / BORRACHO" + fecha alta
 - Precios en la hoja: tríos 35€ 1h (+10€/h), tríos premium 45€ 1h (+10€/h)
 - Mensual: por día -> total €, nº reservas, semana, acumulado, medias, previsión fin de mes, €/reserva, evolución %, comparación con mismo día del año anterior (FAC 24/RES 24, diferencias acumuladas)
+- PA = 'Paga Aquí': clientes VIP/de confianza que reservan SIN pagar antes. En la app: marca VIP en la ficha
