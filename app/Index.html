@@ -107,6 +107,8 @@
     padding:3px; font:inherit; position:relative; box-shadow:0 3px 8px #0002; transition:transform .15s; }
   .modoAhora #gHab { grid-template-columns:repeat(5, 1fr); } .modoAhora #subHab { display:none; }
   .modoAhora #gHab button[data-v="1"], .modoAhora #gHab button[data-v="2"], .modoAhora #gHab button[data-v="3"], .modoAhora #gHab button[data-v="4"], .modoAhora #gHab button[data-v="5"], .modoAhora #gHab button[data-v="6"] { display:none; }
+  .tablaOrden td.asa { touch-action:none; cursor:grab; font-size:22px; width:44px; text-align:center; user-select:none; -webkit-user-select:none; }
+  .tablaOrden tr.arrastrando { opacity:.6; outline:2px dashed var(--oro, #d4a017); } .tablaOrden tr.fija td { opacity:.55; }
   .mapa button.apagada { opacity:.3; } .bloqueEntrada { margin:16px 0 6px; padding-top:12px; border-top:1px solid var(--linea, #d9cfe6); scroll-margin-top:70px; }
   .mapa button:active { transform:scale(.95); } .mapa button.tocada { outline:3px solid var(--oro); outline-offset:2px; }
   .mapa b { font-size:28px; line-height:1; font-family:Cinzel, Georgia, serif; } .mapa small { font-size:11px; line-height:1.1; opacity:.9; } .mapa i { font-style:normal; font-size:12px; line-height:1.15; font-weight:800; overflow-wrap:anywhere; }
@@ -328,6 +330,11 @@
       <div class="scroll"><table><thead><tr><th>Hab</th><th>Entra</th><th>Sale</th><th>Cliente</th></tr></thead><tbody id="tHoy"></tbody></table></div>
       <h2>Próximas reservas</h2>
       <div class="scroll"><table><thead><tr><th>Día</th><th>Hora</th><th>Hab</th><th>Cliente</th></tr></thead><tbody id="tFut"></tbody></table></div>
+      <div class="soloDueña" id="ordenCaja">
+        <h2>↕ Orden de las habitaciones <small class="peq">(termos · solo tú)</small></h2>
+        <p class="peq">Arrastra con <b>☰</b> como en Excel. La 1ª es la que se recomienda primero. La B siempre la última.</p>
+        <table class="tablaOrden"><thead><tr><th></th><th>Puesto</th><th>Hab</th><th>Tipo</th></tr></thead><tbody id="tOrden"></tbody></table>
+      </div>
     </section>
 
 
@@ -979,7 +986,43 @@ function pintarTablero() {
     var d = new Date(v.entra);
     return '<tr><td>' + dias[d.getDay()] + ' ' + dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '</td><td>' + hm(v.entra) + '</td><td>' + esc(v.hab || '?') + '</td><td>' + esc(v.nombre) + '</td></tr>';
   }).join('') || '<tr><td colspan="4" class="peq">No hay</td></tr>';
+  pintarOrden();
 }
+/** Tabla del orden (solo la dueña): se arrastra con ☰. La B queda fija al final. */
+var arrastre = null;
+function pintarOrden() {
+  if (!TAB || arrastre || $('ordenCaja').classList.contains('oculto')) return;
+  var tipo = {}; TAB.habs.forEach(function (h) { tipo[h.hab] = h.tipo; });
+  $('tOrden').innerHTML = TAB.orden.map(function (h, i) {
+    var fija = h === 'B';
+    return '<tr data-h="' + h + '"' + (fija ? ' class="fija"' : '') + '><td class="asa">' + (fija ? '🔒' : '☰') + '</td><td>' + (i + 1) + 'º</td><td><b>' + h + '</b></td><td>' + (tipo[h] || '') + '</td></tr>';
+  }).join('');
+}
+$('tOrden').addEventListener('pointerdown', function (e) {
+  var asa = e.target.closest('td.asa'), fila = asa && asa.parentNode;
+  if (!fila || fila.classList.contains('fija')) return;
+  e.preventDefault(); asa.setPointerCapture(e.pointerId);
+  arrastre = { fila: fila, antes: TAB.orden.join(',') }; fila.classList.add('arrastrando');
+  if (navigator.vibrate) navigator.vibrate(10);
+});
+$('tOrden').addEventListener('pointermove', function (e) {
+  if (!arrastre) return;
+  var cuerpo = $('tOrden'), filas = [].slice.call(cuerpo.children).filter(function (f) { return f !== arrastre.fila && !f.classList.contains('fija'); });
+  var sitio = null;
+  for (var i = 0; i < filas.length; i++) { var r = filas[i].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { sitio = filas[i]; break; } }
+  cuerpo.insertBefore(arrastre.fila, sitio || cuerpo.querySelector('tr.fija'));
+});
+function soltarOrden() {
+  if (!arrastre) return;
+  var a = arrastre; arrastre = null; a.fila.classList.remove('arrastrando');
+  var nuevo = [].slice.call($('tOrden').children).map(function (f) { return f.dataset.h; });
+  if (nuevo.join(',') === a.antes) return pintarOrden();
+  TAB.orden = nuevo; pintarOrden();
+  api('api_guardarOrden', [nuevo.join(',')], function () { aviso('✅ Orden guardado'); cargarTablero(); },
+    function () { TAB.orden = a.antes.split(','); pintarOrden(); }); // si falla, vuelve como estaba (el aviso ya sale solo)
+}
+$('tOrden').addEventListener('pointerup', soltarOrden);
+$('tOrden').addEventListener('pointercancel', soltarOrden);
 function tocarHab(n, sinScroll) {
   if (!sinScroll && $('eModo').value === 'ahora') {
     var hx = TAB.habs.filter(function (x) { return x.hab === n; })[0];

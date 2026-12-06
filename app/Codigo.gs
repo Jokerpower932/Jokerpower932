@@ -320,7 +320,8 @@ function api_guardarFestivos(token, texto) {
 function api_guardarOrden(token, texto) {
   sesion_(token, true);
   var o = ordenValido(texto);
-  if (o.join(',') !== String(texto).toUpperCase().split(/[,;\s]+/).filter(String).join(','))
+  var puesto = String(texto).toUpperCase().split(/[,;\s]+/).filter(String);
+  if (puesto.length !== HAB_FISICAS.length || !HAB_FISICAS.every(function (h) { return puesto.indexOf(h) !== -1; }))
     throw new Error('Pon las 8 habitaciones, sin repetir: 1,2,3,4,5,6,7,B');
   PropertiesService.getScriptProperties().setProperty('ORDEN_HAB', o.join(','));
   return o;
