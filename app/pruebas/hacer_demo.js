@@ -52,7 +52,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   function todas() { var l = []; C.forEach(function (c) { c.visitas.forEach(function (v) { l.push(Object.assign({ clienteId: c.id, nombre: c.nombre }, v)); }); }); return l; }
   var ORDEN_HOY = null;
   function tab(sinId) { var t = tablero(todas().filter(function (v) { return v.id !== sinId; }), Date.now(), ORDEN, FESTIVOS_DEMO);
-    t.ordenHoy = ORDEN_HOY && ORDEN_HOY.dia === inicioDia(Date.now()) ? ORDEN_HOY.keys : []; return t; }
+    t.ordenHoy = ORDEN_HOY ? ORDEN_HOY.keys : []; return t; }
   function visita(id) { var r = null; C.forEach(function (c) { c.visitas.forEach(function (v) { if (v.id === id) r = v; }); }); if (!r) throw new Error('No encuentro esa entrada'); return r; }
   var yo = null, INC = { '1': [{ fecha: '03/11/2026 18:40', empleada: 'MB', texto: 'Colillas en la cama y olor a tabaco. 25 min ventilando.', etiquetas: 'Fuma', foto: '' }] };
   function cli(id) { var c = C.filter(function (x) { return x.id === id; })[0]; if (!c) throw new Error('No existe ese cliente'); return c; }
@@ -127,7 +127,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
       v.limpiaHasta = new Date(m > 0 ? base + m * MI : Date.now()); return tab(); },
     api_anularReserva: function (t, id, pagada) { visita(id).estado = pagada ? 'novino' : 'anulada'; return tab(); },
     api_guardarFestivos: function (t, x) { dueña(); FESTIVOS_DEMO = String(x || '').split(/[\s,;]+/).filter(String); return FESTIVOS_DEMO; },
-    api_guardarOrdenHoy: function (t, keys) { dueña(); ORDEN_HOY = { dia: inicioDia(Date.now()), keys: keys }; return tab(); },
+    api_guardarOrdenHoy: function (t, keys) { dueña(); ORDEN_HOY = { keys: keys }; return tab(); },
     api_guardarOrden: function (t, o) { dueña(); ORDEN = ordenValido(o); return ORDEN; },
     api_estadoCliente: function (t, id, est, mot) { dueña(); if (est !== 'normal' && !String(mot || '').trim()) throw new Error('Pon el motivo');
       var c = cli(id); c.estado = est; c.motivo = mot || ''; return true; }

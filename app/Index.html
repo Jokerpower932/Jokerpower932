@@ -107,7 +107,7 @@
     padding:3px; font:inherit; position:relative; box-shadow:0 3px 8px #0002; transition:transform .15s; }
   .modoAhora #gHab { grid-template-columns:repeat(5, 1fr); } .modoAhora #subHab { display:none; }
   .modoAhora #gHab button[data-v="1"], .modoAhora #gHab button[data-v="2"], .modoAhora #gHab button[data-v="3"], .modoAhora #gHab button[data-v="4"], .modoAhora #gHab button[data-v="5"], .modoAhora #gHab button[data-v="6"] { display:none; }
-  .asa { touch-action:none; cursor:grab; font-size:20px; padding:0 8px 0 2px; user-select:none; -webkit-user-select:none; opacity:.8; }
+  .asa { display:inline-block; touch-action:none; cursor:grab; font-size:22px; line-height:1; padding:8px 10px 8px 4px; margin:-8px 0; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; opacity:.85; }
   #tHoy tr.arrastrando { opacity:.6; outline:2px dashed var(--oro, #d4a017); }
   .mapa button.apagada { opacity:.3; } .bloqueEntrada { margin:16px 0 6px; padding-top:12px; border-top:1px solid var(--linea, #d9cfe6); scroll-margin-top:70px; }
   .mapa button:active { transform:scale(.95); } .mapa button.tocada { outline:3px solid var(--oro); outline-offset:2px; }
@@ -328,6 +328,7 @@
     </div>
       <h2>Hoy</h2>
       <div class="scroll"><table><thead><tr><th>Hab</th><th>Entra</th><th>Sale</th><th>Cliente</th></tr></thead><tbody id="tHoy"></tbody></table></div>
+      <p class="soloDueña peq">☰ Arrastra una fila para cambiar el orden (solo tú). <button class="enlace" onclick="if(confirm('¿Volver al orden automático?'))api('api_guardarOrdenHoy',[[]],function(t){ponerTablero(t);aviso('✅ Orden automático');})">↺ Volver al orden automático</button></p>
       <h2>Próximas reservas</h2>
       <div class="scroll"><table><thead><tr><th>Día</th><th>Hora</th><th>Hab</th><th>Cliente</th></tr></thead><tbody id="tFut"></tbody></table></div>
     </section>
@@ -925,7 +926,7 @@ function ponerTablero(t) {
   revisarAvisos();
 }
 /** Filas de la lista Hoy. Orden automático: 1º ocupadas/las de hoy (por hora) · 2º libres y limpiando (termos) · 3º reservas (por hora).
- *  Si la dueña las ha movido a mano (arrastrando ☰), manda su orden (se guarda para todo el día). Cada fila: {k, hab, html}. */
+ *  Si la dueña las ha movido a mano (arrastrando ☰), manda su orden (se queda guardado hasta que lo vuelva a mover). Cada fila: {k, hab, html}. */
 function filasHoy(t, recE) {
   var porHora = function (a, b) { return a.entra - b.entra; }, asa = yo && yo.rol === 'dueña' ? '<span class="asa">☰</span>' : '';
   var filaV = function (v) {
@@ -1005,12 +1006,13 @@ var arrastreHoy = null;
 $('tHoy').addEventListener('pointerdown', function (e) {
   var asa = e.target.closest('.asa'), fila = asa && asa.closest('tr');
   if (!fila || !yo || yo.rol !== 'dueña') return;
-  e.preventDefault(); e.stopPropagation(); asa.setPointerCapture(e.pointerId);
+  e.preventDefault(); e.stopPropagation(); $('tHoy').setPointerCapture(e.pointerId); // se captura en la tabla (la fila se mueve y perdería el dedo)
   arrastreHoy = { fila: fila, antes: [].map.call($('tHoy').children, function (f) { return f.dataset.k; }).join(',') };
   fila.classList.add('arrastrando'); if (navigator.vibrate) navigator.vibrate(10);
 });
 $('tHoy').addEventListener('pointermove', function (e) {
   if (!arrastreHoy) return;
+  if (e.clientY < 110) window.scrollBy(0, -14); else if (e.clientY > innerHeight - 70) window.scrollBy(0, 14); // llega al borde: la pantalla se mueve sola
   var cuerpo = $('tHoy'), otras = [].slice.call(cuerpo.children).filter(function (f) { return f !== arrastreHoy.fila; }), sitio = null;
   for (var i = 0; i < otras.length; i++) { var r = otras[i].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { sitio = otras[i]; break; } }
   cuerpo.insertBefore(arrastreHoy.fila, sitio);
@@ -1023,8 +1025,10 @@ function soltarHoy() {
   var antes = TAB.ordenHoy; TAB.ordenHoy = keys; pintarTablero();
   api('api_guardarOrdenHoy', [keys], function (t) { ponerTablero(t); aviso('✅ Orden guardado'); }, function () { TAB.ordenHoy = antes; pintarTablero(); });
 }
+$('tHoy').addEventListener('touchmove', function (e) { if (arrastreHoy) e.preventDefault(); }, { passive: false }); // iPhone: que no se mueva la pantalla al arrastrar
 $('tHoy').addEventListener('pointerup', soltarHoy);
 $('tHoy').addEventListener('pointercancel', soltarHoy);
+$('tHoy').addEventListener('lostpointercapture', soltarHoy); // por si el móvil pierde el dedo: nunca se queda trabado
 $('tHoy').addEventListener('click', function (e) { if (e.target.closest('.asa')) e.stopPropagation(); }, true);
 function tocarHab(n, sinScroll) {
   if (!sinScroll && $('eModo').value === 'ahora') {

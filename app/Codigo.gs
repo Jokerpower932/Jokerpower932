@@ -255,17 +255,17 @@ function tableroAhora_(sinId) {
   t.ordenHoy = ordenHoy_(ahora);
   return t;
 }
-/** Orden de la lista Hoy movido a mano por la dueña: vale solo para ese día (de 6:00 a 6:00). */
+/** Orden de la lista Hoy movido a mano por la dueña: se queda siempre (hasta que lo mueva otra vez o pulse "orden automático"). */
 function ordenHoy_(ahora) {
   try {
     var o = JSON.parse(PropertiesService.getScriptProperties().getProperty('ORDEN_HOY') || 'null');
-    return o && o.dia === inicioDia(ahora) ? o.keys : [];
+    return o && Array.isArray(o.keys) ? o.keys : [];
   } catch (e) { return []; }
 }
 function api_guardarOrdenHoy(token, keys) {
   sesion_(token, true); // solo la dueña
   keys = (Array.isArray(keys) ? keys : []).map(String).filter(function (k) { return /^(v|h):[\w-]{1,40}$/.test(k); }).slice(0, 200);
-  PropertiesService.getScriptProperties().setProperty('ORDEN_HOY', JSON.stringify({ dia: inicioDia(Date.now()), keys: keys }));
+  PropertiesService.getScriptProperties().setProperty('ORDEN_HOY', JSON.stringify({ keys: keys }));
   return tableroAhora_();
 }
 
