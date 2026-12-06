@@ -150,3 +150,4 @@
 - MARGEN 10 min tras el cierre (pagan 1 h, se quedan 50 min). En el mapa la salida se corta a la hora de cierre. LEGAL: Lola decide guardar los teléfonos, NO volver a mencionarlo.
 - Hab con reserva más tarde: AMARILLA 'libre hasta (reserva-15)'; ROJA solo desde 15 min antes de la reserva. Horas de entrada/reserva redondeadas de 5 en 5.
 - 'Hoy' del Mapa: al final, filas AMARILLAS con las habitaciones LIBRES (orden termos, ⭐ la recomendada, 'hasta HH:MM' si hay reserva).
+- Hoy: las que se limpian salen en verde como LIBRE con la hora a la que estarán listas.

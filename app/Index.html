@@ -948,10 +948,11 @@ function pintarTablero() {
   $('tHoy').innerHTML = t.hoy.map(function (v) {
     return '<tr class="st-' + v.color + '"><td><b>' + esc(v.hab || '?') + '</b></td><td>' + hm(v.entra) + '</td><td>' + (v.estado === 'fuera' && v.salida ? hm(v.salida) : hm(v.sale)) +
       '</td><td class="' + (v.tipo === 'sinpromo' ? 'nombreNo' : '') + '">' + esc(v.nombre) + (v.tipo === 'regalo' ? ' 🎁' : '') + '</td></tr>';
-  }).join('') + t.habs.filter(function (h) { return h.color === 'libre'; })
-    .sort(function (a, b) { return a.prioridad - b.prioridad; }).map(function (h) {   // las LIBRES, en amarillo, en el orden de los termos
-      return '<tr class="st-libre" onclick="tocarHab(\'' + h.hab + '\')"><td><b>' + h.hab + '</b></td><td>libre</td><td>' +
-        (h.libreHasta ? 'hasta ' + hm(h.libreHasta - 15 * 6e4) : '—') + '</td><td><b>' + (h.hab === recE ? '⭐ ' : '') + 'LIBRE</b> · ' + h.tipo + '</td></tr>';
+  }).join('') + t.habs.filter(function (h) { return h.color === 'libre' || h.color === 'limpieza'; })
+    .sort(function (a, b) { return a.prioridad - b.prioridad; }).map(function (h) {   // las LIBRES (amarillo) y las que se limpian (verde, con la hora a la que estarán listas), en el orden de los termos
+      var limp = h.color === 'limpieza' && h.limpieza;
+      return '<tr class="st-' + (limp ? 'limpieza' : 'libre') + '" onclick="tocarHab(\'' + h.hab + '\')"><td><b>' + h.hab + '</b></td><td>' + (limp ? 'lista ' + hm(h.limpieza.limpiaHasta) : 'libre') + '</td><td>' +
+        (h.libreHasta ? 'hasta ' + hm(h.libreHasta - 15 * 6e4) : '—') + '</td><td><b>' + (h.hab === recE ? '⭐ ' : '') + 'LIBRE</b>' + (limp ? ' a las ' + hm(h.limpieza.limpiaHasta) : '') + ' · ' + h.tipo + '</td></tr>';
     }).join('');
   var dias = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   $('tFut').innerHTML = t.futuras.map(function (v) {
