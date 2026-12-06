@@ -40,8 +40,13 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   pon('Manolo', { fecha: new Date(AH - 115 * MI), habitacion: '7', estado: 'dentro', importe: 45 });
   pon('Paco', { fecha: new Date(AH - 125 * MI), habitacion: 'D2', estado: 'fuera', salida: new Date(AH - 5 * MI), limpiaHasta: new Date(AH + 10 * MI) });
   pon('Pepe', { fecha: new Date(AH - 4 * 36e5), habitacion: 'E3', estado: 'fuera', salida: new Date(AH - 2 * 36e5), limpiaHasta: new Date(AH - 105 * MI), tipo: 'sinpromo' });
-  pon('Juan Taxi', { fecha: new Date(AH + 75 * MI), habitacion: 'D1', estado: 'reserva' });
-  pon('Marta', { fecha: new Date(AH + 3 * 36e5), habitacion: 'E', estado: 'reserva' });
+  var fj = new Date(AH + 75 * MI);
+  if (fueraDeHorario(fj, FESTIVOS_DEMO) || pasaDelCierre(fj, 2, FESTIVOS_DEMO)) { fj = new Date(AH + 864e5); fj.setHours(11, 0, 0, 0); }
+  pon('Juan Taxi', { fecha: fj, habitacion: 'D1', estado: 'reserva' });
+  // Marta: dentro de 3 h, pero SOLO si es una hora válida (horario y cierre); si no, mañana a las 12:00
+  var fm = new Date(AH + 3 * 36e5);
+  if (fueraDeHorario(fm, FESTIVOS_DEMO) || pasaDelCierre(fm, 2, FESTIVOS_DEMO)) { fm = new Date(AH + 864e5); fm.setHours(12, 0, 0, 0); }
+  pon('Marta', { fecha: fm, habitacion: 'E', estado: 'reserva' });
   pon('Sara', { fecha: new Date(hoyA(18, 0).getTime() + 864e5), habitacion: 'D', estado: 'reserva' });
   pon('Pablo', { fecha: new Date(hoyA(20, 30).getTime() + 7 * 864e5), habitacion: 'B', estado: 'reserva' });
   function todas() { var l = []; C.forEach(function (c) { c.visitas.forEach(function (v) { l.push(Object.assign({ clienteId: c.id, nombre: c.nombre }, v)); }); }); return l; }
