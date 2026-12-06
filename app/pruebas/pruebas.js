@@ -204,6 +204,11 @@ t('horario de entradas', () => {
   // hay que dejar la habitación: L-V 22:30 · finde/festivo 22:00 · 24 y 31 a las 15:00
   assert.strictEqual(L.pasaDelCierre(d(4, 20, 30), 2, F), null);
   assert.match(L.pasaDelCierre(d(4, 21, 0), 2, F), /22:30: como mucho puede quedarse 1,5 h/);
+  assert.strictEqual(L.pasaDelCierre(d(4, 21, 40), 1, F), null); // paga 1 h, se queda 50 min: margen de 10 min
+  assert.ok(L.pasaDelCierre(d(4, 21, 41), 1, F));
+  assert.strictEqual(L.pasaDelCierre(d(5, 21, 10), 1, F), null); // sábado: 21:10 + 1 h = 22:10 (cierre 22:00 + 10)
+  // en el mapa, la salida se corta a la hora de cierre
+  assert.strictEqual(new Date(L.tablero([{ id: 'z', fecha: d(4, 21, 40), horas: 1, habitacion: '3', estado: 'dentro' }], d(4, 21, 45), null, F).habs[2].visita.sale).getMinutes(), 30);
   assert.match(L.pasaDelCierre(d(5, 20, 0), 2.5, F), /22:00: como mucho puede quedarse 2 h/);
   assert.strictEqual(L.pasaDelCierre(new Date(2026, 11, 24, 13, 0), 2, F), null);
   assert.match(L.pasaDelCierre(new Date(2026, 11, 24, 13, 30), 2, F), /15:00/);

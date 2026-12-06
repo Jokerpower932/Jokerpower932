@@ -309,7 +309,7 @@ function ordenValido(o) {
  * estado: 'reserva' (no ha llegado) · 'dentro' · 'fuera' (o vacío) · 'anulada'
  * Devuelve colores: libre (blanco) · ocupada (azul) · acaba (azul fosforito) · reservada (rojo) · limpieza (amarillo)
  */
-function tablero(visitas, ahora, orden) {
+function tablero(visitas, ahora, orden, festivos) {
   ahora = aMs(ahora); orden = ordenValido(orden);
   var ini = inicioDia(ahora), fin = ini + 864e5;
   var vs = (visitas || []).filter(function (v) { return v.estado !== 'anulada' && v.estado !== 'novino'; }).map(function (v) {
@@ -317,6 +317,8 @@ function tablero(visitas, ahora, orden) {
     var x = { id: String(v.id), clienteId: String(v.clienteId), nombre: v.nombre || '', hab: String(v.habitacion || ''),
       fisica: habFisica(v.habitacion), estado: estado, entra: e, horas: Number(v.horas || 0), sale: e + Number(v.horas || 0) * 36e5,
       salida: aMs(v.salida), limpiaHasta: aMs(v.limpiaHasta), tipo: v.tipo || '' };
+    var hd = horarioDelDia(new Date(e), festivos), cierre = new Date(e); cierre.setHours(0, hd.cierre || 24 * 60, 0, 0);
+    if (hd.cierre && x.sale > cierre.getTime()) x.sale = cierre.getTime(); // como mucho a la hora de cierre
     x.color = estado === 'reserva' ? 'reservada' : estado === 'dentro' ? (x.sale - ahora <= MIN_AVISO * 6e4 ? 'acaba' : 'ocupada') : 'fuera';
     return x;
   }).filter(function (v) { return v.entra !== null; });
@@ -370,6 +372,7 @@ function recomendar(habs, letra, horas, ahora) {
 
 /* Horario de entradas: L-V 9:00–21:40 · sábados, domingos y festivos 10:00–21:10 */
 // [primera entrada, última entrada, CIERRE = hora máxima para dejar la habitación]
+var MARGEN_CIERRE = 10; // pagan 1 h y se quedan 50 min: se deja entrar si sale como mucho 10 min después del cierre
 var HORARIO = { laborable: [9 * 60, 21 * 60 + 40, 22 * 60 + 30], finde: [10 * 60, 21 * 60 + 10, 22 * 60], nochebuena: [9 * 60, 14 * 60, 15 * 60] };
 var FESTIVOS_DEFECTO = ['01/01', '06/01', '01/05', '15/08', '12/10', '01/11', '06/12', '08/12', '25/12'];
 
@@ -416,9 +419,9 @@ function pasaDelCierre(fecha, horas, festivos) {
   var d = new Date(fecha), h = horarioDelDia(d, festivos);
   if (h.cerrado) return null; // eso ya lo dice fueraDeHorario
   var min = d.getHours() * 60 + d.getMinutes(), sale = min + Number(horas || 0) * 60;
-  if (sale <= h.cierre) return null;
+  if (sale <= h.cierre + MARGEN_CIERRE) return null;
   var t = function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); };
-  var maxH = Math.floor((h.cierre - min) / 30) / 2;
+  var maxH = Math.floor((h.cierre + MARGEN_CIERRE - min) / 30) / 2;
   return 'Cerramos a las ' + t(h.cierre) + ': ' + (maxH >= 1 ? 'como mucho puede quedarse ' + String(maxH).replace('.', ',') + ' h' : 'ya no da tiempo ni a 1 hora');
 }
 

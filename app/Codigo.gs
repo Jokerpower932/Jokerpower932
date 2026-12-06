@@ -251,7 +251,7 @@ function tableroAhora_(sinId) {
     if (sinId && String(v.id) === String(sinId)) return false;
     return v.estado === 'reserva' || v.estado === 'dentro' || aMs(v.fecha) >= desde;
   }).map(function (v) { v.nombre = nombres[v.clienteId] || ''; v.fecha = aMs(v.fecha); v.salida = aMs(v.salida); v.limpiaHasta = aMs(v.limpiaHasta); delete v.creado; return v; });
-  return tablero(vs, ahora, ordenHab_());
+  return tablero(vs, ahora, ordenHab_(), festivos_());
 }
 
 function api_tablero(token) { sesion_(token); return tableroAhora_(); }

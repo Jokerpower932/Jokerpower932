@@ -45,7 +45,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   pon('Sara', { fecha: new Date(hoyA(18, 0).getTime() + 864e5), habitacion: 'D', estado: 'reserva' });
   pon('Pablo', { fecha: new Date(hoyA(20, 30).getTime() + 7 * 864e5), habitacion: 'B', estado: 'reserva' });
   function todas() { var l = []; C.forEach(function (c) { c.visitas.forEach(function (v) { l.push(Object.assign({ clienteId: c.id, nombre: c.nombre }, v)); }); }); return l; }
-  function tab(sinId) { return tablero(todas().filter(function (v) { return v.id !== sinId; }), Date.now(), ORDEN); }
+  function tab(sinId) { return tablero(todas().filter(function (v) { return v.id !== sinId; }), Date.now(), ORDEN, FESTIVOS_DEMO); }
   function visita(id) { var r = null; C.forEach(function (c) { c.visitas.forEach(function (v) { if (v.id === id) r = v; }); }); if (!r) throw new Error('No encuentro esa entrada'); return r; }
   var yo = null, INC = { '1': [{ fecha: '03/11/2026 18:40', empleada: 'MB', texto: 'Colillas en la cama y olor a tabaco. 25 min ventilando.', etiquetas: 'Fuma', foto: '' }] };
   function cli(id) { var c = C.filter(function (x) { return x.id === id; })[0]; if (!c) throw new Error('No existe ese cliente'); return c; }

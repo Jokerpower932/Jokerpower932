@@ -147,3 +147,4 @@
 - RESPUESTAS LOLA (6/12): orden termos 2,5,3,6,4,1 (luego 7, B). CIERRE (dejar la hab como máx.): L-V 22:30 · finde/festivos 22:00 · 24 y 31 dic 15:00 (última entrada puesta 14:00). 25/12 y 1/1 CERRADO. Festivos locales cambian cada año → los pone ella en Ajustes. Reserva PAGADA que no viene CUENTA para bono (estado 'novino'). Al abrir: PIN → Mapa (ok).
 - Aviso 5 min antes de salir: banda azul que parpadea + pitido + vibración, en cualquier pantalla (solo con la app abierta).
 - PENDIENTE: contradicción última entrada 21:40 (finde 21:10) vs cierre 22:30 (22:00) con mínimo 1 h. Quieren AGENDA real con Google Calendar (y notificaciones de verdad por Calendar) + CAJA.
+- MARGEN 10 min tras el cierre (pagan 1 h, se quedan 50 min). En el mapa la salida se corta a la hora de cierre. LEGAL: Lola decide guardar los teléfonos, NO volver a mencionarlo.
