@@ -151,8 +151,10 @@ t('tablero: colores, recomendada y choques', () => {
   assert.deepStrictEqual(t.hoy.map(x => x.nombre), ['Salio2', 'Acaba7', 'Ocupa4', 'Reserva1', 'ResE']);
   // D: la 1 tiene reserva en 1 h (no caben 2 h), la 2 limpiando, la 4 ocupada → la 5
   assert.strictEqual(L.recomendar(t.habs, 'D', 2, ahora), '5');
-  assert.strictEqual(L.recomendar(t.habs, 'D', 0.5, ahora), '1'); // 30 min + 15 limpieza caben antes de la reserva
-  assert.strictEqual(L.recomendar(t.habs, 'E', 2, ahora), '3');
+  assert.strictEqual(L.recomendar(t.habs, 'D', 0.5, ahora), '5'); // orden de los termos: 2 (limpiando) → 5
+  assert.strictEqual(L.recomendar(L.tablero(vs, ahora, '1,2,3,4,5,6,7,B').habs, 'D', 0.5, ahora), '1'); // 30 min + 15 caben antes de la reserva
+  assert.strictEqual(L.recomendar(t.habs, 'E', 2, ahora), '5'); // 2 limpiando → 5 (orden termos 2,5,3,6,4,1)
+  assert.deepStrictEqual(t.habs.map(x => x.hab), ['1', '2', '3', '4', '5', '6', '7', 'B']); // el mapa se ve en orden normal
   assert.strictEqual(L.recomendar(t.habs, '7', 2, ahora), '');
   // orden de los termos
   assert.strictEqual(L.recomendar(L.tablero(vs, ahora, '6,5,4,3,2,1,7,B').habs, 'E', 2, ahora), '6');
@@ -163,6 +165,9 @@ t('tablero: colores, recomendada y choques', () => {
   assert.strictEqual(L.habFisica('d4'), '4'); assert.strictEqual(L.habFisica('E'), ''); assert.strictEqual(L.habFisica('B'), 'B');
   // las reservas no cuentan para el bono hasta que llegan
   assert.strictEqual(L.estadoBono([{ tipo: 'promo', importe: 30, estado: 'reserva' }, { tipo: 'promo', importe: 30 }]).visitasBono, 1);
+  // no vino pero estaba PAGADA → cuenta; no vino sin pagar → no cuenta; ninguna sale en el mapa
+  assert.strictEqual(L.estadoBono([{ tipo: 'promo', importe: 30, estado: 'novino' }, { tipo: 'promo', importe: 30, estado: 'anulada' }]).visitasBono, 1);
+  assert.strictEqual(L.tablero([{ id: 'n', fecha: ahora + h, horas: 2, habitacion: '3', estado: 'novino' }], ahora).habs[2].color, 'libre');
   // prepararVisita
   assert.throws(() => L.prepararVisita({ modo: 'ahora', habitacion: 'D', horas: 2 }, ahora, t.habs), /número de habitación/);
   assert.throws(() => L.prepararVisita({ modo: 'ahora', habitacion: '2', horas: 2 }, ahora, t.habs), /limpiando/);
@@ -189,10 +194,20 @@ t('horario de entradas', () => {
   assert.strictEqual(L.fueraDeHorario(new Date(2026, 3, 1, 12, 0), F), null); // miércoles santo normal
   // 24 y 31 de diciembre: de 9:00 a 15:00 (aunque caiga en finde)
   assert.strictEqual(L.fueraDeHorario(new Date(2026, 11, 24, 9, 0), F), null);
-  assert.strictEqual(L.fueraDeHorario(new Date(2026, 11, 24, 15, 0), F), null);
-  assert.match(L.fueraDeHorario(new Date(2026, 11, 24, 15, 1), F), /de 9:00 a 15:00/);
+  assert.strictEqual(L.fueraDeHorario(new Date(2026, 11, 24, 14, 0), F), null); // última entrada 14:00 (a las 15:00 hay que salir)
+  assert.match(L.fueraDeHorario(new Date(2026, 11, 24, 14, 1), F), /de 9:00 a 14:00/);
   assert.match(L.fueraDeHorario(new Date(2026, 11, 31, 16, 0), F), /el 31\/12/);
-  assert.strictEqual(L.fueraDeHorario(new Date(2028, 11, 31, 9, 0), F), null); // 31/12/2028 es domingo: igual 9-15
+  assert.strictEqual(L.fueraDeHorario(new Date(2028, 11, 31, 9, 0), F), null); // 31/12/2028 es domingo: igual
+  // 25/12 y 1/1 cerrado
+  assert.match(L.fueraDeHorario(new Date(2026, 11, 25, 12, 0), F), /CERRADO: Navidad/);
+  assert.match(L.fueraDeHorario(new Date(2027, 0, 1, 12, 0), F), /CERRADO: Año Nuevo/);
+  // hay que dejar la habitación: L-V 22:30 · finde/festivo 22:00 · 24 y 31 a las 15:00
+  assert.strictEqual(L.pasaDelCierre(d(4, 20, 30), 2, F), null);
+  assert.match(L.pasaDelCierre(d(4, 21, 0), 2, F), /22:30: como mucho puede quedarse 1,5 h/);
+  assert.match(L.pasaDelCierre(d(5, 20, 0), 2.5, F), /22:00: como mucho puede quedarse 2 h/);
+  assert.strictEqual(L.pasaDelCierre(new Date(2026, 11, 24, 13, 0), 2, F), null);
+  assert.match(L.pasaDelCierre(new Date(2026, 11, 24, 13, 30), 2, F), /15:00/);
+  assert.throws(() => L.prepararVisita({ modo: 'reserva', fecha: '2026-12-11', hora: '21:00', horas: 2 }, d(4, 12, 0), [], F), /Cerramos a las 22:30/);
   assert.throws(() => L.prepararVisita({ modo: 'reserva', fecha: '2026-12-05', hora: '21:30' }, d(4, 12, 0), [], F), /Fuera de horario/);
   assert.throws(() => L.prepararVisita({ modo: 'ahora', habitacion: '3', horas: 2 }, d(4, 22, 0), L.tablero([], d(4, 22, 0)).habs, F), /Fuera de horario/);
 });

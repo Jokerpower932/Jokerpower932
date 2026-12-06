@@ -250,6 +250,10 @@
   @keyframes vtSale { to { opacity:0; transform:translateY(-8px); } }
   @keyframes vtEntra { from { opacity:0; transform:translateY(16px); } }
   html.vt section:not(.oculto) { animation:none; }
+  #avisoSalida { position:fixed; top:64px; left:10px; right:10px; z-index:8; display:flex; flex-direction:column; gap:6px; }
+  #avisoSalida button { width:100%; padding:12px; border-radius:14px; border:2px solid #00b8d4; background:#00e5ff; color:#003a44; font-size:16px;
+    box-shadow:0 8px 26px rgba(0,229,255,.55); animation:parpadeo 1s ease-in-out infinite; }
+  @keyframes parpadeo { 0%, 100% { opacity:1; transform:scale(1); } 50% { opacity:.55; transform:scale(.98); } }
   ::-webkit-scrollbar { width:6px; height:6px; } ::-webkit-scrollbar-thumb { background:rgba(212,166,58,.35); border-radius:6px; }
   @media (prefers-reduced-motion: reduce) { #intro { display:none; } ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; } }
 </style>
@@ -274,6 +278,7 @@
 <!-- APP -->
 <div id="vApp" class="oculto">
   <header><b id="hUsuaria"></b><button onclick="salir()">Salir</button></header>
+  <div id="avisoSalida" class="oculto"></div>
   <nav>
     <button data-v="tablero" onclick="ver('tablero')"><span class="ic"></span>Mapa</button>
     <button data-v="entrada" onclick="ver('entrada')"><span class="ic"></span>Entrada</button>
@@ -429,7 +434,7 @@
 
 <script>
 var TARIFAS = <?!= JSON.stringify(TARIFAS) ?>;
-<?!= [habFisica, conflicto, recomendar, esFestivo, pascua, horarioDelDia, fueraDeHorario, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\n') ?>
+<?!= [habFisica, conflicto, recomendar, esFestivo, pascua, horarioDelDia, fueraDeHorario, pasaDelCierre, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\n') ?>
 var HORARIO = <?!= JSON.stringify(HORARIO) ?>, FESTIVOS = <?!= JSON.stringify(festivos_()) ?>;
 var HABITACIONES = <?!= JSON.stringify(HABITACIONES) ?>;
 var ETIQUETAS = <?!= JSON.stringify(ETIQUETAS) ?>;
@@ -470,7 +475,6 @@ google.script.run.withSuccessHandler(function (ns) {
   $('lNombre').innerHTML = ns.map(function (n) { return '<option value="' + esc(n.nombre) + '">' + (n.admin ? '👑 ' : '') + esc(n.nombre) + (n.admin ? ' (Administradora)' : '') + '</option>'; }).join('');
   try { var u = localStorage.getItem('ultimaUsuaria'); if (u) $('lNombre').value = u; } catch (e) {}
 }).api_nombresUsuarias();
-try { var guardada = JSON.parse(sessionStorage.getItem('sesion') || 'null'); if (guardada) arrancar(guardada); } catch (e) {}
 $('lPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
 function entrar() {
   google.script.run.withSuccessHandler(function (s) {
@@ -485,8 +489,9 @@ function arrancar(s) {
   $('pinAviso').classList.toggle('oculto', !s.pinPorDefecto);
   pintarEtiquetas(); limpiarEntrada(); ver('tablero');
   cargarLista(); clearInterval(listaTimer); listaTimer = setInterval(cargarLista, 120000);
+  clearInterval(tabTimer); tabTimer = setInterval(cargarTablero, 30000);
 }
-function salir() { yo = null; try { sessionStorage.removeItem('sesion'); } catch (e) {} $('vApp').classList.add('oculto'); $('vEntrar').classList.remove('oculto'); }
+function salir() { yo = null; clearInterval(tabTimer); clearInterval(listaTimer); $('avisoSalida').classList.add('oculto'); try { sessionStorage.removeItem('sesion'); } catch (e) {} $('vApp').classList.add('oculto'); $('vEntrar').classList.remove('oculto'); }
 
 /* ---- Pantallas ---- */
 var PANT = { tablero: 'sTablero', entrada: 'sEntrada', ficha: 'sFicha', bonos: 'sBonos', incid: 'sIncid', stats: 'sStats', revisar: 'sRevisar', ajustes: 'sAjustes' };
@@ -500,8 +505,7 @@ function verAhora(v) {
   Object.keys(PANT).forEach(function (k) { $(PANT[k]).classList.toggle('oculto', k !== v); });
   document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v === 'ficha' && b.dataset.v === 'entrada')); });
   window.scrollTo(0, 0); moverLuz();
-  clearInterval(tabTimer);
-  if (v === 'tablero' || v === 'entrada') { if (Date.now() - TAB_T > 5000) cargarTablero(); tabTimer = setInterval(cargarTablero, 30000); }
+  if ((v === 'tablero' || v === 'entrada') && Date.now() - TAB_T > 5000) cargarTablero();
   if (v === 'entrada') ponerPrecio(); // habitación recomendada y colores al momento
   if (v === 'tablero' && TAB) pintarTablero(); // se ve al instante con lo último que hay
   if (v === 'bonos') esqTabla('bonosTabla', 6);
@@ -675,7 +679,7 @@ function guardarEntrada() {
   var v = { habitacion: $('eHab').value, horas: $('eHoras').value, importe: $('eImp').value, fecha: $('eFecha').value, hora: $('eHora').value,
     modo: $('eModo').value, tipo: $('eTipo').value, pagoExtra: $('eExtra').value };
   if (v.modo === 'reserva' && !v.hora) return aviso('Pon la HORA de la reserva');
-  var cuando = v.modo === 'reserva' ? new Date(v.fecha + 'T' + v.hora) : new Date(ahoraTab()), fh = fueraDeHorario(cuando, FESTIVOS);
+  var cuando = v.modo === 'reserva' ? new Date(v.fecha + 'T' + v.hora) : new Date(ahoraTab()), fh = fueraDeHorario(cuando, FESTIVOS) || pasaDelCierre(cuando, v.horas, FESTIVOS);
   if (fh) return aviso('⛔ ' + fh);
   if (v.modo === 'ahora') {
     var f = habFisica(v.habitacion);
@@ -840,6 +844,37 @@ function buscarLocal(tel, nom) {
 }
 function buscar(tel, nom, ok) { if (LISTA) ok(buscarLocal(tel, nom)); else api('api_buscar', [tel, nom], ok); }
 
+/* ---- AVISO DE SALIDA: 5 min antes, parpadea + pita + vibra ---- */
+var AVISO_MIN = 5, avisados = {};
+function pitar() {
+  try {
+    var ac = pitar.ac || (pitar.ac = new (window.AudioContext || window.webkitAudioContext)());
+    [0, .3].forEach(function (t) {
+      var o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + t;
+      o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.3, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .2);
+      o.start(t0); o.stop(t0 + .22);
+    });
+  } catch (e) {}
+}
+function revisarAvisos() {
+  if (!TAB || !yo) return;
+  var ahora = ahoraTab(), l = [];
+  TAB.habs.forEach(function (h) {
+    if (!h.visita) return;
+    var q = (h.visita.sale - ahora) / 6e4;
+    if (q > AVISO_MIN) return;
+    l.push({ hab: h.hab, q: q });
+    if (!avisados[h.visita.id]) { avisados[h.visita.id] = 1; pitar(); if (navigator.vibrate) navigator.vibrate([250, 120, 250]); }
+  });
+  $('avisoSalida').innerHTML = l.map(function (x) {
+    return '<button onclick="ver(\'tablero\'); setTimeout(function () { tocarHab(\'' + x.hab + '\'); }, 350)">⏰ ' +
+      (x.q >= 0 ? 'La <b>' + x.hab + '</b> sale en <b>' + cuanto(Math.max(1, Math.ceil(x.q))) + '</b>' : 'La <b>' + x.hab + '</b> se ha pasado <b>' + cuanto(Math.ceil(-x.q)) + '</b>') + '</button>';
+  }).join('');
+  $('avisoSalida').classList.toggle('oculto', !l.length);
+}
+setInterval(function () { if (!TAB || !yo) return; if (!$('sTablero').classList.contains('oculto')) pintarTablero(); revisarAvisos(); }, 15000);
+
 /* ---- MOVIMIENTO ---- */
 function esqTabla(id, cols) {
   $(id).innerHTML = Array(7).join('<tr>' + Array(cols + 1).join('<td><span class="esq"></span></td>') + '</tr>');
@@ -883,6 +918,7 @@ function ponerTablero(t) {
   TAB = t; TAB_T = Date.now(); tabDesfase = t.ahora - Date.now();
   if (!$('sEntrada').classList.contains('oculto')) ponerPrecio();
   if (!$('sTablero').classList.contains('oculto')) pintarTablero();
+  revisarAvisos();
 }
 function pintarTablero() {
   var t = TAB, ahora = ahoraTab();
@@ -963,7 +999,11 @@ function llegada(id, hab, forzar) {
     aviso('⚠️ ' + m);
   }).api_llegada(yo.token, id, hab, !!forzar);
 }
-function noViene(id) { if (confirm('¿Seguro que NO viene? Se anula la reserva.')) accionTab('api_anularReserva', [id]); }
+function noViene(id) {
+  if (!confirm('¿Seguro que NO viene? Se quita la reserva.')) return;
+  var pagada = confirm('¿Estaba PAGADA?\n\nAceptar = SÍ, pagada (le cuenta para el bono)\nCancelar = NO estaba pagada');
+  accionTab('api_anularReserva', [id, pagada]);
+}
 function elegirParaLlegada(id) {
   var v = TAB.sinHab.filter(function (x) { return x.id === id; })[0], letra = (v.hab || 'E').charAt(0).toUpperCase();
   var grupos = { E: ['1', '2', '3', '4', '5', '6'], D: ['1', '2', '4', '5'], C: ['3', '6'] }, rec = recomendar(TAB.habs, letra, v.horas, ahoraTab());
@@ -984,6 +1024,7 @@ function pintarHabsEntrada() {
   if (modo === 'ahora') {
     if (!f) txt = 'Elige el número de habitación';
     else { var c = conflicto(TAB.habs, f, $('eHoras').value, ahora); txt = c ? '<span style="color:#c62828">⚠ ' + esc(c.msg) + '</span>' : '✅ La ' + f + ' está libre'; }
+    var pc = pasaDelCierre(ahora, $('eHoras').value, FESTIVOS); if (pc) txt += '<br><span style="color:#c62828">⛔ ' + esc(pc) + '</span>';
     txt += ' · <span class="peq">Raya amarilla = libre · azul = ocupada · roja = reservada · verde = limpiando</span>';
   }
   $('habTxt').innerHTML = txt;
@@ -992,6 +1033,8 @@ function pintarHabsEntrada() {
 function guardarUsuaria() {
   api('api_guardarUsuaria', [$('uNombre').value, $('uPin').value, $('uRol').value, $('uActiva').checked], function () { aviso('✅ Guardado'); $('uPin').value = ''; ver('ajustes'); });
 }
+// Volver a entrar solo si ya habías entrado (al final, cuando todo está listo)
+try { var guardada = JSON.parse(sessionStorage.getItem('sesion') || 'null'); if (guardada) arrancar(guardada); } catch (e) {}
 </script>
 </body>
 </html>

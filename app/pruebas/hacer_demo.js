@@ -37,7 +37,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
   function pon(nombre, extra) { var c = porNombre(nombre);
     c.visitas.push(Object.assign({ id: 'v' + (++vid), horas: 2, importe: 30, tipo: 'promo', pagoExtra: 0, empleada: 'MB' }, extra)); }
   pon('Antonio Gafas', { fecha: new Date(AH - 40 * MI), habitacion: 'D4', estado: 'dentro' });
-  pon('Manolo', { fecha: new Date(AH - 110 * MI), habitacion: '7', estado: 'dentro', importe: 45 });
+  pon('Manolo', { fecha: new Date(AH - 116 * MI), habitacion: '7', estado: 'dentro', importe: 45 });
   pon('Paco', { fecha: new Date(AH - 125 * MI), habitacion: 'D2', estado: 'fuera', salida: new Date(AH - 5 * MI), limpiaHasta: new Date(AH + 10 * MI) });
   pon('Pepe', { fecha: new Date(AH - 4 * 36e5), habitacion: 'E3', estado: 'fuera', salida: new Date(AH - 2 * 36e5), limpiaHasta: new Date(AH - 105 * MI), tipo: 'sinpromo' });
   pon('Juan Taxi', { fecha: new Date(AH + 75 * MI), habitacion: 'D1', estado: 'reserva' });
@@ -118,7 +118,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
     api_salida: function (t, id) { var v = visita(id); v.estado = 'fuera'; v.salida = new Date(); v.limpiaHasta = new Date(Date.now() + MIN_LIMPIEZA * MI); return tab(); },
     api_limpieza: function (t, id, m) { var v = visita(id), base = Math.max(Date.now(), v.limpiaHasta ? v.limpiaHasta.getTime() : 0);
       v.limpiaHasta = new Date(m > 0 ? base + m * MI : Date.now()); return tab(); },
-    api_anularReserva: function (t, id) { visita(id).estado = 'anulada'; return tab(); },
+    api_anularReserva: function (t, id, pagada) { visita(id).estado = pagada ? 'novino' : 'anulada'; return tab(); },
     api_guardarFestivos: function (t, x) { dueña(); FESTIVOS_DEMO = String(x || '').split(/[\s,;]+/).filter(String); return FESTIVOS_DEMO; },
     api_guardarOrden: function (t, o) { dueña(); ORDEN = ordenValido(o); return ORDEN; },
     api_estadoCliente: function (t, id, est, mot) { dueña(); if (est !== 'normal' && !String(mot || '').trim()) throw new Error('Pon el motivo');
@@ -135,7 +135,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
 })();
 `;
 
-html = html.replace("<?!= [habFisica, conflicto, recomendar, esFestivo, pascua, horarioDelDia, fueraDeHorario, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\\n') ?>", '')
+html = html.replace("<?!= [habFisica, conflicto, recomendar, esFestivo, pascua, horarioDelDia, fueraDeHorario, pasaDelCierre, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\\n') ?>", '')
   .replace('var HORARIO = <?!= JSON.stringify(HORARIO) ?>, FESTIVOS = <?!= JSON.stringify(festivos_()) ?>;', 'var FESTIVOS = FESTIVOS_DEFECTO.slice();').replace('<?!= JSON.stringify(TARIFAS) ?>', 'TARIFAS').replace('<?!= JSON.stringify(HABITACIONES) ?>', 'HABITACIONES')
   .replace('<?!= JSON.stringify(ETIQUETAS) ?>', 'ETIQUETAS')
   .replace('<head>', '<head><title>Different Rooms (demo)</title>')

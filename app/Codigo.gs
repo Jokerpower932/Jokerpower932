@@ -296,10 +296,11 @@ function api_limpieza(token, id, minutos) {
   }, 'limpieza');
 }
 
-function api_anularReserva(token, id) {
+/** pagada = true → cuenta para su bono aunque no venga. */
+function api_anularReserva(token, id, pagada) {
   return cambiarVisita_(token, id, function (v) {
     if (v.estado !== 'reserva') throw new Error('Esa reserva ya no está pendiente');
-    v.estado = 'anulada';
+    v.estado = pagada ? 'novino' : 'anulada';
   }, 'no viene');
 }
 

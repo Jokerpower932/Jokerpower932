@@ -270,6 +270,7 @@ function buscarPosiblesDuplicados(clientes) {
 
 /* ================= TABLERO: cómo están las habitaciones AHORA ================= */
 var HAB_FISICAS = ['1', '2', '3', '4', '5', '6', '7', 'B'];
+var ORDEN_DEFECTO = ['2', '5', '3', '6', '4', '1', '7', 'B']; // orden de los termos (Lola)
 var NOMBRE_HAB = { '1': 'Diván', '2': 'Diván', '3': 'Columpio', '4': 'Diván', '5': 'Diván', '6': 'Columpio', '7': 'Premium', 'B': 'Básica' };
 var MIN_LIMPIEZA = 15;     // minutos de limpieza tras salir
 var MIN_AVISO = 15;        // azul fosforito cuando le quedan menos de esto
@@ -300,7 +301,7 @@ function inicioDia(ahora) {
 function ordenValido(o) {
   var l = (Array.isArray(o) ? o : String(o || '').split(/[,;\s]+/)).map(function (x) { return String(x).toUpperCase().trim(); }).filter(String);
   var ok = l.length === HAB_FISICAS.length && HAB_FISICAS.every(function (h) { return l.indexOf(h) !== -1; });
-  return ok ? l : HAB_FISICAS.slice();
+  return ok ? l : ORDEN_DEFECTO.slice();
 }
 
 /**
@@ -311,7 +312,7 @@ function ordenValido(o) {
 function tablero(visitas, ahora, orden) {
   ahora = aMs(ahora); orden = ordenValido(orden);
   var ini = inicioDia(ahora), fin = ini + 864e5;
-  var vs = (visitas || []).filter(function (v) { return v.estado !== 'anulada'; }).map(function (v) {
+  var vs = (visitas || []).filter(function (v) { return v.estado !== 'anulada' && v.estado !== 'novino'; }).map(function (v) {
     var e = aMs(v.fecha), estado = v.estado || 'fuera';
     var x = { id: String(v.id), clienteId: String(v.clienteId), nombre: v.nombre || '', hab: String(v.habitacion || ''),
       fisica: habFisica(v.habitacion), estado: estado, entra: e, horas: Number(v.horas || 0), sale: e + Number(v.horas || 0) * 36e5,
@@ -320,13 +321,13 @@ function tablero(visitas, ahora, orden) {
     return x;
   }).filter(function (v) { return v.entra !== null; });
   var porEntrada = function (a, b) { return a.entra - b.entra; };
-  var habs = orden.map(function (h) {
+  var habs = HAB_FISICAS.map(function (h) {
     var mias = vs.filter(function (v) { return v.fisica === h; });
     var dentro = mias.filter(function (v) { return v.estado === 'dentro'; }).sort(porEntrada).pop() || null;
     var reservas = mias.filter(function (v) { return v.estado === 'reserva' && v.entra >= ini && v.entra < fin; }).sort(porEntrada);
     var limpia = mias.filter(function (v) { return v.estado === 'fuera' && v.limpiaHasta > ahora; })
       .sort(function (a, b) { return a.limpiaHasta - b.limpiaHasta; }).pop() || null;
-    var r = { hab: h, tipo: NOMBRE_HAB[h], color: 'libre', visita: dentro, reserva: reservas[0] || null,
+    var r = { hab: h, prioridad: orden.indexOf(h), tipo: NOMBRE_HAB[h], color: 'libre', visita: dentro, reserva: reservas[0] || null,
       libreHasta: reservas.length ? reservas[0].entra : null, limpieza: limpia };
     if (dentro) r.color = dentro.color;
     else if (limpia) r.color = 'limpieza';
@@ -357,6 +358,7 @@ function conflicto(habs, h, horas, ahora) {
 function recomendar(habs, letra, horas, ahora) {
   var grupos = { E: ['1', '2', '3', '4', '5', '6'], D: ['1', '2', '4', '5'], C: ['3', '6'], '7': ['7'], B: ['B'] };
   var cand = grupos[String(letra || 'E').charAt(0).toUpperCase()] || grupos.E;
+  habs = habs.slice().sort(function (a, b) { return (a.prioridad || 0) - (b.prioridad || 0); }); // orden de los termos
   for (var i = 0; i < habs.length; i++) {
     var h = habs[i];
     if (cand.indexOf(h.hab) === -1 || (h.color !== 'libre' && h.color !== 'reservada')) continue;
@@ -367,7 +369,8 @@ function recomendar(habs, letra, horas, ahora) {
 }
 
 /* Horario de entradas: L-V 9:00–21:40 · sábados, domingos y festivos 10:00–21:10 */
-var HORARIO = { laborable: [9 * 60, 21 * 60 + 40], finde: [10 * 60, 21 * 60 + 10] };
+// [primera entrada, última entrada, CIERRE = hora máxima para dejar la habitación]
+var HORARIO = { laborable: [9 * 60, 21 * 60 + 40, 22 * 60 + 30], finde: [10 * 60, 21 * 60 + 10, 22 * 60], nochebuena: [9 * 60, 14 * 60, 15 * 60] };
 var FESTIVOS_DEFECTO = ['01/01', '06/01', '01/05', '15/08', '12/10', '01/11', '06/12', '08/12', '25/12'];
 
 /** Domingo de Pascua (cálculo de siempre, vale para cualquier año). */
@@ -385,10 +388,13 @@ function horarioDelDia(d, festivos) {
   if (mismo(jue)) return { cerrado: 'Jueves Santo' };
   if (mismo(vie)) return { cerrado: 'Viernes Santo' };
   var dm = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
-  if (dm === '24/12' || dm === '31/12') return { desde: 9 * 60, hasta: 15 * 60, que: 'el ' + dm };
+  if (dm === '25/12') return { cerrado: 'Navidad' };
+  if (dm === '01/01') return { cerrado: 'Año Nuevo' };
+  var n = HORARIO.nochebuena;
+  if (dm === '24/12' || dm === '31/12') return { desde: n[0], hasta: n[1], cierre: n[2], que: 'el ' + dm };
   var finde = d.getDay() === 0 || d.getDay() === 6 || esFestivo(d, festivos);
   var h = finde ? HORARIO.finde : HORARIO.laborable;
-  return { desde: h[0], hasta: h[1], que: finde ? 'fines de semana y festivos' : 'de lunes a viernes' };
+  return { desde: h[0], hasta: h[1], cierre: h[2], que: finde ? 'fines de semana y festivos' : 'de lunes a viernes' };
 }
 
 function esFestivo(d, festivos) {
@@ -405,6 +411,17 @@ function fueraDeHorario(fecha, festivos) {
   return null;
 }
 
+/** ¿Le da tiempo a salir antes del cierre? null = sí · texto = cuántas horas puede como mucho. */
+function pasaDelCierre(fecha, horas, festivos) {
+  var d = new Date(fecha), h = horarioDelDia(d, festivos);
+  if (h.cerrado) return null; // eso ya lo dice fueraDeHorario
+  var min = d.getHours() * 60 + d.getMinutes(), sale = min + Number(horas || 0) * 60;
+  if (sale <= h.cierre) return null;
+  var t = function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); };
+  var maxH = Math.floor((h.cierre - min) / 30) / 2;
+  return 'Cerramos a las ' + t(h.cierre) + ': ' + (maxH >= 1 ? 'como mucho puede quedarse ' + String(maxH).replace('.', ',') + ' h' : 'ya no da tiempo ni a 1 hora');
+}
+
 /** Fecha y estado de una visita nueva. modo: 'ahora' (entra ya) · 'reserva' (día + hora). */
 function prepararVisita(v, ahora, habs, festivos) {
   if (!v.modo) return { fecha: v.fecha ? new Date(v.fecha + 'T12:00:00') : new Date(ahora), estado: 'fuera' };
@@ -413,14 +430,14 @@ function prepararVisita(v, ahora, habs, festivos) {
     if (!f) throw new Error('Para entrar YA, elige el número de habitación (por ejemplo D4)');
     var c = conflicto(habs, f, v.horas, ahora);
     if (c && (c.duro || !v.forzar)) throw new Error(c.msg);
-    var fh = fueraDeHorario(ahora, festivos); if (fh) throw new Error(fh);
+    var fh = fueraDeHorario(ahora, festivos) || pasaDelCierre(ahora, v.horas, festivos); if (fh) throw new Error(fh);
     return { fecha: new Date(ahora), estado: 'dentro' };
   }
   if (v.modo === 'reserva') {
     var m = String(v.fecha || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), h = String(v.hora || '').match(/^(\d{1,2}):(\d{2})/);
     if (!m || !h) throw new Error('Pon el día y la hora de la reserva');
     var d = new Date(+m[1], +m[2] - 1, +m[3], +h[1], +h[2]);
-    var fh2 = fueraDeHorario(d, festivos); if (fh2) throw new Error(fh2);
+    var fh2 = fueraDeHorario(d, festivos) || (d.getTime() >= ahora - 10 * 6e4 ? pasaDelCierre(d, v.horas, festivos) : null); if (fh2) throw new Error(fh2);
     return { fecha: d, estado: d.getTime() < ahora - 10 * 6e4 ? 'fuera' : 'reserva' }; // si ya pasó, se apunta como hecha
   }
   throw new Error('Modo no válido');
@@ -435,6 +452,6 @@ if (typeof module !== 'undefined') {
     prepararImportacion: prepararImportacion, buscarPosiblesDuplicados: buscarPosiblesDuplicados,
     HAB_FISICAS: HAB_FISICAS, habFisica: habFisica, inicioDia: inicioDia, ordenValido: ordenValido, tablero: tablero,
     conflicto: conflicto, recomendar: recomendar, prepararVisita: prepararVisita,
-    fueraDeHorario: fueraDeHorario, FESTIVOS_DEFECTO: FESTIVOS_DEFECTO, pascua: pascua
+    fueraDeHorario: fueraDeHorario, pasaDelCierre: pasaDelCierre, FESTIVOS_DEFECTO: FESTIVOS_DEFECTO, pascua: pascua, ORDEN_DEFECTO: ORDEN_DEFECTO
   };
 }
