@@ -316,7 +316,7 @@
         <div class="ancho" id="eAvisos"></div>
         <div class="ancho" id="eCand"></div>
         <div class="ancho"><label>¿Cuándo?</label><div class="grupo g2" id="gModo"></div><input type="hidden" id="eModo">
-          <div id="cajaReserva" class="form oculto" style="margin-top:6px"><div><label>Día</label><input id="eFecha" type="date"></div><div><label>Hora</label><input id="eHora" type="time" step="900"></div></div></div>
+          <div id="cajaReserva" class="form oculto" style="margin-top:6px"><div><label>Día</label><input id="eFecha" type="date"></div><div><label>Hora</label><input id="eHora" type="time" step="300"></div></div></div>
         <div class="ancho"><label>Habitación</label><div class="grupo" id="gHab"></div><div id="habTxt" class="peq"></div><input type="hidden" id="eHab"><div id="subHab" class="oculto"><label id="subHabTxt"></label><div class="grupo" id="gSub"></div></div></div>
         <div class="ancho"><label>Horas</label><div class="grupo" id="gHoras"></div><select id="eHoras" class="oculto" onchange="ponerPrecio()"></select></div>
         <div><label>Importe €</label><input id="eImp" class="paso" inputmode="decimal" enterkeyhint="done"><div id="impTxt" class="peq" style="color:#1f7a3a"></div></div>
@@ -928,7 +928,7 @@ function pintarTablero() {
   $('tRecom').innerHTML = '⭐ Mejor para entrar ya: <b>Estándar ' + (recE || '—') + '</b> · Diván ' + (recomendar(t.habs, 'D', 2, ahora) || '—') +
     ' · Columpio ' + (recomendar(t.habs, 'C', 2, ahora) || '—') + ' · Premium 7: ' + lib(recomendar(t.habs, '7', 2, ahora)) + ' · Básica B: ' + lib(recomendar(t.habs, 'B', 2, ahora));
   var trozos = t.habs.map(function (h) {
-    var txt = { libre: 'libre', ocupada: h.visita && 'sale<br>' + hm(h.visita.sale), acaba: h.visita && (h.visita.sale > ahora ? 'quedan<br>' + cuanto((h.visita.sale - ahora) / 6e4) : '¡se pasa!'),
+    var txt = { libre: h.libreHasta ? 'libre hasta<br>' + hm(h.libreHasta - 15 * 6e4) : 'libre', ocupada: h.visita && 'sale<br>' + hm(h.visita.sale), acaba: h.visita && (h.visita.sale > ahora ? 'quedan<br>' + cuanto((h.visita.sale - ahora) / 6e4) : '¡se pasa!'),
       reservada: h.reserva && 'reserva<br>' + hm(h.reserva.entra), limpieza: h.limpieza && '🧹<br>' + cuanto(Math.max(0, h.limpieza.limpiaHasta - ahora) / 6e4) }[h.color] || '';
     return { h: h.hab, cls: 'st-' + h.color + (habTocada === h.hab ? ' tocada' : ''),
       html: (h.hab === recE ? '<span class="estrella">⭐</span>' : '') + '<b>' + h.hab + '</b><small>' + h.tipo + '</small><i>' + txt + '</i>' };
@@ -969,7 +969,7 @@ function tocarHab(n, sinScroll) {
     s += '<p>🧹 Limpiando hasta las <b>' + hm(h.limpieza.limpiaHasta) + '</b> (quedan ' + cuanto(Math.max(0, h.limpieza.limpiaHasta - ahora) / 6e4) + ')</p>' +
       '<button class="prim" onclick="accionTab(\'api_limpieza\',[\'' + h.limpieza.id + '\',0])">✔ Ya está limpia</button>' +
       '<button onclick="accionTab(\'api_limpieza\',[\'' + h.limpieza.id + '\',10])">+10 min (ventilar)</button>';
-  } else s += '<p>✅ Libre ahora.</p>';
+  } else s += '<p>✅ Libre' + (h.libreHasta && h.color === 'libre' ? ' hasta las <b>' + hm(h.libreHasta - 15 * 6e4) + '</b> (luego limpieza y reserva)' : ' ahora') + '.</p>';
   if (h.reserva) {
     var r = h.reserva;
     s += '<p>📅 Reserva hoy a las <b>' + hm(r.entra) + '</b>: <b>' + esc(r.nombre) + '</b> (' + r.horas + ' h)' + (r.entra < ahora ? ' · ⏰ llega tarde' : '') + '</p>' +

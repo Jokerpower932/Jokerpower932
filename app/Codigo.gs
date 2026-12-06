@@ -277,7 +277,7 @@ function api_llegada(token, id, hab, forzar) {
     if (!f) throw new Error('Elige el número de habitación');
     var c = conflicto(tableroAhora_(v.id).habs, f, v.horas, Date.now()); // sin contar esta misma reserva
     if (c && (c.duro || !forzar)) throw new Error(c.msg);
-    v.estado = 'dentro'; v.fecha = new Date();
+    v.estado = 'dentro'; v.fecha = new Date(redondear5(Date.now()));
   }, 'llegada');
 }
 

@@ -290,6 +290,9 @@ function aMs(x) {
   return isNaN(n) ? null : n;
 }
 
+/** Las horas van de 5 en 5 (15:35, 15:40…), como en la hoja. */
+function redondear5(ms) { return Math.round(ms / 3e5) * 3e5; }
+
 function inicioDia(ahora) {
   var d = new Date(ahora);
   if (d.getHours() < HORA_CAMBIO_DIA) d.setDate(d.getDate() - 1);
@@ -333,7 +336,8 @@ function tablero(visitas, ahora, orden, festivos) {
       libreHasta: reservas.length ? reservas[0].entra : null, limpieza: limpia };
     if (dentro) r.color = dentro.color;
     else if (limpia) r.color = 'limpieza';
-    else if (reservas.length) r.color = 'reservada';
+    else if (reservas.length && ahora >= reservas[0].entra - MIN_LIMPIEZA * 6e4) r.color = 'reservada'; // 15 min antes: ya se guarda
+    // si no, está LIBRE hasta (reserva - 15 min de limpieza): r.libreHasta lo dice
     return r;
   });
   var hoy = vs.filter(function (v) { return v.entra >= ini && v.entra < fin; }).sort(porEntrada);
@@ -434,12 +438,12 @@ function prepararVisita(v, ahora, habs, festivos) {
     var c = conflicto(habs, f, v.horas, ahora);
     if (c && (c.duro || !v.forzar)) throw new Error(c.msg);
     var fh = fueraDeHorario(ahora, festivos) || pasaDelCierre(ahora, v.horas, festivos); if (fh) throw new Error(fh);
-    return { fecha: new Date(ahora), estado: 'dentro' };
+    return { fecha: new Date(redondear5(ahora)), estado: 'dentro' };
   }
   if (v.modo === 'reserva') {
     var m = String(v.fecha || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), h = String(v.hora || '').match(/^(\d{1,2}):(\d{2})/);
     if (!m || !h) throw new Error('Pon el día y la hora de la reserva');
-    var d = new Date(+m[1], +m[2] - 1, +m[3], +h[1], +h[2]);
+    var d = new Date(redondear5(new Date(+m[1], +m[2] - 1, +m[3], +h[1], +h[2]).getTime()));
     var fh2 = fueraDeHorario(d, festivos) || (d.getTime() >= ahora - 10 * 6e4 ? pasaDelCierre(d, v.horas, festivos) : null); if (fh2) throw new Error(fh2);
     return { fecha: d, estado: d.getTime() < ahora - 10 * 6e4 ? 'fuera' : 'reserva' }; // si ya pasó, se apunta como hecha
   }
@@ -454,7 +458,7 @@ if (typeof module !== 'undefined') {
     estadoBono: estadoBono, leerFecha: leerFecha, leerFilaBonos: leerFilaBonos,
     prepararImportacion: prepararImportacion, buscarPosiblesDuplicados: buscarPosiblesDuplicados,
     HAB_FISICAS: HAB_FISICAS, habFisica: habFisica, inicioDia: inicioDia, ordenValido: ordenValido, tablero: tablero,
-    conflicto: conflicto, recomendar: recomendar, prepararVisita: prepararVisita,
+    conflicto: conflicto, recomendar: recomendar, redondear5: redondear5, prepararVisita: prepararVisita,
     fueraDeHorario: fueraDeHorario, pasaDelCierre: pasaDelCierre, FESTIVOS_DEFECTO: FESTIVOS_DEFECTO, pascua: pascua, ORDEN_DEFECTO: ORDEN_DEFECTO
   };
 }

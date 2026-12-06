@@ -30,14 +30,14 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
     nuevo(x + ' Prueba', ['6' + String(10000000 + i * 7919123).slice(0, 8)], {}, (i * 3) % 10, [25, 30, 40][i % 3]);
   });
   // ---- Habitaciones de prueba, relativas a la hora de ahora ----
-  var FESTIVOS_DEMO = FESTIVOS_DEFECTO.slice(), vid = 0, ORDEN = HAB_FISICAS.slice(), AH = Date.now(), MI = 6e4;
+  var FESTIVOS_DEMO = FESTIVOS_DEFECTO.slice(), vid = 0, ORDEN = ORDEN_DEFECTO.slice(), AH = redondear5(Date.now()), MI = 6e4;
   C.forEach(function (c) { c.visitas.forEach(function (v) { v.id = 'v' + (++vid); v.estado = 'fuera'; }); });
   function porNombre(x) { return C.filter(function (c) { return c.nombre.indexOf(x) === 0; })[0]; }
   function hoyA(h, m) { var d = new Date(AH); d.setHours(h, m, 0, 0); return d; }
   function pon(nombre, extra) { var c = porNombre(nombre);
     c.visitas.push(Object.assign({ id: 'v' + (++vid), horas: 2, importe: 30, tipo: 'promo', pagoExtra: 0, empleada: 'MB' }, extra)); }
   pon('Antonio Gafas', { fecha: new Date(AH - 40 * MI), habitacion: 'D4', estado: 'dentro' });
-  pon('Manolo', { fecha: new Date(AH - 116 * MI), habitacion: '7', estado: 'dentro', importe: 45 });
+  pon('Manolo', { fecha: new Date(AH - 115 * MI), habitacion: '7', estado: 'dentro', importe: 45 });
   pon('Paco', { fecha: new Date(AH - 125 * MI), habitacion: 'D2', estado: 'fuera', salida: new Date(AH - 5 * MI), limpiaHasta: new Date(AH + 10 * MI) });
   pon('Pepe', { fecha: new Date(AH - 4 * 36e5), habitacion: 'E3', estado: 'fuera', salida: new Date(AH - 2 * 36e5), limpiaHasta: new Date(AH - 105 * MI), tipo: 'sinpromo' });
   pon('Juan Taxi', { fecha: new Date(AH + 75 * MI), habitacion: 'D1', estado: 'reserva' });
@@ -114,7 +114,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
     api_llegada: function (t, id, hab, forzar) { var v = visita(id); if (v.estado !== 'reserva') throw new Error('Esa reserva ya no está pendiente');
       var h = hab || v.habitacion, f = habFisica(h); if (!f) throw new Error('Elige el número de habitación');
       var c = conflicto(tab(id).habs, f, v.horas, Date.now()); if (c && (c.duro || !forzar)) throw new Error(c.msg);
-      v.habitacion = h; v.estado = 'dentro'; v.fecha = new Date(); return tab(); },
+      v.habitacion = h; v.estado = 'dentro'; v.fecha = new Date(redondear5(Date.now())); return tab(); },
     api_salida: function (t, id) { var v = visita(id); v.estado = 'fuera'; v.salida = new Date(); v.limpiaHasta = new Date(Date.now() + MIN_LIMPIEZA * MI); return tab(); },
     api_limpieza: function (t, id, m) { var v = visita(id), base = Math.max(Date.now(), v.limpiaHasta ? v.limpiaHasta.getTime() : 0);
       v.limpiaHasta = new Date(m > 0 ? base + m * MI : Date.now()); return tab(); },

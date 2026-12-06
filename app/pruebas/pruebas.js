@@ -145,7 +145,14 @@ t('tablero: colores, recomendada y choques', () => {
   ];
   const t = L.tablero(vs, ahora);
   const col = Object.fromEntries(t.habs.map(x => [x.hab, x.color]));
-  assert.deepStrictEqual(col, { 1: 'reservada', 2: 'limpieza', 3: 'libre', 4: 'ocupada', 5: 'libre', 6: 'libre', 7: 'acaba', B: 'libre' });
+  // la 1 tiene reserva dentro de 1 h: AHORA está libre (hasta 17:45); se pone roja 15 min antes
+  assert.deepStrictEqual(col, { 1: 'libre', 2: 'limpieza', 3: 'libre', 4: 'ocupada', 5: 'libre', 6: 'libre', 7: 'acaba', B: 'libre' });
+  assert.strictEqual(new Date(t.habs[0].libreHasta - 15 * m).getHours() * 60 + new Date(t.habs[0].libreHasta - 15 * m).getMinutes(), 17 * 60 + 45);
+  assert.strictEqual(L.tablero(vs, ahora + 46 * m).habs[0].color, 'reservada');
+  assert.strictEqual(L.tablero(vs, ahora + 44 * m).habs[0].color, 'libre');
+  // horas de 5 en 5
+  assert.strictEqual(new Date(L.redondear5(new Date(2026, 11, 4, 19, 48).getTime())).getMinutes(), 50);
+  assert.strictEqual(new Date(L.prepararVisita({ modo: 'reserva', fecha: '2026-12-11', hora: '19:48', horas: 1 }, ahora, [], []).fecha).getMinutes(), 50);
   assert.deepStrictEqual(t.sinHab.map(x => x.nombre), ['ResE']);
   assert.deepStrictEqual(t.futuras.map(x => x.nombre), ['Manana']);
   assert.deepStrictEqual(t.hoy.map(x => x.nombre), ['Salio2', 'Acaba7', 'Ocupa4', 'Reserva1', 'ResE']);
