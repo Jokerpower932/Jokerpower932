@@ -106,10 +106,10 @@
   .grupo.g3 { grid-template-columns:1fr 1fr 1fr; } .grupo.g2 { grid-template-columns:1fr 1fr; }
   /* Mapa de habitaciones: amarillo libre · azul ocupada · azul fosforito acaba · rojo reservada · verde fosforito limpiando */
   .mapa { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin:10px 0; }
-  .mapa button { aspect-ratio:1; border-radius:14px; border:2px solid #d9cfe6; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  .mapa button { min-height:92px; border-radius:14px; gap:2px; text-align:center; border:2px solid #d9cfe6; display:flex; flex-direction:column; align-items:center; justify-content:center;
     padding:3px; font:inherit; position:relative; box-shadow:0 3px 8px #0002; transition:transform .15s; }
   .mapa button:active { transform:scale(.95); } .mapa button.tocada { outline:3px solid var(--oro); outline-offset:2px; }
-  .mapa b { font-size:30px; line-height:1; font-family:Cinzel, Georgia, serif; } .mapa small { font-size:10px; opacity:.85; } .mapa i { font-style:normal; font-size:12px; font-weight:bold; }
+  .mapa b { font-size:28px; line-height:1; font-family:Cinzel, Georgia, serif; } .mapa small { font-size:11px; line-height:1.1; opacity:.9; } .mapa i { font-style:normal; font-size:12px; line-height:1.15; font-weight:800; overflow-wrap:anywhere; }
   .mapa .estrella { position:absolute; top:1px; right:4px; font-size:14px; }
   .st-libre { background:#ffe066 !important; color:#4a3b00 !important; border-color:#f2c200 !important; }
   .st-ocupada { background:#1e63d6 !important; color:#fff !important; border-color:#1e63d6 !important; }
@@ -207,7 +207,7 @@
   /* esqueletos mientras carga */
   .esq { display:block; height:14px; border-radius:7px; background:linear-gradient(90deg, rgba(255,255,255,.05) 25%, rgba(255,255,255,.14) 37%, rgba(255,255,255,.05) 63%);
     background-size:400% 100%; animation:esq 1.2s ease infinite; }
-  .mapa .esqHab { aspect-ratio:1; border-radius:18px; height:auto; }
+  .mapa .esqHab { min-height:92px; border-radius:18px; }
   @keyframes esq { from { background-position:100% 0; } to { background-position:0 0; } }
   /* entrar */
   #vEntrar { position:relative; overflow:hidden; }
@@ -334,7 +334,7 @@
       </div>
       <div class="botones"><button class="prim" onclick="guardarFicha()">Guardar datos</button><button onclick="irIncidencia()"><span class="miniInc"></span>Incidencia</button></div>
       <h2>Incidencias</h2><div id="fIncid" class="peq">—</div>
-      <h2 class="soloDueña">Todas sus visitas (solo tú lo ves)</h2>
+      <h2 class="soloDueña">Todas sus visitas (solo las ves tú)</h2>
       <div class="scroll soloDueña"><table><thead><tr><th>Fecha</th><th>Horas</th><th>€</th><th>Bono</th><th>Quién</th></tr></thead><tbody id="fVisitas"></tbody></table></div>
     </section>
 
@@ -585,7 +585,7 @@ function limpiarEntrada() {
   var hoy = new Date(); $('eFecha').value = hoy.getFullYear() + '-' + dos(hoy.getMonth() + 1) + '-' + dos(hoy.getDate()); $('eHora').value = ''; $('eExtra').value = 0;
   $('eModo').value = 'ahora'; botonera('gModo', 'eModo', [['ahora', '▶ Entra YA'], ['reserva', '📅 Reserva']]);
   botonera('gHab', 'eHab', [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],
-    ['E','E<small>estánd.</small>'],['D','D<small>diván</small>'],['C','C<small>columpio</small>'],['B','B<small>básica</small>'],['7','7<small>premium</small>']]);
+    ['E','E<small>estándar</small>'],['D','D<small>diván</small>'],['C','C<small>columpio</small>'],['B','B<small>básica</small>'],['7','7<small>premium</small>']]);
   botonera('gHoras', 'eHoras', [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(function (h) { return [String(h), String(h).replace('.', ',') + '<small>h</small>']; }));
   botonera('gTipo', 'eTipo', [['promo', '✔ Sí'], ['sinpromo', '✖ No'], ['regalo', '🎁 GRATIS']]);
   ponerPrecio(); setTimeout(function () { $('eTel').focus(); }, 50);
@@ -668,7 +668,7 @@ function guardarEntrada() {
     if (c && c.duro) return aviso('⛔ ' + c.msg);
     if (c) { if (!confirm('⚠ ' + c.msg + '. ¿Meterlo igualmente?')) return; v.forzar = true; }
   }
-  function hecho() { aviso(v.modo === 'reserva' ? '✅ Reserva guardada' : '✅ Entrada guardada: hab. ' + v.habitacion); limpiarEntrada(); ver('tablero'); }
+  function hecho() { aviso(v.modo === 'reserva' ? '✅ Reserva guardada' : '✅ Entrada guardada: habitación ' + v.habitacion); limpiarEntrada(); ver('tablero'); }
   if (cliSel) {
     if (cliSel.estado === 'prohibido' && !confirm('⛔ Este cliente está PROHIBIDO. ¿Lo ha autorizado la dueña?')) return;
     return api('api_agregarVisita', [cliSel.id, v], hecho);
@@ -744,7 +744,7 @@ function pintarInc(l) {
   if (!l.length) return 'Sin incidencias.';
   return l.map(function (x) {
     return '<div class="inc"><b>' + esc(x.fecha) + '</b> · ' + esc(x.empleada) + (x.etiquetas ? ' · ' + esc(x.etiquetas) : '') + '<br>' + esc(x.texto) +
-      (x.fotoUrl ? '<br><a href="' + esc(x.fotoUrl) + '" target="_blank">📷 Ver foto</a>' : (x.tieneFoto ? '<br>📷 Tiene foto (solo la dueña)' : '')) + '</div>';
+      (x.fotoUrl ? '<br><a href="' + esc(x.fotoUrl) + '" target="_blank">📷 Ver foto</a>' : (x.tieneFoto ? '<br>📷 Tiene foto (solo la ve la dueña)' : '')) + '</div>';
   }).join('');
 }
 /** Reduce la foto en el móvil (máx. 1280 px) para que suba rápido y ocupe poco. */
@@ -861,11 +861,12 @@ function pintarTablero() {
   var t = TAB, ahora = ahoraTab();
   $('tReloj').textContent = '· ' + hm(ahora);
   var recE = recomendar(t.habs, 'E', 2, ahora);
-  $('tRecom').innerHTML = '⭐ Para meter a alguien YA: <b>Estándar ' + (recE || '—') + '</b> · Diván ' + (recomendar(t.habs, 'D', 2, ahora) || '—') +
-    ' · Columpio ' + (recomendar(t.habs, 'C', 2, ahora) || '—') + ' · 7: ' + (recomendar(t.habs, '7', 2, ahora) ? 'libre' : 'no') + ' · B: ' + (recomendar(t.habs, 'B', 2, ahora) ? 'libre' : 'no');
+  var lib = function (x) { return x ? 'libre' : 'no libre'; };
+  $('tRecom').innerHTML = '⭐ Mejor para entrar ya: <b>Estándar ' + (recE || '—') + '</b> · Diván ' + (recomendar(t.habs, 'D', 2, ahora) || '—') +
+    ' · Columpio ' + (recomendar(t.habs, 'C', 2, ahora) || '—') + ' · Premium 7: ' + lib(recomendar(t.habs, '7', 2, ahora)) + ' · Básica B: ' + lib(recomendar(t.habs, 'B', 2, ahora));
   var trozos = t.habs.map(function (h) {
-    var txt = { libre: 'libre', ocupada: h.visita && 'sale ' + hm(h.visita.sale), acaba: h.visita && (h.visita.sale > ahora ? 'quedan ' + cuanto((h.visita.sale - ahora) / 6e4) : '⏰ se pasa'),
-      reservada: h.reserva && '📅 ' + hm(h.reserva.entra), limpieza: h.limpieza && '🧹 ' + cuanto(Math.max(0, h.limpieza.limpiaHasta - ahora) / 6e4) }[h.color] || '';
+    var txt = { libre: 'libre', ocupada: h.visita && 'sale<br>' + hm(h.visita.sale), acaba: h.visita && (h.visita.sale > ahora ? 'quedan<br>' + cuanto((h.visita.sale - ahora) / 6e4) : '¡se pasa!'),
+      reservada: h.reserva && 'reserva<br>' + hm(h.reserva.entra), limpieza: h.limpieza && '🧹<br>' + cuanto(Math.max(0, h.limpieza.limpiaHasta - ahora) / 6e4) }[h.color] || '';
     return { h: h.hab, cls: 'st-' + h.color + (habTocada === h.hab ? ' tocada' : ''),
       html: (h.hab === recE ? '<span class="estrella">⭐</span>' : '') + '<b>' + h.hab + '</b><small>' + h.tipo + '</small><i>' + txt + '</i>' };
   });
