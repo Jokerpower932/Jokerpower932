@@ -152,3 +152,4 @@
 - 'Hoy' del Mapa: al final, filas AMARILLAS con las habitaciones LIBRES (orden termos, ⭐ la recomendada, 'hasta HH:MM' si hay reserva).
 - Hoy: las que se limpian salen en verde como LIBRE con la hora a la que estarán listas.
 - Hoy en orden: 1º ocupadas/pasadas por hora, 2º libres (orden termos), 3º reservas al final por hora.
+- Entrada (Entra YA): salen los mismos cuadros del Mapa (color + hora); tocar cuadro = elegir hab. Los botones 1-6 se ocultan en Entra YA; en Reserva siguen.
