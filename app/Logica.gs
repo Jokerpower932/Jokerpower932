@@ -304,7 +304,8 @@ function inicioDia(ahora) {
 function ordenValido(o) {
   var l = (Array.isArray(o) ? o : String(o || '').split(/[,;\s]+/)).map(function (x) { return String(x).toUpperCase().trim(); }).filter(String);
   var ok = l.length === HAB_FISICAS.length && HAB_FISICAS.every(function (h) { return l.indexOf(h) !== -1; });
-  return ok ? l : ORDEN_DEFECTO.slice();
+  l = ok ? l : ORDEN_DEFECTO.slice();
+  return l.filter(function (h) { return h !== 'B'; }).concat('B'); // la B SIEMPRE la última opción (Lola)
 }
 
 /**
@@ -313,12 +314,13 @@ function ordenValido(o) {
  * Devuelve colores: libre (blanco) · ocupada (azul) · acaba (azul fosforito) · reservada (rojo) · limpieza (amarillo)
  */
 /** Grupos que comparten termo (dicho por Lola): 2-3-4 y 5-6. La 1, la 7 y la B van solas.
- * Si una se está limpiando, baja al final de su grupo y las libres de su grupo suben a su sitio. */
+ * Si una se está limpiando, baja al final de su grupo y las libres de su grupo suben a su sitio.
+ * La B nunca sube: siempre es la última opción. */
 var TERMOS = [['2', '3', '4'], ['5', '6'], ['1', 'B']];
 function cambiarPorLimpieza(habs) {
   var por = {}; habs.forEach(function (h) { por[h.hab] = h; });
   TERMOS.forEach(function (g) {
-    var miembros = g.map(function (n) { return por[n]; }).filter(function (h) { return h && (h.color === 'libre' || h.color === 'limpieza'); });
+    var miembros = g.map(function (n) { return por[n]; }).filter(function (h) { return h && h.hab !== 'B' && (h.color === 'libre' || h.color === 'limpieza'); });
     var sitios = miembros.map(function (h) { return h.prioridad; }).sort(function (a, b) { return a - b; });
     miembros.sort(function (a, b) { return (a.color === 'limpieza') - (b.color === 'limpieza') || a.prioridad - b.prioridad; })
       .forEach(function (h, i) { h.prioridad = sitios[i]; });

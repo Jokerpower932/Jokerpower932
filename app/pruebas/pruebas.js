@@ -239,6 +239,10 @@ t('orden de pantalla y termos (la que se limpia cede el sitio a su pareja)', () 
   // grupo 2-3-4 con las tres libres menos la 2 → 3, 5, 4, 6, 2, 1 (la 2 baja al final de su grupo)
   const t2 = L.tablero(vs.filter(v => v.id !== 'a' && v.id !== 'b' && v.id !== 'r'), A, L.ORDEN_DEFECTO, []);
   assert.strictEqual(L.ordenPantalla(t2.habs).map(h => h.hab).join(','), '3,5,4,6,2,1,7,B');
+  // la B siempre la última: aunque la 1 se limpie y aunque en Ajustes la pongan delante
+  assert.deepStrictEqual(L.ordenValido('B,2,5,3,6,4,1,7'), ['2', '5', '3', '6', '4', '1', '7', 'B']);
+  const t3 = L.tablero([{ id: 'x', fecha: new Date(A - 70 * M), habitacion: '1', horas: 1, estado: 'fuera', salida: new Date(A - 5 * M), limpiaHasta: new Date(A + 10 * M) }], A, L.ORDEN_DEFECTO, []);
+  assert.strictEqual(L.ordenPantalla(t3.habs).map(h => h.hab).pop(), 'B');
 });
 
 console.log('\nTODO BIEN: ' + ok + ' pruebas');
