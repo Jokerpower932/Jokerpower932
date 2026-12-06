@@ -314,7 +314,7 @@ function ordenValido(o) {
  */
 /** Grupos que comparten termo (dicho por Lola): 2-3-4 y 5-6. La 1, la 7 y la B van solas.
  * Si una se está limpiando, baja al final de su grupo y las libres de su grupo suben a su sitio. */
-var TERMOS = [['2', '3', '4'], ['5', '6']];
+var TERMOS = [['2', '3', '4'], ['5', '6'], ['1', 'B']];
 function cambiarPorLimpieza(habs) {
   var por = {}; habs.forEach(function (h) { por[h.hab] = h; });
   TERMOS.forEach(function (g) {
