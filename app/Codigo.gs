@@ -251,7 +251,22 @@ function tableroAhora_(sinId) {
     if (sinId && String(v.id) === String(sinId)) return false;
     return v.estado === 'reserva' || v.estado === 'dentro' || aMs(v.fecha) >= desde;
   }).map(function (v) { v.nombre = nombres[v.clienteId] || ''; v.fecha = aMs(v.fecha); v.salida = aMs(v.salida); v.limpiaHasta = aMs(v.limpiaHasta); delete v.creado; return v; });
-  return tablero(vs, ahora, ordenHab_(), festivos_());
+  var t = tablero(vs, ahora, ordenHab_(), festivos_());
+  t.ordenHoy = ordenHoy_(ahora);
+  return t;
+}
+/** Orden de la lista Hoy movido a mano por la dueña: vale solo para ese día (de 6:00 a 6:00). */
+function ordenHoy_(ahora) {
+  try {
+    var o = JSON.parse(PropertiesService.getScriptProperties().getProperty('ORDEN_HOY') || 'null');
+    return o && o.dia === inicioDia(ahora) ? o.keys : [];
+  } catch (e) { return []; }
+}
+function api_guardarOrdenHoy(token, keys) {
+  sesion_(token, true); // solo la dueña
+  keys = (Array.isArray(keys) ? keys : []).map(String).filter(function (k) { return /^(v|h):[\w-]{1,40}$/.test(k); }).slice(0, 200);
+  PropertiesService.getScriptProperties().setProperty('ORDEN_HOY', JSON.stringify({ dia: inicioDia(Date.now()), keys: keys }));
+  return tableroAhora_();
 }
 
 function api_tablero(token) { sesion_(token); return tableroAhora_(); }

@@ -107,8 +107,8 @@
     padding:3px; font:inherit; position:relative; box-shadow:0 3px 8px #0002; transition:transform .15s; }
   .modoAhora #gHab { grid-template-columns:repeat(5, 1fr); } .modoAhora #subHab { display:none; }
   .modoAhora #gHab button[data-v="1"], .modoAhora #gHab button[data-v="2"], .modoAhora #gHab button[data-v="3"], .modoAhora #gHab button[data-v="4"], .modoAhora #gHab button[data-v="5"], .modoAhora #gHab button[data-v="6"] { display:none; }
-  .tablaOrden td.asa { touch-action:none; cursor:grab; font-size:22px; width:44px; text-align:center; user-select:none; -webkit-user-select:none; }
-  .tablaOrden tr.arrastrando { opacity:.6; outline:2px dashed var(--oro, #d4a017); } .tablaOrden tr.fija td { opacity:.55; }
+  .asa { touch-action:none; cursor:grab; font-size:20px; padding:0 8px 0 2px; user-select:none; -webkit-user-select:none; opacity:.8; }
+  #tHoy tr.arrastrando { opacity:.6; outline:2px dashed var(--oro, #d4a017); }
   .mapa button.apagada { opacity:.3; } .bloqueEntrada { margin:16px 0 6px; padding-top:12px; border-top:1px solid var(--linea, #d9cfe6); scroll-margin-top:70px; }
   .mapa button:active { transform:scale(.95); } .mapa button.tocada { outline:3px solid var(--oro); outline-offset:2px; }
   .mapa b { font-size:28px; line-height:1; font-family:Cinzel, Georgia, serif; } .mapa small { font-size:11px; line-height:1.1; opacity:.9; } .mapa i { font-style:normal; font-size:12px; line-height:1.15; font-weight:800; overflow-wrap:anywhere; }
@@ -330,11 +330,6 @@
       <div class="scroll"><table><thead><tr><th>Hab</th><th>Entra</th><th>Sale</th><th>Cliente</th></tr></thead><tbody id="tHoy"></tbody></table></div>
       <h2>Próximas reservas</h2>
       <div class="scroll"><table><thead><tr><th>Día</th><th>Hora</th><th>Hab</th><th>Cliente</th></tr></thead><tbody id="tFut"></tbody></table></div>
-      <div class="soloDueña" id="ordenCaja">
-        <h2>↕ Orden de las habitaciones <small class="peq">(termos · solo tú)</small></h2>
-        <p class="peq">Arrastra con <b>☰</b> como en Excel. La 1ª es la que se recomienda primero. La B siempre la última.</p>
-        <table class="tablaOrden"><thead><tr><th></th><th>Puesto</th><th>Hab</th><th>Tipo</th></tr></thead><tbody id="tOrden"></tbody></table>
-      </div>
     </section>
 
 
@@ -929,9 +924,37 @@ function ponerTablero(t) {
   if (!$('sTablero').classList.contains('oculto')) { ponerPrecio(); pintarTablero(); }
   revisarAvisos();
 }
+/** Filas de la lista Hoy. Orden automático: 1º ocupadas/las de hoy (por hora) · 2º libres y limpiando (termos) · 3º reservas (por hora).
+ *  Si la dueña las ha movido a mano (arrastrando ☰), manda su orden (se guarda para todo el día). Cada fila: {k, hab, html}. */
+function filasHoy(t, recE) {
+  var porHora = function (a, b) { return a.entra - b.entra; }, asa = yo && yo.rol === 'dueña' ? '<span class="asa">☰</span>' : '';
+  var filaV = function (v) {
+    var k = 'v:' + v.id;
+    return { k: k, hab: habFisica(v.hab), html: '<tr data-k="' + k + '" class="st-' + v.color + '"><td>' + asa + '<b>' + esc(v.hab || '?') + '</b></td><td>' + hm(v.entra) + '</td><td>' + (v.estado === 'fuera' && v.salida ? hm(v.salida) : hm(v.sale)) +
+      '</td><td class="' + (v.tipo === 'sinpromo' ? 'nombreNo' : '') + '">' + esc(v.nombre) + (v.tipo === 'regalo' ? ' 🎁' : '') + '</td></tr>' };
+  };
+  var filaH = function (h) {   // LIBRES (amarillo) y las que se limpian (verde, con la hora a la que estarán listas)
+    var limp = h.color === 'limpieza' && h.limpieza, k = 'h:' + h.hab;
+    return { k: k, hab: h.hab, html: '<tr data-k="' + k + '" class="st-' + (limp ? 'limpieza' : 'libre') + '" onclick="tocarFila(\'' + h.hab + '\')"><td>' + asa + '<b>' + h.hab + '</b></td><td>' + (limp ? 'lista ' + hm(h.limpieza.limpiaHasta) : 'libre') + '</td><td>' +
+      (h.libreHasta ? 'hasta ' + hm(h.libreHasta - 15 * 6e4) : '—') + '</td><td><b>' + (h.hab === recE ? '⭐ ' : '') + 'LIBRE</b>' + (limp ? ' a las ' + hm(h.limpieza.limpiaHasta) : '') + ' · ' + h.tipo + '</td></tr>' };
+  };
+  var auto = t.hoy.filter(function (v) { return v.estado !== 'reserva'; }).sort(porHora).map(filaV)
+    .concat(t.habs.filter(function (h) { return h.color === 'libre' || h.color === 'limpieza'; }).sort(function (a, b) { return a.prioridad - b.prioridad; }).map(filaH))
+    .concat(t.hoy.filter(function (v) { return v.estado === 'reserva'; }).sort(porHora).map(filaV));
+  var guardado = t.ordenHoy || [];
+  if (!guardado.length) return auto;
+  // las filas que ella colocó van en su orden; las nuevas se quedan en su sitio automático
+  var puestas = guardado.map(function (k) { return auto.filter(function (f) { return f.k === k; })[0]; }).filter(Boolean), i = 0;
+  return auto.map(function (f) { return guardado.indexOf(f.k) >= 0 ? puestas[i++] : f; });
+}
 /** Los cuadros del mapa (mismos en Mapa y en Entrada): color + "libre hasta / sale / quedan / reserva / 🧹". */
 function cuadrosMapa(t, ahora, recE, marcada, apagadas) {
-  return ordenPantalla(t.habs).map(function (h) {
+  var base = ordenPantalla(t.habs), filas = filasHoy(t, recE), puesto = function (h, i) {
+    var k = h.color === 'libre' || h.color === 'limpieza' ? 'h:' + h.hab : h.visita && (h.color === 'ocupada' || h.color === 'acaba') ? 'v:' + h.visita.id : h.reserva ? 'v:' + h.reserva.id : '';
+    for (var j = 0; j < filas.length; j++) if (filas[j].k === k) return j;
+    return 100 + i;
+  };
+  return base.map(function (h, i) { return { h: h, p: puesto(h, i) }; }).sort(function (a, b) { return a.p - b.p; }).map(function (x) { return x.h; }).map(function (h) {
     var txt = { libre: h.libreHasta ? 'libre hasta<br>' + hm(h.libreHasta - 15 * 6e4) : 'libre', ocupada: h.visita && 'sale<br>' + hm(h.visita.sale), acaba: h.visita && (h.visita.sale > ahora ? 'quedan<br>' + cuanto((h.visita.sale - ahora) / 6e4) : '¡se pasa!'),
       reservada: h.reserva && 'reserva<br>' + hm(h.reserva.entra), limpieza: h.limpieza && '🧹<br>' + cuanto(Math.max(0, h.limpieza.limpiaHasta - ahora) / 6e4) }[h.color] || '';
     return { h: h.hab, cls: 'st-' + h.color + (marcada === h.hab ? ' tocada' : '') + (apagadas && apagadas.indexOf(h.hab) >= 0 ? ' apagada' : ''),
@@ -969,60 +992,40 @@ function pintarTablero() {
     return '<div class="detalle st-reservada">' + hm(v.entra) + ' · ' + esc(v.hab) + ' · <b>' + esc(v.nombre) + '</b> · ' + v.horas + ' h' +
       '<div id="eleg_' + v.id + '"><button onclick="elegirParaLlegada(\'' + v.id + '\')">✅ Ha llegado</button><button onclick="noViene(\'' + v.id + '\')">✖ No viene</button></div></div>';
   }).join('') : '';
-  var porHora = function (a, b) { return a.entra - b.entra; };
-  var filaHoy = function (v) {
-    return '<tr class="st-' + v.color + '"><td><b>' + esc(v.hab || '?') + '</b></td><td>' + hm(v.entra) + '</td><td>' + (v.estado === 'fuera' && v.salida ? hm(v.salida) : hm(v.sale)) +
-      '</td><td class="' + (v.tipo === 'sinpromo' ? 'nombreNo' : '') + '">' + esc(v.nombre) + (v.tipo === 'regalo' ? ' 🎁' : '') + '</td></tr>';
-  };
-  // ORDEN: 1º ocupadas/las de hoy (por hora) · 2º libres (orden termos) · 3º reservas al final (por hora)
-  $('tHoy').innerHTML = t.hoy.filter(function (v) { return v.estado !== 'reserva'; }).sort(porHora).map(filaHoy).join('') + t.habs.filter(function (h) { return h.color === 'libre' || h.color === 'limpieza'; })
-    .sort(function (a, b) { return a.prioridad - b.prioridad; }).map(function (h) {   // las LIBRES (amarillo) y las que se limpian (verde, con la hora a la que estarán listas), en el orden de los termos
-      var limp = h.color === 'limpieza' && h.limpieza;
-      return '<tr class="st-' + (limp ? 'limpieza' : 'libre') + '" onclick="tocarFila(\'' + h.hab + '\')"><td><b>' + h.hab + '</b></td><td>' + (limp ? 'lista ' + hm(h.limpieza.limpiaHasta) : 'libre') + '</td><td>' +
-        (h.libreHasta ? 'hasta ' + hm(h.libreHasta - 15 * 6e4) : '—') + '</td><td><b>' + (h.hab === recE ? '⭐ ' : '') + 'LIBRE</b>' + (limp ? ' a las ' + hm(h.limpieza.limpiaHasta) : '') + ' · ' + h.tipo + '</td></tr>';
-    }).join('') + t.hoy.filter(function (v) { return v.estado === 'reserva'; }).sort(porHora).map(filaHoy).join('');
+  var filas = filasHoy(t, recE);
+  if (!arrastreHoy) $('tHoy').innerHTML = filas.map(function (f) { return f.html; }).join('');
   var dias = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   $('tFut').innerHTML = t.futuras.map(function (v) {
     var d = new Date(v.entra);
     return '<tr><td>' + dias[d.getDay()] + ' ' + dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '</td><td>' + hm(v.entra) + '</td><td>' + esc(v.hab || '?') + '</td><td>' + esc(v.nombre) + '</td></tr>';
   }).join('') || '<tr><td colspan="4" class="peq">No hay</td></tr>';
-  pintarOrden();
 }
-/** Tabla del orden (solo la dueña): se arrastra con ☰. La B queda fija al final. */
-var arrastre = null;
-function pintarOrden() {
-  if (!TAB || arrastre || $('ordenCaja').classList.contains('oculto')) return;
-  var tipo = {}; TAB.habs.forEach(function (h) { tipo[h.hab] = h.tipo; });
-  $('tOrden').innerHTML = TAB.orden.map(function (h, i) {
-    var fija = h === 'B';
-    return '<tr data-h="' + h + '"' + (fija ? ' class="fija"' : '') + '><td class="asa">' + (fija ? '🔒' : '☰') + '</td><td>' + (i + 1) + 'º</td><td><b>' + h + '</b></td><td>' + (tipo[h] || '') + '</td></tr>';
-  }).join('');
-}
-$('tOrden').addEventListener('pointerdown', function (e) {
-  var asa = e.target.closest('td.asa'), fila = asa && asa.parentNode;
-  if (!fila || fila.classList.contains('fija')) return;
-  e.preventDefault(); asa.setPointerCapture(e.pointerId);
-  arrastre = { fila: fila, antes: TAB.orden.join(',') }; fila.classList.add('arrastrando');
-  if (navigator.vibrate) navigator.vibrate(10);
+/** Arrastrar filas de Hoy con ☰ (solo la dueña). Se guarda para todo el día y lo ven todas. */
+var arrastreHoy = null;
+$('tHoy').addEventListener('pointerdown', function (e) {
+  var asa = e.target.closest('.asa'), fila = asa && asa.closest('tr');
+  if (!fila || !yo || yo.rol !== 'dueña') return;
+  e.preventDefault(); e.stopPropagation(); asa.setPointerCapture(e.pointerId);
+  arrastreHoy = { fila: fila, antes: [].map.call($('tHoy').children, function (f) { return f.dataset.k; }).join(',') };
+  fila.classList.add('arrastrando'); if (navigator.vibrate) navigator.vibrate(10);
 });
-$('tOrden').addEventListener('pointermove', function (e) {
-  if (!arrastre) return;
-  var cuerpo = $('tOrden'), filas = [].slice.call(cuerpo.children).filter(function (f) { return f !== arrastre.fila && !f.classList.contains('fija'); });
-  var sitio = null;
-  for (var i = 0; i < filas.length; i++) { var r = filas[i].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { sitio = filas[i]; break; } }
-  cuerpo.insertBefore(arrastre.fila, sitio || cuerpo.querySelector('tr.fija'));
+$('tHoy').addEventListener('pointermove', function (e) {
+  if (!arrastreHoy) return;
+  var cuerpo = $('tHoy'), otras = [].slice.call(cuerpo.children).filter(function (f) { return f !== arrastreHoy.fila; }), sitio = null;
+  for (var i = 0; i < otras.length; i++) { var r = otras[i].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { sitio = otras[i]; break; } }
+  cuerpo.insertBefore(arrastreHoy.fila, sitio);
 });
-function soltarOrden() {
-  if (!arrastre) return;
-  var a = arrastre; arrastre = null; a.fila.classList.remove('arrastrando');
-  var nuevo = [].slice.call($('tOrden').children).map(function (f) { return f.dataset.h; });
-  if (nuevo.join(',') === a.antes) return pintarOrden();
-  TAB.orden = nuevo; pintarOrden();
-  api('api_guardarOrden', [nuevo.join(',')], function () { aviso('✅ Orden guardado'); cargarTablero(); },
-    function () { TAB.orden = a.antes.split(','); pintarOrden(); }); // si falla, vuelve como estaba (el aviso ya sale solo)
+function soltarHoy() {
+  if (!arrastreHoy) return;
+  var a = arrastreHoy; arrastreHoy = null; a.fila.classList.remove('arrastrando'); a.fila.dataset.soltada = Date.now();
+  var keys = [].map.call($('tHoy').children, function (f) { return f.dataset.k; });
+  if (keys.join(',') === a.antes) return;
+  var antes = TAB.ordenHoy; TAB.ordenHoy = keys; pintarTablero();
+  api('api_guardarOrdenHoy', [keys], function (t) { ponerTablero(t); aviso('✅ Orden guardado'); }, function () { TAB.ordenHoy = antes; pintarTablero(); });
 }
-$('tOrden').addEventListener('pointerup', soltarOrden);
-$('tOrden').addEventListener('pointercancel', soltarOrden);
+$('tHoy').addEventListener('pointerup', soltarHoy);
+$('tHoy').addEventListener('pointercancel', soltarHoy);
+$('tHoy').addEventListener('click', function (e) { if (e.target.closest('.asa')) e.stopPropagation(); }, true);
 function tocarHab(n, sinScroll) {
   if (!sinScroll && $('eModo').value === 'ahora') {
     var hx = TAB.habs.filter(function (x) { return x.hab === n; })[0];
