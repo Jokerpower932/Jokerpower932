@@ -325,6 +325,19 @@ function api_guardarOrden(token, texto) {
   return o;
 }
 
+/** Todos los clientes (resumen) para buscar EN EL MÓVIL, sin ir a Google en cada letra. */
+function api_listaClientes(token) {
+  sesion_(token);
+  return clientesConVisitas_().map(function (c) { return resumen_(c, false); });
+}
+
+/** Entrada en UNA sola llamada (antes eran 2-3): crea el cliente si es nuevo, apunta la visita y devuelve el mapa. */
+function api_nuevaEntrada(token, clienteId, datosCliente, v) {
+  var id = clienteId || api_guardarCliente(token, datosCliente);
+  api_agregarVisita(token, id, v);
+  return { id: String(id), tablero: tableroAhora_() };
+}
+
 function api_listaBonos(token) {
   sesion_(token);
   return clientesConVisitas_().map(function (c) { return resumen_(c, false); })

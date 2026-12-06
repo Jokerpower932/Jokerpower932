@@ -109,6 +109,8 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
         foto: foto && foto.datos ? 'data:image/jpeg;base64,' + foto.datos : '' });
       (et || []).forEach(function (e) { if (c.etiquetas.indexOf(e) === -1) c.etiquetas.push(e); }); return true; },
     api_tablero: function () { return tab(); },
+    api_listaClientes: function () { return C.map(function (c) { return res(c); }); },
+    api_nuevaEntrada: function (t, id, datos, v) { id = id || API.api_guardarCliente(t, datos); API.api_agregarVisita(t, id, v); return { id: String(id), tablero: tab() }; },
     api_llegada: function (t, id, hab, forzar) { var v = visita(id); if (v.estado !== 'reserva') throw new Error('Esa reserva ya no está pendiente');
       var h = hab || v.habitacion, f = habFisica(h); if (!f) throw new Error('Elige el número de habitación');
       var c = conflicto(tab(id).habs, f, v.horas, Date.now()); if (c && (c.duro || !forzar)) throw new Error(c.msg);
@@ -133,7 +135,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
 })();
 `;
 
-html = html.replace("<?!= [habFisica, conflicto, recomendar, esFestivo, pascua, horarioDelDia, fueraDeHorario].map(String).join('\\n') ?>", '')
+html = html.replace("<?!= [habFisica, conflicto, recomendar, esFestivo, pascua, horarioDelDia, fueraDeHorario, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\\n') ?>", '')
   .replace('var HORARIO = <?!= JSON.stringify(HORARIO) ?>, FESTIVOS = <?!= JSON.stringify(festivos_()) ?>;', 'var FESTIVOS = FESTIVOS_DEFECTO.slice();').replace('<?!= JSON.stringify(TARIFAS) ?>', 'TARIFAS').replace('<?!= JSON.stringify(HABITACIONES) ?>', 'HABITACIONES')
   .replace('<?!= JSON.stringify(ETIQUETAS) ?>', 'ETIQUETAS')
   .replace('<head>', '<head><title>Different Rooms (demo)</title>')
