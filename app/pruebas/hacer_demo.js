@@ -30,7 +30,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
     nuevo(x + ' Prueba', ['6' + String(10000000 + i * 7919123).slice(0, 8)], {}, (i * 3) % 10, [25, 30, 40][i % 3]);
   });
   // ---- Habitaciones de prueba, relativas a la hora de ahora ----
-  var FESTIVOS_DEMO = FESTIVOS_DEFECTO.slice(), vid = 0, ORDEN = ORDEN_DEFECTO.slice(), AH = redondear5(Date.now()), MI = 6e4;
+  var FESTIVOS_DEMO = FESTIVOS_DEFECTO.slice(), vid = 0, ORDEN = ORDEN_DEFECTO.slice(), AH = Math.floor(Date.now() / 3e5) * 3e5, MI = 6e4;
   C.forEach(function (c) { c.visitas.forEach(function (v) { v.id = 'v' + (++vid); v.estado = 'fuera'; }); });
   function porNombre(x) { return C.filter(function (c) { return c.nombre.indexOf(x) === 0; })[0]; }
   function hoyA(h, m) { var d = new Date(AH); d.setHours(h, m, 0, 0); return d; }
