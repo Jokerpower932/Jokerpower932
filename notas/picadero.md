@@ -151,3 +151,4 @@
 - Hab con reserva más tarde: AMARILLA 'libre hasta (reserva-15)'; ROJA solo desde 15 min antes de la reserva. Horas de entrada/reserva redondeadas de 5 en 5.
 - 'Hoy' del Mapa: al final, filas AMARILLAS con las habitaciones LIBRES (orden termos, ⭐ la recomendada, 'hasta HH:MM' si hay reserva).
 - Hoy: las que se limpian salen en verde como LIBRE con la hora a la que estarán listas.
+- Hoy en orden: 1º ocupadas/pasadas por hora, 2º libres (orden termos), 3º reservas al final por hora.
