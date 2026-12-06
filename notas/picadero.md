@@ -142,3 +142,4 @@
 - PENDIENTE preguntar: regla de los TERMOS (qué orden / qué habs comparten termo). Lola dijo "si quiero una estándar es la 4".
 - HORARIO entradas/reservas: L-V 9:00–21:40 · sáb, dom y festivos 10:00–21:10 (fueraDeHorario). Festivos editables en Ajustes (por defecto nacionales + Viernes Santo 26/27; faltan los autonómicos/locales). 'Ha llegado' no se bloquea por horario.
 - 24/12 y 31/12: entradas 9:00–15:00. Jueves y Viernes Santo: CERRADO (Pascua calculada sola cada año).
+- DISEÑO 2026: tema oscuro morado+oro, intro animada con logo (1,5 s, tocar para saltar), brillo en logo, chispas, onda al tocar, luz dorada en barra, View Transitions entre pantallas, esqueletos al cargar, mapa cambia de color suave, 'Ha salido'/'Ya limpia' al instante (optimista). Respeta 'reducir movimiento'.
