@@ -158,10 +158,10 @@ def juan_pelo(p):
 def juan_torso(p):
     x, y, z = p
     ancho = 0.9 + 0.1 * smoothstep(0.96, 1.16, y)          # abajo se ciñe a la cadera (no hace falda)
-    q = (x / (1.08 * ancho), y, z / (0.72 * ancho))
+    q = (x / (0.98 * ancho), y, z / (0.72 * ancho))
     d = cono_r(q, (0, 1.0, 0), (0, 1.39, 0), 0.19, 0.19) * 0.72
     for s in (-1, 1):
-        d = smin(d, elip(p, (0.17 * s, 1.37, 0), (0.09, 0.07, 0.085)), 0.05)              # hombros
+        d = smin(d, elip(p, (0.155 * s, 1.37, 0), (0.08, 0.064, 0.078)), 0.05)            # hombros
         d = smin(d, elip(p, (0.07 * s, 1.29, 0.09), (0.08, 0.06, 0.03)), 0.04)            # pecho
     d = smin(d, elip(p, (0, 1.065, 0.1), (0.125, 0.06, 0.035)), 0.025)                    # bolsillo canguro
     d = smin(d, toro_x(p, (0, 1.47, -0.105), 0.085, 0.034, 1.25), 0.03)                   # capucha
@@ -171,7 +171,7 @@ def juan_torso(p):
 
 
 def juan_cadera(p):
-    d = elip(p, (0, 0.92, 0), (0.205, 0.11, 0.145))
+    d = elip(p, (0, 0.92, 0), (0.19, 0.105, 0.14))
     for s in (-1, 1):
         d = smin(d, elip(p, (0.075 * s, 0.88, -0.07), (0.09, 0.085, 0.07)), 0.04)          # culo
         d = smin(d, cono_r(p, (0.1 * s, 0.9, 0), (0.1 * s, 0.76, 0.01), 0.09, 0.086), 0.04)  # arranque piernas

@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const AQUI = __dirname;
 // filtro retro de tele vieja: colores algo movidos, rayitas horizontales, grano y viñeta
-const RETRO = "rgbashift=rh=-4:bh=4:rv=1,gblur=sigma=0.7,drawgrid=w=iw:h=5:t=2:color=black@0.13,noise=alls=7:allf=t,vignette=PI/5";
+const RETRO = "eq=saturation=1.12:contrast=1.06:gamma=0.98,rgbashift=rh=-5:bh=5:rv=1,gblur=sigma=0.85,drawgrid=w=iw:h=4:t=2:color=black@0.17,noise=alls=9:allf=t,vignette=PI/4.5";   // filtro ochentero de VHS
 
 async function pagina(tl) {
   const b = await chromium.launch({ args: ["--allow-file-access-from-files", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });

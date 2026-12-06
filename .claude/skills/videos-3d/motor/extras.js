@@ -138,9 +138,26 @@ function crearExtras(TL, scene, deco, PJ, $) {
   if (X.chico_lugar) { PJ.chico.g.position.set(...X.chico_lugar.pos); PJ.chico.g.rotation.y = X.chico_lugar.ry || 0; }
   const juanIni = PJ.chico.g.position.clone(), juanRy = PJ.chico.g.rotation.y;
   const tGira = LG ? LG.ini + (LG.gira.inicio || 0) : 1e9, tNal = LN ? LN.ini + (LN.nalgada.inicio || 0) : 1e9;
+  // Juan entra andando hasta su sitio
+  const EN = X.chico_entra && LJ ? { t0: LJ.ini + (X.chico_entra.inicio || 0), dura: X.chico_entra.dura || 2.2, desde: X.chico_entra.desde } : null;
+  let andar = null;
   function gag(t) {
     if (!LJ && !LG) return;
-    PJ.chico.g.visible = !LJ || t >= LJ.ini - 0.05;
+    PJ.chico.g.visible = !LJ || t >= (EN ? EN.t0 : LJ.ini) - 0.05;
+    andar = null;
+    if (EN) {
+      const u = limita((t - EN.t0) / EN.dura, 0, 1), ue = u * u * (3 - 2 * u);
+      const x0 = EN.desde[0], z0 = EN.desde[1], x = x0 + (juanIni.x - x0) * ue, z = z0 + (juanIni.z - z0) * ue;
+      if (u < 1) {
+        const dist = Math.hypot(juanIni.x - x0, juanIni.z - z0) * ue;
+        PJ.chico.g.position.set(x, 0, z);
+        const rumbo = Math.atan2(juanIni.x - x0, juanIni.z - z0);
+        PJ.chico.g.rotation.set(0, rumbo + (juanRy - rumbo) * limita((u - 0.8) / 0.2, 0, 1), 0);
+        andar = { fase: dist / 0.8, k: Math.min(1, Math.min(u, 1 - u) * 8) };
+        return;
+      }
+      PJ.chico.g.position.copy(juanIni);
+    }
     const kg = facil((t - tGira) / 0.55);
     PJ.chico.g.rotation.set(0, juanRy + (Math.PI / 2 - juanRy) * kg, 0);
     const d = t - tNal;
@@ -152,12 +169,12 @@ function crearExtras(TL, scene, deco, PJ, $) {
     }
   }
   function estadoChico(t) {
-    if (!LG) return {};
+    if (!LG) return { andar };
     const t1 = tGira + 0.55, a = t - t1, b = t - tNal;
     let tb = 0;
     if (a > 0) tb = Math.max(tb, Math.exp(-a * 1.6));
     if (b > 0) tb = Math.max(tb, 1.4 * Math.exp(-b * 2.2));
-    return { culazo: X.culazo ? 1 : 0, temblor: tb };
+    return { culazo: X.culazo ? 1 : 0, temblor: tb, andar };
   }
   function nalgadaK(t) { return limita((t - (tNal - 0.22)) / 0.22, 0, 1); }
   function nalgadaW() { const v = new THREE.Vector3(); PJ.chico.nalgas[0].g2.getWorldPosition(v); return v; }

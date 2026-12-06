@@ -10,7 +10,11 @@
   #subs .cen{color:#ff4b57}
   #tag{left:0;right:0;top:1200px;text-align:center}
   #tag span{display:inline-block;font:900 44px Inter;color:#14203a;padding:10px 34px;border-radius:40px;border:5px solid #14203a;letter-spacing:3px}
-  #gancho{left:60px;right:60px;top:170px;text-align:center;font:900 82px/1.06 Inter;color:#fff;-webkit-text-stroke:14px #0b0a10;paint-order:stroke fill;text-transform:uppercase}
+  #gancho{left:70px;right:70px;top:150px;text-align:center}
+  #gancho div{display:inline-block;background:rgba(18,18,24,.86);border-radius:18px;padding:16px 30px;font:800 44px/1.15 Inter;color:#fff;text-transform:uppercase;letter-spacing:.5px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  #gancho b{color:#ffd23c}
+  #logoPop{left:0;right:0;top:330px;text-align:center}
+  #tarjeta{left:0;right:0;top:1540px;text-align:center}
   #gancho b{color:#ff3b47}
   #coment{left:40px;right:40px;top:250px;text-align:center}
   #coment img{max-width:960px;max-height:800px;width:960px;border-radius:28px;border:8px solid #0b0a10;box-shadow:0 18px 0 rgba(0,0,0,.35);background:#fff}
@@ -32,6 +36,8 @@
 <div id="perfil" class="capa"></div>
 <div id="icono" class="capa"></div>
 <div id="gancho" class="capa"></div>
+<div id="logoPop" class="capa"></div>
+<div id="tarjeta" class="capa"></div>
 <div id="tag" class="capa"></div>
 <div id="subs" class="capa"></div>
 <div id="final" class="capa"></div>
@@ -129,13 +135,13 @@ window.pintar = function (t) {
   const dur = Math.max(0.5, (L.fin || 1) - t0 + 0.4), k = limita((t - t0) / dur, 0, 1), em = 1 - Math.pow(1 - k, 2);
   let pos = P.pos.map((v, j) => v + (P.mira[j] - v) * 0.07 * em), mira = P.mira, fovB = P.fov || 40;
   if (L.acercar && deco.planos[L.acercar.desde] && nombre === L.plano) {          // la cámara se acerca desde lejos
-    const D = deco.planos[L.acercar.desde], ka = 1 - Math.pow(1 - limita((t - L.ini + (L.acercar.antes || 0)) / L.acercar.dura, 0, 1), 3);
+    const D = deco.planos[L.acercar.desde], u0 = limita((t - L.ini + (L.acercar.antes || 0)) / L.acercar.dura, 0, 1), ka = u0 < 0.5 ? 4 * u0 * u0 * u0 : 1 - Math.pow(-2 * u0 + 2, 3) / 2;   // acercamiento lento y suave
     pos = D.pos.map((v, j) => v + (P.pos[j] - v) * ka); mira = D.mira.map((v, j) => v + (P.mira[j] - v) * ka); fovB = (D.fov || 40) + (fovB - (D.fov || 40)) * ka;
   }
   const pun = 1 - pop(limita((t - t0) / 0.22, 0, 1)) * 0;           // sin rebote raro
   let temblor = 0; if (L.temblor && enLinea) temblor = 0.012; if (EX) temblor += EX.temblor(t);
   cam.position.set(pos[0] + Math.sin(t * 53) * temblor, pos[1] + Math.cos(t * 47) * temblor, pos[2]);
-  cam.fov = fovB * (1 + 0.05 * (1 - limita((t - t0) / 0.18, 0, 1))); cam.updateProjectionMatrix();
+  cam.fov = fovB; cam.updateProjectionMatrix();
   cam.lookAt(...mira);
   // personajes
   const camW = cam.position.clone();
@@ -185,7 +191,13 @@ window.pintar = function (t) {
   capa("tag", !!(subHtml && V.nombre), `<span style="background:${V.color};color:${V.texto || "#14203a"}">${V.nombre}</span>`, 1);
   // gancho (primeros segundos)
   const gEnd = TL.extra.gancho_dura || 2.6;
-  capa("gancho", TL.gancho && t < gEnd, TL.gancho, pop(t / 0.3) * (t > gEnd - 0.2 ? (gEnd - t) / 0.2 : 1));
+  // título fijo arriba (como en los vídeos antiguos): se queda todo el vídeo salvo el título grande y el final
+  const ultL = TL.lineas[TL.lineas.length - 1], finV = ultL ? ultL.fin + 0.35 : 1e9;
+  const tapado = TL.lineas.some(X => X.titulo && t >= X.ini + (X.titulo.inicio || 0) && t <= X.ini + (X.titulo.inicio || 0) + (X.titulo.dura || 3));
+  capa("gancho", TL.gancho && !tapado && t < finV, `<div>${TL.gancho}</div>`, t < 0.3 ? pop(t / 0.3) : 1);
+  capa("logoPop", t > 0.15 && t < 2.6, `<div style="display:inline-block;background:#fff;border-radius:26px;padding:10px;box-shadow:0 10px 0 rgba(0,0,0,.3)"><img src="img/logo.png" style="width:170px;height:170px;border-radius:18px;display:block"></div>`, pop((t - 0.15) / 0.35) * (t > 2.35 ? (2.6 - t) / 0.25 : 1));
+  const sgL = (TL.extra || {}).seguir_linea !== undefined ? TL.lineas[TL.extra.seguir_linea] : null, sgT = sgL ? sgL.ini : 1e9;
+  capa("tarjeta", t >= sgT && t < finV, `<div style="display:inline-flex;align-items:center;gap:22px;background:#fff;border-radius:22px;padding:16px 22px;box-shadow:0 10px 0 rgba(0,0,0,.3)"><img src="img/logo.png" style="width:86px;height:86px;border-radius:50%"><div style="text-align:left"><div style="font:900 40px Inter;color:#111">Jada Vintage</div><div style="font:600 26px Inter;color:#777">ropa vintage · trucos de Vinted</div></div><div style="font:900 32px Inter;color:#fff;background:${t >= sgT + 1.6 ? "#555" : "#e0141e"};border-radius:14px;padding:14px 24px">${t >= sgT + 1.6 ? "Siguiendo" : "Seguir"}</div></div>`, pop((t - sgT) / 0.35));
   // tarjetas que dependen de cada línea (pueden durar más que la línea)
   let com = null, per = null, ico = null;
   for (const X of TL.lineas) {

@@ -43,8 +43,8 @@ function crearGato() {
 
   // --- patas delanteras (finas y largas)
   const brazos = [-1, 1].map(s => {
-    const sup = extremidad(0.036, NEG, 0.004), inf = extremidad(0.031, NEG, 0.004); cuerpo.add(sup, inf);
-    const hombro = esfera(0.04, NEG, 0.003); hombro.position.set(0.06 * s, 0.46, 0.05); cuerpo.add(hombro);
+    const sup = extremidadForma(0.043, 0.033, 0.006, NEG, 0.004), inf = extremidadForma(0.032, 0.027, 0.003, NEG, 0.004); cuerpo.add(sup, inf);
+    const hombro = esfera(0.052, NEG, 0.004); hombro.scale.set(1, 1.15, 1); hombro.position.set(0.098 * s, 0.47, 0.035);   // hombro marcado, separado del pecho cuerpo.add(hombro);
     const codo = esfera(0.034, NEG, 0.003); cuerpo.add(codo);
     const pata = modelo("jada_pata", NEG, 0.004); cuerpo.add(pata);
     const dedos = [-1, 0, 1].map(k => { const d = new THREE.Object3D(); d.scale.set(1, 0.8, 1.1); cuerpo.add(d); return [k, d]; });
@@ -113,8 +113,10 @@ function crearGato() {
     c.lineWidth = 6; c.lineCap = "round";
     const ab = e.ab, ancho = e.ancho;
     c.beginPath(); c.moveTo(cx, 40); c.lineTo(cx, 52); c.stroke();
-    if (ab > 0.05) {
-      const h = 10 + ab * 44, w = 24 + ancho * 20;
+    if (ab > 0.05 && e.vis === "o") {                                      // "o": boquita redonda
+      c.fillStyle = "#4a0c14"; c.beginPath(); c.ellipse(cx, 58 + ab * 14, 12 + ab * 8, 8 + ab * 22, 0, 0, 7); c.fill(); c.stroke();
+    } else if (ab > 0.05) {
+      const h = (10 + ab * 44) * (e.vis === "e" ? 0.55 : 1), w = (24 + ancho * 20) * (e.vis === "e" ? 1.35 : 1);
       c.fillStyle = "#4a0c14"; c.beginPath();
       if (e.forma === "triste") { c.moveTo(cx - w, 52 + h); c.quadraticCurveTo(cx, 48, cx + w, 52 + h); c.quadraticCurveTo(cx, 52 + h * 1.25, cx - w, 52 + h); }
       else { const f = e.forma === "feliz" ? 4 : 0; c.moveTo(cx - w, 52 - f); c.quadraticCurveTo(cx, 58, cx + w, 52 - f); c.quadraticCurveTo(cx, 52 + h * 1.6, cx - w, 52 - f); }
@@ -153,6 +155,10 @@ function crearGato() {
     sorpresa: { ap: 1.05, ang: -0.2, abajo: 0, forma: "normal", oreja: -0.25, sorpresa: 1 },
     concentrada: { ap: 0.6, ang: 0.3, abajo: 0, forma: "normal", oreja: 0.1 },
     calma: { ap: 0.7, ang: 0, abajo: 0.1, forma: "feliz", oreja: 0 },
+    risa: { ap: 0.9, ang: -0.2, abajo: 0.95, forma: "feliz", oreja: -0.2, ancho: 1, boca: 0.55 },
+    flipando: { ap: 1.15, ang: -0.35, abajo: 0, forma: "normal", oreja: -0.3, sorpresa: 1, boca: 0.35, vis: "o" },
+    picara: { ap: 0.55, ang: 0.45, abajo: 0.25, forma: "chulo", oreja: 0.1, asim: 1 },
+    asco: { ap: 0.6, ang: 0.6, abajo: 0.3, forma: "triste", oreja: 0.5 },
     asustada: { ap: 1.1, ang: -0.45, abajo: 0, forma: "triste", oreja: 0.8, sorpresa: 0, susto: 1 },
     contenta: { ap: 0.85, ang: -0.15, abajo: 0.55, forma: "feliz", oreja: -0.15, ancho: 0.6 },
   };
@@ -185,7 +191,8 @@ function crearGato() {
     orejas.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.z = -0.32 * s - (e.vuelo ? 0.9 : em.oreja) * 0.45 * s; o.rotation.x = -em.oreja * 0.35; const tw = Math.max(0, Math.sin(T * 2.7 + i * 2.1) - 0.93) * 6; o.rotation.z += tw * 0.25 * s; o.rotation.y = tw * 0.3 * s; });
     const parp = e.parp ? 0.08 : 1;
     ojos.forEach(o => o.lz.pinta({ ap: +(em.ap * parp).toFixed(2), ang: em.ang * (em.asim && o.s > 0 ? 0.2 : 1), abajo: em.abajo, lado: o.s, mx: +limita(yaw / 0.6, -1, 1).toFixed(2), my: +limita(pitch / 0.4, -1, 1).toFixed(2), sorpresa: em.sorpresa || 0 }));
-    lzB.pinta({ ab: +(e.vuelo ? 1 : habla * 0.9 + (em.sorpresa || em.susto ? 0.3 : 0)).toFixed(2), forma: em.forma, ancho: em.ancho || 0 });
+    const vis = e.vuelo ? "a" : habla > 0.25 ? ["a", "e", "o", "a"][Math.floor(T * 7.5) % 4] : "a";
+    lzB.pinta({ ab: +(e.vuelo ? 1 : habla * 0.9 + (em.sorpresa || em.susto ? 0.3 : 0) + (em.boca || 0)).toFixed(2), forma: em.forma, ancho: em.ancho || 0, vis: em.vis || vis });
     const pose = e.vuelo ? "vuelo" : (e.pose || "sentada");
     cuerpoE.visible = !e.vuelo; cuerpoV.visible = !!e.vuelo;
     patasAtras.forEach(({ s, mus, pie, rod, pata }, i) => {
@@ -204,7 +211,8 @@ function crearGato() {
         if (e.habla && !e.teclea && s > 0) P.set(0.12, 0.42 + habla * 0.05, 0.38);
       } else if (pose === "nalgada" && s > 0) {                           // ¡zas! barrido de la pata
         const k = facil(e.nalgadaK || 0), A0 = new THREE.Vector3(0.3, 0.9, -0.05);
-        const B0 = e.nalgadaW ? cuerpo.worldToLocal(e.nalgadaW.clone()) : new THREE.Vector3(0.44, 0.25, 0.57);
+        let B0 = e.nalgadaW ? cuerpo.worldToLocal(e.nalgadaW.clone()) : new THREE.Vector3(0.44, 0.25, 0.57);
+        const dH = B0.clone().sub(H); if (dH.length() > 0.45) B0 = H.clone().addScaledVector(dH.normalize(), 0.45);   // el brazo NO se estira
         P = A0.lerp(B0, k);
       } else if (pose === "vuelo") {                                      // brazos abiertos y estirados
         P = new THREE.Vector3(0.36 * s + Math.sin(T * 14 + i * 3) * 0.04, 0.78 + Math.cos(T * 12 + i) * 0.06, 0.12);
@@ -215,7 +223,7 @@ function crearGato() {
       } else if (pose === "brazos_arriba") {
         P = new THREE.Vector3(0.2 * s, 0.95 + Math.sin(T * 10 + i) * 0.03, 0.12);
       } else {
-        P = new THREE.Vector3(0.06 * s, 0.025, 0.15);
+        P = new THREE.Vector3(0.085 * s, 0.025, 0.17);
         if (e.habla && s > 0 && pose === "sentada") P.set(0.08, 0.025 + habla * 0.03, 0.15);
       }
       if (s > 0 && gk > 0.001 && gk < 0.999) {                 // la pata lleva las gafas
@@ -225,7 +233,7 @@ function crearGato() {
       const prev = suaves[i]; if (prev) P.lerp(prev, 0.45); suaves[i] = P.clone();
       pata.position.copy(P);
       dedos.forEach(([k, d]) => d.position.set(P.x + k * 0.022, P.y - 0.01, P.z + 0.05 - Math.abs(k) * 0.008));
-      const C = ik(H, P, 0.21, 0.24, new THREE.Vector3(0.35 * s, -0.2, -1));
+      const C = ik(H, P, 0.22, 0.25, new THREE.Vector3(0.9 * s, -0.1, -0.55));   // el codo sale hacia fuera y atrás
       codo.position.copy(C); sup.colocar(H, C); inf.colocar(C, P);
     });
   }
