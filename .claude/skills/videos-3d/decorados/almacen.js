@@ -157,6 +157,46 @@ function crearAlmacen(TL) {
     const ap = malla(cajaRedonda(0.07, 0.03, 0.26, 0.012), NEG2, 0.003); ap.position.set(0.27 * s, 0.71, -0.02); silla.add(ap);
   }
 
+  // ---------- más vida en el almacén ----------
+  // alfombra bajo la mesa
+  const lzAlf = lienzo(512, 256, (c, e, W, H) => {
+    c.fillStyle = "#7a2230"; c.fillRect(0, 0, W, H); c.strokeStyle = "#e9c46a"; c.lineWidth = 10; c.strokeRect(18, 18, W - 36, H - 36);
+    c.strokeStyle = "#2f4a78"; c.lineWidth = 6; c.strokeRect(40, 40, W - 80, H - 80);
+    for (let i = 0; i < 7; i++) { c.fillStyle = i % 2 ? "#e9c46a" : "#2f4a78"; c.beginPath(); c.moveTo(90 + i * 55, H / 2); c.lineTo(110 + i * 55, H / 2 - 30); c.lineTo(130 + i * 55, H / 2); c.lineTo(110 + i * 55, H / 2 + 30); c.fill(); }
+  }); lzAlf.pinta({});
+  const alfombra = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.4), toon(0xffffff, { map: lzAlf.tex })); alfombra.rotation.x = -Math.PI / 2; alfombra.position.set(-0.35, 0.004, -0.3); alfombra.receiveShadow = true; g.add(alfombra);
+  // neón "VINTAGE" colgado de la estantería (parpadea de vez en cuando)
+  const lzNeo = lienzo(512, 160, (c, e, W, H) => {
+    c.font = "italic 900 104px Inter"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.shadowColor = "#ff3b6b"; c.shadowBlur = 30 * e.k; c.fillStyle = e.k > 0.5 ? "#ffd1dc" : "#7a4a55"; c.fillText("vintage", W / 2, H / 2 + 6);
+  });
+  const neon = placa(1.1, 0.34, lzNeo); neon.position.set(0.35, 2.32, -1.74); g.add(neon);
+  // sellos en las cajas
+  const lzSello = lienzo(256, 128, (c) => { c.strokeStyle = "#8b2a1e"; c.lineWidth = 7; c.strokeRect(10, 10, 236, 108); c.fillStyle = "#8b2a1e"; c.font = "900 38px Inter"; c.textAlign = "center"; c.fillText("JADA", 128, 56); c.font = "800 26px Inter"; c.fillText("VINTAGE · FRÁGIL", 128, 96); });
+  lzSello.pinta({});
+  cajas.forEach((cj, i) => { if (i % 2) return; const sl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.14), new THREE.MeshBasicMaterial({ map: lzSello.tex, transparent: true, opacity: 0.85 })); sl.position.set(0, -0.02, 0.202); cj.add(sl); });
+  // lámparas industriales colgando (se balancean un poco)
+  const lamparas = [-1.2, 0.35, 1.7].map((x, i) => {
+    const piv = new THREE.Group(); piv.position.set(x, 3.4, 0.2 - i * 0.25); g.add(piv);
+    const cable = extremidad(0.006, 0x1a1a1f, 0); piv.add(cable); cable.colocar(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -0.75, 0));
+    const pant = malla(new THREE.ConeGeometry(0.2, 0.18, 24, 1, true), 0x2f6b5a, 0.004, toon(0x2f6b5a, { side: THREE.DoubleSide })); pant.position.y = -0.82; piv.add(pant);
+    const bombilla = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff1c4 })); bombilla.position.y = -0.9; piv.add(bombilla);
+    const haz = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.4, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide }));
+    haz.position.y = -2.1; piv.add(haz);
+    return piv;
+  });
+  // motas de polvo flotando en el aire
+  const NPOL = 90, polvoGeo = new THREE.BufferGeometry(), polvoPos = new Float32Array(NPOL * 3), semillas = [];
+  let sem = 12345; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;   // aleatorio fijo (igual en todos los trozos del render)
+  for (let i = 0; i < NPOL; i++) semillas.push([rnd() * 4 - 2, rnd() * 2.4 + 0.3, rnd() * 2.2 - 1.5, rnd() * 6]);
+  polvoGeo.setAttribute("position", new THREE.BufferAttribute(polvoPos, 3));
+  const polvo = new THREE.Points(polvoGeo, new THREE.PointsMaterial({ color: 0xfff4d6, size: 0.018, transparent: true, opacity: 0.7, depthWrite: false }));
+  g.add(polvo);
+  // plantita en la mesa (se mueve un poco)
+  const planta = new THREE.Group(); planta.position.set(0.12, 0.775, 0.0); mesa.add(planta);
+  const macetita = malla(new THREE.CylinderGeometry(0.05, 0.038, 0.08, 16), 0xc0643a, 0.003); macetita.position.y = 0.04; planta.add(macetita);
+  const hojas = Array.from({ length: 6 }, (_, i) => { const h = esfera(0.035, 0x3f8f4a, 0.002, 10); h.scale.set(0.5, 1.4, 0.3); h.position.set(Math.sin(i * 1.05) * 0.025, 0.12 + (i % 2) * 0.03, Math.cos(i * 1.05) * 0.025); h.rotation.z = Math.sin(i * 1.05) * 0.5; planta.add(h); return h; });
+
   const lugares = {
     gato: { pos: [-0.4, 0.5, -0.82], ry: 0 },
     chico: { pos: [0.6, 0, 0.2], ry: -0.4 },
@@ -182,6 +222,11 @@ function crearAlmacen(TL) {
       if (x.aviso && T >= x.ini + (x.aviso.inicio || 0)) aviso = { k: +limita((T - x.ini - (x.aviso.inicio || 0)) / 0.25, 0, 1).toFixed(2), de: x.aviso.de };
     }
     lzPant.pinta({ texto: P.texto || "", n, cursor, aviso, titulo: P.titulo });
+    lzNeo.pinta({ k: (Math.sin(T * 13) > -0.97 && !(T % 7 > 6.6 && Math.sin(T * 40) < 0)) ? 1 : 0 });   // parpadeo del neón
+    lamparas.forEach((l, i) => { l.rotation.z = Math.sin(T * 0.7 + i) * 0.025; l.rotation.x = Math.cos(T * 0.6 + i * 2) * 0.02; });
+    for (let i = 0; i < NPOL; i++) { const [x, y, z, f] = semillas[i]; polvoPos[i * 3] = x + Math.sin(T * 0.3 + f) * 0.25; polvoPos[i * 3 + 1] = 0.3 + ((y + T * 0.04 + Math.sin(T * 0.5 + f) * 0.05) % 2.6); polvoPos[i * 3 + 2] = z + Math.cos(T * 0.25 + f) * 0.2; }
+    polvoGeo.attributes.position.needsUpdate = true;
+    planta.rotation.z = Math.sin(T * 1.3) * 0.04; hojas.forEach((h, i) => h.rotation.x = Math.sin(T * 2 + i) * 0.08);
     vapor.forEach((v, i) => { const k = ((T * 0.5 + i / 3) % 1); v.position.set(Math.sin(T * 2 + i * 2) * 0.012, 0.1 + k * 0.14, Math.cos(T * 1.7 + i) * 0.008); v.scale.setScalar(0.6 + k * 1.4); v.material.opacity = 0.45 * Math.sin(Math.PI * k); });
   }
   return { g, planos, lugares, actualizar, mesa, port, silla, taza, cajas, est, paredD };

@@ -42,13 +42,22 @@ function crearGato() {
   const caraJ = new THREE.Mesh(new THREE.CircleGeometry(0.0255, 28), new THREE.MeshBasicMaterial({ map: lzJ.tex })); caraJ.position.z = 0.0045; medalla.add(caraJ);
 
   // --- patas delanteras (finas y largas)
+  // patas delanteras de gato: omóplato, hombro, codo (mira hacia atrás), muñeca y pata
   const brazos = [-1, 1].map(s => {
-    const sup = extremidadForma(0.043, 0.033, 0.006, NEG, 0.004), inf = extremidadForma(0.032, 0.027, 0.003, NEG, 0.004); cuerpo.add(sup, inf);
-    const hombro = esfera(0.052, NEG, 0.004); hombro.scale.set(1, 1.15, 1); hombro.position.set(0.098 * s, 0.47, 0.035);   // hombro marcado, separado del pecho cuerpo.add(hombro);
-    const codo = esfera(0.034, NEG, 0.003); cuerpo.add(codo);
+    const omo = esfera(0.058, NEG, 0.004); omo.scale.set(0.62, 1.25, 0.95); omo.position.set(0.082 * s, 0.53, 0.0); omo.rotation.z = 0.25 * s; cuerpo.add(omo);
+    const hombro = esfera(0.05, NEG, 0.004); hombro.position.set(0.092 * s, 0.44, 0.065); cuerpo.add(hombro);
+    const sup = extremidadForma(0.046, 0.032, 0.007, NEG, 0.004), inf = extremidadForma(0.03, 0.025, 0.004, NEG, 0.004), meta = extremidadForma(0.025, 0.024, 0.002, NEG, 0.003);
+    const codo = esfera(0.033, NEG, 0.003), muneca = esfera(0.026, NEG, 0.003);
+    cuerpo.add(sup, inf, meta, codo, muneca);
     const pata = modelo("jada_pata", NEG, 0.004); cuerpo.add(pata);
-    const dedos = [-1, 0, 1].map(k => { const d = new THREE.Object3D(); d.scale.set(1, 0.8, 1.1); cuerpo.add(d); return [k, d]; });
-    return { s, sup, inf, codo, hombro, pata, dedos };
+    const dedos = [-1, 0, 1].map(k => { const d = new THREE.Object3D(); cuerpo.add(d); return [k, d]; });
+    return { s, sup, inf, meta, codo, muneca, hombro, omo, pata, dedos };
+  });
+  // patas de atrás sentada: corvejón (el "talón" del gato) atrás y el empeine apoyado en el suelo
+  const corvejones = [-1, 1].map(s => {
+    const cv = esfera(0.03, NEG, 0.003); cv.position.set(0.118 * s, 0.05, -0.11); cuerpo.add(cv);
+    const emp = extremidadForma(0.03, 0.026, 0.003, NEG, 0.003); cuerpo.add(emp); emp.colocar(new THREE.Vector3(0.118 * s, 0.05, -0.11), new THREE.Vector3(0.125 * s, 0.028, 0.09));
+    return [cv, emp];
   });
   // cinemática inversa de 2 huesos: dónde cae el codo (dobla hacia "pol")
   function ik(A, P, L1, L2, pol) {
@@ -203,7 +212,8 @@ function crearGato() {
       const C = ik(H, P, 0.2, 0.2, new THREE.Vector3(0.3 * s, 0, 1));
       mus.colocar(H, C); pie.colocar(C, P); rod.position.copy(C); pata.position.copy(P); pata.rotation.x = -1.2;
     });
-    brazos.forEach(({ s, sup, inf, codo, hombro, pata, dedos }, i) => {
+    corvejones.forEach(([cv, emp]) => { cv.visible = emp.visible = !e.vuelo; });
+    brazos.forEach(({ s, sup, inf, meta, codo, muneca, hombro, omo, pata, dedos }, i) => {
       const H = hombro.position; let P;
       if (pose === "teclado") {
         const tec = e.teclea ? Math.max(0, Math.sin(T * 17 + i * Math.PI)) * 0.04 : 0;
@@ -233,8 +243,12 @@ function crearGato() {
       const prev = suaves[i]; if (prev) P.lerp(prev, 0.45); suaves[i] = P.clone();
       pata.position.copy(P);
       dedos.forEach(([k, d]) => d.position.set(P.x + k * 0.022, P.y - 0.01, P.z + 0.05 - Math.abs(k) * 0.008));
-      const C = ik(H, P, 0.22, 0.25, new THREE.Vector3(0.9 * s, -0.1, -0.55));   // el codo sale hacia fuera y atrás
-      codo.position.copy(C); sup.colocar(H, C); inf.colocar(C, P);
+      // muñeca: un poco por encima y detrás de la pata cuando apoya; en línea si el brazo va en el aire
+      const apoya = P.y < 0.12, dir = P.clone().sub(H).normalize();
+      const W = apoya ? P.clone().add(new THREE.Vector3(0, 0.065, -0.02)) : P.clone().addScaledVector(dir, -0.06);
+      const C = ik(H, W, 0.19, 0.2, new THREE.Vector3(0.25 * s, 0.05, -1));   // el codo de gato apunta hacia atrás
+      codo.position.copy(C); muneca.position.copy(W); sup.colocar(H, C); inf.colocar(C, W); meta.colocar(W, P);
+      omo.position.y = 0.53 + (C.y - 0.3) * 0.08;                        // el omóplato se mueve un poco con el brazo
     });
   }
   toon = _toon;

@@ -151,7 +151,9 @@
    "dura": 2.2,
    "inicio": 0
   },
-  "seguir_linea": 19
+  "seguir_linea": 19,
+  "marca_logo": "levis",
+  "seguir_intro": true
  },
  "lineas": [
   {
