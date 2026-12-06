@@ -233,6 +233,17 @@ def polo(p):                                                                    
     return d
 
 
+def vaqueros(p):                                                   # vaqueros colgados, vistos por detrás (cintura arriba)
+    x, y, z = p
+    d = caja(p, (0, -0.05, 0), (0.21, 0.05, 0.045), 0.02)
+    d = smin(d, caja(p, (0, -0.2, 0), (0.215, 0.12, 0.05), 0.04), 0.03)
+    for s in (-1, 1):
+        d = smin(d, cono_r((x, y, z / 0.55), (0.1 * s, -0.25, 0), (0.115 * s, -1.0, 0), 0.105, 0.085) * 0.55, 0.03)
+    d = resta(d, cono_r(p, (0, -0.36, 0), (0, -1.05, 0), 0.012, 0.03), 0.01)            # separación de las perneras
+    d = d + 0.0018 * np.sin(y * 70 + x * 10) * smoothstep(-0.5, -0.95, y)                 # arrugas de abajo
+    return d
+
+
 PIEZAS = {
     "jada_cuerpo": (jada_cuerpo, (-0.2, -0.01, -0.22), (0.2, 0.8, 0.2), 0.0068, None),
     "jada_cuerpo_vuelo": (jada_cuerpo_vuelo, (-0.2, -0.04, -0.2), (0.2, 0.8, 0.2), 0.0068, None),
@@ -245,6 +256,7 @@ PIEZAS = {
     "juan_cadera": (juan_cadera, (-0.24, 0.76, -0.18), (0.24, 1.04, 0.17), 0.0075, None),
     "juan_zapato": (juan_zapato, (-0.09, -0.06, -0.14), (0.09, 0.06, 0.15), 0.0045, juan_zapato_color),
     "caballo": (caballo, (-0.95, 0.75, -0.4), (1.3, 2.1, 0.4), 0.016, caballo_color),
+    "vaqueros": (vaqueros, (-0.3, -1.08, -0.08), (0.3, 0.02, 0.08), 0.008, None),
     "polo": (polo, (-0.42, -0.36, -0.06), (0.42, 0.4, 0.06), 0.008, None),
     "juan_palma": (juan_palma, (-0.06, -0.01, -0.03), (0.06, 0.07, 0.03), 0.0028, None),
 }

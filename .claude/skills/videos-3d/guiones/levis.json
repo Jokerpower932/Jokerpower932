@@ -1,0 +1,575 @@
+{
+ "titulo": "levis",
+ "decorado": "almacen",
+ "gancho": "¿Tus Levi's son <b>falsos</b>?",
+ "final": "¿Y tus Levi's son originales?<br><span style='font-size:70px;color:#ffd23c'>Compruébalo ahora mismo</span>",
+ "pausa_base": 0.16,
+ "musica_estilo": "jazz_alegre",
+ "cola": 3.0,
+ "extra": {
+  "gancho_dura": 2.6,
+  "portatil": false,
+  "gato_lugar": {
+   "pos": [
+    -0.45,
+    0.775,
+    -0.2
+   ],
+   "ry": 0.2
+  },
+  "expositor": {
+   "pos": [
+    -0.92,
+    0.775,
+    -0.3
+   ],
+   "ry": 0.25,
+   "escala": 0.62,
+   "prenda": "vaqueros"
+  },
+  "chico_desde": 20,
+  "chico_lugar": {
+   "pos": [
+    0.0,
+    0,
+    0.3
+   ],
+   "ry": -0.5
+  },
+  "culazo": true,
+  "planos": {
+   "lejos": {
+    "pos": [
+     0.05,
+     1.7,
+     6.0
+    ],
+    "mira": [
+     -0.15,
+     1.3,
+     -0.3
+    ],
+    "fov": 40
+   },
+   "jada": {
+    "pos": [
+     -0.25,
+     1.5,
+     1.7
+    ],
+    "mira": [
+     -0.33,
+     1.33,
+     -0.25
+    ],
+    "fov": 40
+   },
+   "jada_cerca": {
+    "pos": [
+     -0.43,
+     1.56,
+     0.85
+    ],
+    "mira": [
+     -0.45,
+     1.48,
+     -0.2
+    ],
+    "fov": 40
+   },
+   "duo": {
+    "pos": [
+     -0.5,
+     1.62,
+     2.3
+    ],
+    "mira": [
+     -0.55,
+     1.52,
+     -0.25
+    ],
+    "fov": 40
+   },
+   "prenda": {
+    "pos": [
+     -0.8,
+     1.45,
+     1.45
+    ],
+    "mira": [
+     -0.85,
+     1.28,
+     -0.3
+    ],
+    "fov": 40
+   },
+   "dos2": {
+    "pos": [
+     -0.1,
+     1.45,
+     3.7
+    ],
+    "mira": [
+     -0.15,
+     1.15,
+     -0.1
+    ],
+    "fov": 40
+   },
+   "culazo": {
+    "pos": [
+     -1.05,
+     1.05,
+     1.0
+    ],
+    "mira": [
+     -0.3,
+     0.9,
+     0.3
+    ],
+    "fov": 38
+   }
+  }
+ },
+ "lineas": [
+  {
+   "quien": "gato",
+   "texto": "[orgullo] ¿Tienes unos Levi's y no sabes si son originales o de qué época son?",
+   "clave": [
+    "levi's",
+    "originales"
+   ],
+   "plano": "jada",
+   "acercar": {
+    "desde": "lejos",
+    "dura": 3.2
+   },
+   "emocion": "orgullo",
+   "mira": {
+    "gato": "camara"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "[feliz] ¡Hola de nuevo! Soy Jada, de Jada Vintage, y esto es...",
+   "clave": [
+    "jada,",
+    "vintage,"
+   ],
+   "plano": "jada_cerca",
+   "emocion": "feliz",
+   "mira": {
+    "gato": "camara"
+   },
+   "pose": {
+    "gato": "saluda"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Identificando tipos de ropa. Episodio dos: ¡Levi's!",
+   "clave": [
+    "levi's!"
+   ],
+   "plano": "jada",
+   "emocion": "sonrisota",
+   "mira": {
+    "gato": "camara"
+   },
+   "titulo": {
+    "inicio": 0,
+    "dura": 3.2,
+    "chip": "IDENTIFICANDO TIPOS DE ROPA",
+    "grande": "EPISODIO 2 LEVI'S",
+    "sub": "Original o falso · y de qué época es"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "La marca es Levi Strauss y compañía, y nació en San Francisco en 1853.",
+   "clave": [
+    "strauss",
+    "1853."
+   ],
+   "plano": "duo",
+   "emocion": "orgullo",
+   "mira": {
+    "gato": "camara"
+   },
+   "datos": {
+    "items": [
+     [
+      0.2,
+      "Marca",
+      "Levi Strauss &amp; Co."
+     ],
+     [
+      2.6,
+      "1853",
+      "Nace en San Francisco"
+     ]
+    ]
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "En 1873 patentaron los remaches de cobre con el sastre Jacob Davis, y desde 1890 sus vaqueros se llaman 501.",
+   "clave": [
+    "remaches",
+    "501."
+   ],
+   "plano": "prenda",
+   "emocion": "calma",
+   "mira": {
+    "gato": "camara"
+   },
+   "pose": {
+    "gato": "senala"
+   },
+   "datos": {
+    "items": [
+     [
+      0.3,
+      "1873",
+      "Remaches de cobre (con Jacob Davis)"
+     ],
+     [
+      4.0,
+      "1890",
+      "Nace el nombre 501"
+     ]
+    ]
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Tres pruebas para pillar unos falsos. Prueba uno: la pestaña roja.",
+   "clave": [
+    "falsos.",
+    "pestaña"
+   ],
+   "plano": "duo",
+   "emocion": "concentrada",
+   "mira": {
+    "gato": "camara"
+   },
+   "prueba": {
+    "n": 1,
+    "titulo": "La pestaña roja",
+    "inicio": 2.0,
+    "dura": 1.9
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "La original está bien cosida, recta y de un rojo uniforme. Si está torcida o desteñida, desconfía.",
+   "clave": [
+    "recta",
+    "desconfía."
+   ],
+   "plano": "duo",
+   "emocion": "concentrada",
+   "mira": {
+    "gato": "camara"
+   },
+   "comparar": {
+    "tipo": "pestana",
+    "inicio": 0
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Prueba dos: los botones y los remaches.",
+   "clave": [
+    "remaches."
+   ],
+   "plano": "duo",
+   "emocion": "concentrada",
+   "mira": {
+    "gato": "camara"
+   },
+   "prueba": {
+    "n": 2,
+    "titulo": "Botones y remaches",
+    "inicio": 0,
+    "dura": 1.9
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Llevan grabado el nombre de la marca, con buen relieve. Si las letras casi no se ven, mala señal.",
+   "clave": [
+    "grabado",
+    "señal."
+   ],
+   "plano": "duo",
+   "emocion": "chulo",
+   "mira": {
+    "gato": "camara"
+   },
+   "comparar": {
+    "tipo": "boton_levis",
+    "inicio": 0
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Prueba tres: el parche de los dos caballos.",
+   "clave": [
+    "caballos."
+   ],
+   "plano": "duo",
+   "emocion": "concentrada",
+   "mira": {
+    "gato": "camara"
+   },
+   "prueba": {
+    "n": 3,
+    "titulo": "El parche",
+    "inicio": 0,
+    "dura": 1.9
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "El original tiene un dibujo con mucho detalle. El falso es más chillón, sin detalle, y suele ser más pequeño.",
+   "clave": [
+    "detalle.",
+    "chillón,"
+   ],
+   "plano": "duo",
+   "emocion": "enfadada",
+   "mira": {
+    "gato": "camara"
+   },
+   "comparar": {
+    "tipo": "parche",
+    "inicio": 0
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "[feliz] Y ahora, ¿qué significa cada color de la pestaña?",
+   "clave": [
+    "color"
+   ],
+   "plano": "jada_cerca",
+   "emocion": "feliz",
+   "mira": {
+    "gato": "camara"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Roja: la clásica de siempre.",
+   "clave": [
+    "clásica"
+   ],
+   "plano": "duo",
+   "emocion": "calma",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "roja"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Si pone LEVI'S con la E mayúscula, es de antes de 1971... o una reedición moderna. Mira la etiqueta de dentro.",
+   "clave": [
+    "mayúscula,",
+    "1971...",
+    "dentro."
+   ],
+   "plano": "duo",
+   "emocion": "orgullo",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "bigE"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Si solo lleva la ®, no es un fallo: Levi's también las hace así.",
+   "clave": [
+    "fallo:"
+   ],
+   "plano": "duo",
+   "emocion": "calma",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "marca"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Naranja: años sesenta y setenta, en modelos de moda como los de campana.",
+   "clave": [
+    "sesenta",
+    "campana."
+   ],
+   "plano": "duo",
+   "emocion": "feliz",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "naranja"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Blanca: pantalones de pana y su primera línea de mujer.",
+   "clave": [
+    "pana",
+    "mujer."
+   ],
+   "plano": "duo",
+   "emocion": "calma",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "blanca"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Negra con letras doradas: Sta-Prest, los de los sesenta que no hacía falta planchar.",
+   "clave": [
+    "sta-prest,",
+    "planchar."
+   ],
+   "plano": "duo",
+   "emocion": "orgullo",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "staprest"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "Y plateada: nació en 1988, para los vaqueros anchos.",
+   "clave": [
+    "1988,",
+    "anchos."
+   ],
+   "plano": "duo",
+   "emocion": "sonrisota",
+   "mira": {
+    "gato": "camara"
+   },
+   "linea": {
+    "tipo": "plateada"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "[feliz] ¿Y los tuyos, de qué color la tienen?",
+   "clave": [
+    "color"
+   ],
+   "plano": "jada_cerca",
+   "emocion": "feliz",
+   "mira": {
+    "gato": "camara"
+   }
+  },
+  {
+   "quien": "chico",
+   "texto": "[orgullo] ¡Mira, Jada! Los he encontrado en el almacén. ¿Me quedan bien?",
+   "clave": [
+    "almacén.",
+    "bien?"
+   ],
+   "plano": "dos2",
+   "emocion": "orgullo",
+   "emocion_otro": "confuso",
+   "mira": {
+    "chico": "gato",
+    "gato": "chico"
+   }
+  },
+  {
+   "quien": "gato",
+   "texto": "",
+   "dura": 2.5,
+   "plano": "culazo",
+   "planos": [
+    [
+     1.45,
+     "jada_cerca"
+    ]
+   ],
+   "emocion": "sorpresa",
+   "mira": {
+    "gato": "chico"
+   },
+   "gira": {
+    "inicio": 0
+   },
+   "sfx": [
+    [
+     "archivo:sonidos/gelatina.mp3|0.78|2.8|0.9",
+     0.5
+    ]
+   ]
+  },
+  {
+   "quien": "gato",
+   "texto": "",
+   "dura": 0.65,
+   "plano": "dos2",
+   "emocion": "chulo",
+   "mira": {
+    "gato": "chico"
+   },
+   "pose": {
+    "gato": "nalgada"
+   },
+   "nalgada": {
+    "inicio": 0.45
+   },
+   "sfx": [
+    [
+     "archivo:sonidos/nalgada.mp3|0|0|1.0",
+     0.38
+    ],
+    [
+     "archivo:sonidos/gelatina.mp3|0.78|1.4|0.6",
+     0.5
+    ]
+   ],
+   "despues": 0.0
+  },
+  {
+   "quien": "chico",
+   "texto": "¡Aaaaaaay, mi culo!",
+   "clave": [
+    "culo!"
+   ],
+   "plano": "dos2",
+   "emocion": "asustado",
+   "mira": {
+    "gato": "camara"
+   },
+   "pose": {
+    "gato": "nalgada"
+   },
+   "sfx": [
+    [
+     "archivo:sonidos/golpe.mp3|0|0|0.9",
+     0.7
+    ]
+   ],
+   "despues": 0.4
+  }
+ ]
+}

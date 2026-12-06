@@ -19,6 +19,19 @@ function crearChico() {
   const caderaG = new THREE.Group(); cuerpo.add(caderaG);
   const cadera = esfera(0.2, VAQ, 0.006); cadera.scale.set(1.05, 0.55, 0.72); cadera.position.y = 0.92; caderaG.add(cadera); cadera.visible = false;
   caderaG.add(modelo("juan_cadera", VAQ, 0.006));
+  // culazo (para el gag de los Levi's): dos nalgas que crecen y tiemblan como gelatina
+  const lzBol = lienzo(128, 128, (c) => {
+    c.strokeStyle = "#e9a23b"; c.lineWidth = 5; c.setLineDash([9, 6]);
+    c.strokeRect(14, 10, 100, 104); c.beginPath(); c.moveTo(22, 46); c.quadraticCurveTo(46, 30, 64, 52); c.quadraticCurveTo(82, 30, 106, 46); c.stroke();
+    c.beginPath(); c.moveTo(22, 60); c.quadraticCurveTo(46, 44, 64, 66); c.quadraticCurveTo(82, 44, 106, 60); c.stroke();
+  }); lzBol.pinta({});
+  const nalgas = [-1, 1].map(s => {
+    const g2 = new THREE.Group(); g2.position.set(0.078 * s, 0.875, -0.07); g2.visible = false; caderaG.add(g2);
+    const m = esfera(0.1, VAQ, 0.006, 28); g2.add(m);
+    const bol = placa(0.1, 0.1, lzBol); bol.position.set(0, 0.0, -0.101); bol.rotation.y = Math.PI; g2.add(bol);
+    if (s < 0) { const tab = malla(cajaRedonda(0.012, 0.03, 0.006, 0.002), 0xc8102e, 0.001); tab.position.set(0.045, 0.015, -0.098); g2.add(tab); }
+    return { s, g2 };
+  });
   const cinturon = malla(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 32), 0x3a2a1c, 0.003); cinturon.scale.z = 0.73; cinturon.position.y = 0.97; caderaG.add(cinturon);
   const hebilla = malla(cajaRedonda(0.05, 0.034, 0.012, 0.004), 0xc9cbd1, 0.002); hebilla.position.set(0, 0.97, 0.152); caderaG.add(hebilla);
 
@@ -262,7 +275,14 @@ function crearChico() {
   function actualizar2(e) {
     _act(e);
     taco.visible = !!e.taco; cascoPolo.visible = !!e.taco;
+    const cu = e.culazo || 0, tb = e.temblor || 0;
+    nalgas.forEach(({ s, g2 }, i) => {
+      g2.visible = cu > 0.01;
+      const w = Math.sin(e.T * 26 + i * 1.3) * tb, w2 = Math.cos(e.T * 21 + i) * tb;
+      g2.scale.set(1 + 0.9 * cu + w * 0.18, 1 + 0.75 * cu - w * 0.15, 1 + 1.1 * cu + w2 * 0.2);
+      g2.position.set(0.078 * s * (1 + 0.5 * cu), 0.875 - 0.02 * cu + w * 0.012, -0.07 - 0.07 * cu + w2 * 0.015);
+    });
     if (e.taco) { const b = brazos[1]; taco.position.copy(b.mano.position); taco.rotation.set(0, 0, -0.5 + Math.sin(e.T * 7) * 0.6); }
   }
-  return { g, cabeza, actualizar: actualizar2, objMano, alturaCabeza: 1.75, brazos };
+  return { g, cabeza, actualizar: actualizar2, objMano, alturaCabeza: 1.75, brazos, nalgas };
 }

@@ -17,11 +17,21 @@ function crearExtras(TL, scene, deco, PJ, $) {
     const barra = extremidad(0.012, MET, 0.003); expo.add(barra); barra.colocar(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.86, 0));
     const percha = malla(new THREE.TorusGeometry(0.2, 0.008, 6, 30, Math.PI), 0x8b5e3c, 0.002); percha.position.y = 0.76; percha.scale.y = 0.35; expo.add(percha);
     const gancho = malla(new THREE.TorusGeometry(0.025, 0.004, 6, 16, Math.PI * 1.4), MET, 0.0015); gancho.position.y = 0.84; expo.add(gancho);
-    const polo = modelo("polo", 0x1c2b4f, 0.004); polo.position.set(0, 0.42, 0.02); expo.add(polo);
+    const prenda = X.expositor.prenda || "polo";
+    if (prenda === "vaqueros") {
+      const vq = modelo("vaqueros", 0x34507f, 0.004); vq.position.set(0, 0.77, 0.0); vq.scale.setScalar(0.6); expo.add(vq);
+      const lzV = lienzo(256, 256, (c) => {                                // bolsillos, costuras naranjas, pestaña roja y parche
+        c.strokeStyle = "#e9a23b"; c.lineWidth = 4; c.setLineDash([8, 6]);
+        for (const x0 of [20, 140]) { c.strokeRect(x0, 70, 96, 100); for (const dy of [0, 12]) { c.beginPath(); c.moveTo(x0 + 8, 100 + dy); c.quadraticCurveTo(x0 + 30, 80 + dy, x0 + 48, 104 + dy); c.quadraticCurveTo(x0 + 66, 80 + dy, x0 + 88, 100 + dy); c.stroke(); } }
+        c.setLineDash([]); c.fillStyle = "#c8102e"; c.fillRect(20, 112, 12, 34);
+        c.fillStyle = "#e2b07a"; c.fillRect(150, 14, 76, 44); const L = window.LEVIS; c.save(); c.translate(152, 16); c.scale(72 / L.w, 40 / L.h); c.fillStyle = "#c4122e"; c.fill(new Path2D(L.rojo), "evenodd"); c.restore();
+      }); lzV.pinta({});
+      const deco2 = placa(0.26, 0.26, lzV); deco2.position.set(0, 0.67, 0.031); expo.add(deco2);
+    } else { const polo = modelo("polo", 0x1c2b4f, 0.004); polo.position.set(0, 0.42, 0.02); expo.add(polo); }
     const lzP = lienzo(128, 256, (c) => { const P = window.PONY; c.fillStyle = "#f4f1ea"; c.scale(128 / P.w, 256 / P.h); c.fill(new Path2D(P.ok), "evenodd"); });   // jinete bordado
     lzP.pinta({});
-    const pony = placa(0.04, 0.08, lzP); pony.position.set(0.1, 0.56, 0.05); expo.add(pony);
-    for (let k = 0; k < 2; k++) { const b = malla(new THREE.CylinderGeometry(0.009, 0.009, 0.004, 14), 0xf1ece0, 0.001); b.rotation.x = Math.PI / 2; b.position.set(0, 0.66 - k * 0.06, 0.054); expo.add(b); }
+    const pony = placa(0.04, 0.08, lzP); pony.position.set(0.1, 0.56, 0.05); if (prenda === "polo") expo.add(pony);
+    if (prenda === "polo") for (let k = 0; k < 2; k++) { const b = malla(new THREE.CylinderGeometry(0.009, 0.009, 0.004, 14), 0xf1ece0, 0.001); b.rotation.x = Math.PI / 2; b.position.set(0, 0.66 - k * 0.06, 0.054); expo.add(b); }
   }
   const expoIni = expo ? expo.position.clone() : null;
 
@@ -60,6 +70,7 @@ function crearExtras(TL, scene, deco, PJ, $) {
   scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshToonMaterial) { o.castShadow = true; o.receiveShadow = true; } });
 
   function actualizar3D(t) {
+    gag(t);
     if (!est) return;
     const { th, v } = est, imp = impacto(t);
     const dt = imp ? 0.1 + (t - th) * 0.12 : t - th;            // durante el "fotograma de impacto" el tiempo casi se para
@@ -122,6 +133,34 @@ function crearExtras(TL, scene, deco, PJ, $) {
     if (imp) { est.caballos.forEach(c => c.h.g.visible = false); if (expo) expo.visible = false; est.polvo.forEach(m => m.visible = false); est.lamas.forEach(q => q.l.visible = false); }
     else { if (expo) expo.visible = true; est.polvo.forEach(m => m.visible = true); est.lamas.forEach(q => q.l.visible = true); }
   }
+  // ---------- gag del culazo ----------
+  const LG = TL.lineas.find(l => l.gira), LN = TL.lineas.find(l => l.nalgada), LJ = X.chico_desde !== undefined ? TL.lineas[X.chico_desde] : null;
+  if (X.chico_lugar) { PJ.chico.g.position.set(...X.chico_lugar.pos); PJ.chico.g.rotation.y = X.chico_lugar.ry || 0; }
+  const juanIni = PJ.chico.g.position.clone(), juanRy = PJ.chico.g.rotation.y;
+  const tGira = LG ? LG.ini + (LG.gira.inicio || 0) : 1e9, tNal = LN ? LN.ini + (LN.nalgada.inicio || 0) : 1e9;
+  function gag(t) {
+    if (!LJ && !LG) return;
+    PJ.chico.g.visible = !LJ || t >= LJ.ini - 0.05;
+    const kg = facil((t - tGira) / 0.55);
+    PJ.chico.g.rotation.set(0, juanRy + (Math.PI / 2 - juanRy) * kg, 0);
+    const d = t - tNal;
+    if (d > 0) {                                                       // sale volando por la nalgada
+      const a = Math.min(d, 0.75);
+      PJ.chico.g.position.set(Math.min(2.25, juanIni.x + 3.4 * a), Math.max(0, juanIni.y + 3.0 * a - 4.9 * a * a + (d > 0.75 ? -1.6 * (d - 0.75) : 0)), juanIni.z - 0.6 * a);
+      PJ.chico.g.rotation.set(0.6 * a, Math.PI / 2 + 6 * a, -2.2 * a);
+      if (d > 0.75) PJ.chico.g.rotation.set(0.45, Math.PI / 2 + 4.5, -1.65);   // estampado contra la pared
+    }
+  }
+  function estadoChico(t) {
+    if (!LG) return {};
+    const t1 = tGira + 0.55, a = t - t1, b = t - tNal;
+    let tb = 0;
+    if (a > 0) tb = Math.max(tb, Math.exp(-a * 1.6));
+    if (b > 0) tb = Math.max(tb, 1.4 * Math.exp(-b * 2.2));
+    return { culazo: X.culazo ? 1 : 0, temblor: tb };
+  }
+  function nalgadaK(t) { return limita((t - (tNal - 0.22)) / 0.22, 0, 1); }
+  function nalgadaW() { const v = new THREE.Vector3(); PJ.chico.nalgas[0].g2.getWorldPosition(v); return v; }
   function temblor(t) { if (!est) return 0; const dp = t - est.tPuerta; if (dp > 0 && dp < 0.5) return 0.04 * (1 - dp / 0.5); const d = t - est.th; return d > 0 && d < 1.1 ? 0.05 * (1 - d / 1.1) : (d > -1.3 && d <= 0 ? 0.008 : 0); }
   function jinete(t) { return !!est && t >= est.inicio; }
   function vuelo(t) { return !!est && t >= est.th; }
@@ -177,12 +216,58 @@ function crearExtras(TL, scene, deco, PJ, $) {
         <path d="M128 138 L172 182 M172 138 L128 182" stroke="#2b3b63" stroke-width="7" stroke-linecap="round"/></g>
         ${bueno ? "" : `<circle cx="150" cy="160" r="${112 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`}</svg>`;
     }
+    if (tipo === "pestana") {                                            // pestaña roja: bien cosida y de color uniforme vs torcida y desteñida
+      const tab = bueno
+        ? `<rect x="128" y="96" width="44" height="128" rx="4" fill="#c8102e" stroke="#7a0a1c" stroke-width="2"/><text transform="translate(157,160) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#fff">Levi's</text><path d="M128 103 h44 M128 217 h44" stroke="#f5d6a0" stroke-width="2.5" stroke-dasharray="4 3"/>`
+        : `<g transform="rotate(7 150 160)"><rect x="128" y="96" width="44" height="128" rx="4" fill="#e0606e" stroke="#9a3040" stroke-width="2"/><rect x="128" y="96" width="44" height="128" fill="url(#rayasMal)"/><text transform="translate(158,166) rotate(-84)" text-anchor="middle" font-family="Inter" font-weight="900" font-size="26" fill="#fff">LEVlS</text><path d="M126 106 q22 6 48 -4 M128 214 q24 -8 46 6" stroke="#f5d6a0" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/></g>`;
+      return `<svg viewBox="0 0 300 320" width="430" height="458">${DEFS}<defs>${DENIM}<pattern id="rayasMal" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="3" fill="rgba(255,255,255,.25)"/></pattern></defs><rect width="300" height="320" rx="26" fill="url(#denim)"/><path d="M60 0 v320 M68 0 v320" stroke="#e9a23b" stroke-width="2.5" stroke-dasharray="7 5"/><g filter="url(#relieve)">${tab}</g>${bueno ? "" : `<ellipse cx="150" cy="160" rx="${54 * pulso}" ry="${84 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`}</svg>`;
+    }
+    if (tipo === "boton_levis") {
+      const relieve = bueno ? 1 : 0.35;
+      return `<svg viewBox="0 0 300 320" width="430" height="458">${DEFS}<defs>${DENIM}<radialGradient id="metal${bueno ? 1 : 0}" cx=".38" cy=".32"><stop offset="0" stop-color="${bueno ? "#f5f5f2" : "#cfcfc6"}"/><stop offset=".55" stop-color="${bueno ? "#b9bcc2" : "#a9a9a0"}"/><stop offset="1" stop-color="${bueno ? "#6e7178" : "#86867c"}"/></radialGradient></defs>
+        <rect width="300" height="320" rx="26" fill="url(#denim)"/><g filter="url(#relieve)"><circle cx="150" cy="160" r="98" fill="url(#metal${bueno ? 1 : 0})" stroke="#3a3c42" stroke-width="5"/>
+        <path id="arcoL" d="M80 160 a70 70 0 1 1 140 0" fill="none"/><path id="arcoL2" d="M86 168 a64 64 0 0 0 128 0" fill="none"/>
+        <text font-family="Inter" font-weight="900" font-size="17" letter-spacing="2" fill="rgba(40,42,48,${relieve})"><textPath href="#arcoL" startOffset="50%" text-anchor="middle">LEVI STRAUSS &amp; CO.</textPath></text>
+        <text font-family="Inter" font-weight="900" font-size="17" letter-spacing="3" fill="rgba(40,42,48,${relieve})"><textPath href="#arcoL2" startOffset="50%" text-anchor="middle">${bueno ? "S.F. CAL." : "S.F.  .  ."}</textPath></text>
+        <circle cx="150" cy="160" r="30" fill="none" stroke="rgba(40,42,48,${relieve})" stroke-width="4"/></g>
+        ${bueno ? "" : `<circle cx="150" cy="160" r="${112 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`}</svg>`;
+    }
+    if (tipo === "parche") {
+      const L = window.LEVIS, e = 270 / L.w, alto = L.h * e;
+      const cuero = bueno ? "#e2b07a" : "#a8653a";
+      const dib = bueno ? `<path d="${L.rojo}" fill="#c4122e" fill-rule="evenodd"/><path d="${L.negro}" fill="#1a1a1a" fill-rule="evenodd"/>`
+                        : `<path d="${L.falso}" fill="#ff2a3c" fill-rule="evenodd" filter="url(#borroso)"/>`;
+      const esc = bueno ? 1 : 0.86;
+      return `<svg viewBox="0 0 300 320" width="430" height="458">${DEFS}<defs>${DENIM}<pattern id="piel" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="${cuero}"/><path d="M2 5 q4 -3 8 0 M10 14 q4 -3 7 1" stroke="rgba(0,0,0,.08)" fill="none"/></pattern></defs>
+        <rect width="300" height="320" rx="26" fill="url(#denim)"/><g transform="translate(${150 - 135 * esc},${160 - alto / 2 * esc}) scale(${esc})" filter="url(#relieve)"><rect width="270" height="${alto}" rx="6" fill="url(#piel)" stroke="#6b3d1c" stroke-width="3"/><rect x="5" y="5" width="260" height="${alto - 10}" rx="4" fill="none" stroke="#9a6a3a" stroke-width="1.5" stroke-dasharray="4 3"/><g transform="scale(${e})">${dib}</g>${bueno ? "" : `<rect width="270" height="${alto}" rx="6" fill="rgba(255,255,255,.18)"/>`}</g>
+        ${bueno ? "" : `<ellipse cx="150" cy="160" rx="${130 * pulso}" ry="${100 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`}</svg>`;
+    }
     if (tipo === "etiqueta") {
       return `<svg viewBox="0 0 300 320" width="430" height="458">${DEFS}<rect width="300" height="320" rx="26" fill="#ece8df"/>
         <g filter="url(#relieve)" transform="${bueno ? "" : "rotate(-5 150 150)"}">${etiquetaSVG(bueno ? "polo" : "polofalsa", 25, 70, 250)}</g>
         ${bueno ? "" : `<ellipse cx="205" cy="150" rx="${70 * pulso}" ry="${34 * pulso}" fill="none" stroke="#facc15" stroke-width="6"/>`}</svg>`;
     }
     return "";
+  }
+  const DENIM = `<pattern id="denim" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="8" height="8" fill="#2f4a78"/><rect width="8" height="3" fill="#3b5b90"/><rect y="5" width="8" height="1" fill="#22385e"/></pattern>`;
+  // pestañas de Levi's sobre un bolsillo vaquero
+  function pestanaSVG(tipo, x, y, w) {
+    const h = w * 0.56, s = w / 250, cx = x + w * 0.56, ty = y + 10 * s, th = 120 * s, tw = 42 * s;
+    const def = { roja: ["#c8102e", "#fff", "Levi's", "Georgia,serif"], bigE: ["#c8102e", "#fff", "LEVI'S", "Georgia,serif"], marca: ["#c8102e", "#fff", "®", "Inter"],
+      naranja: ["#ef7d1a", "#2a1a0e", "Levi's", "Inter"], blanca: ["#f4f1ea", "#c8102e", "Levi's", "Georgia,serif"], plateada: ["#c9ccd2", "#2a2c33", "Levi's", "Inter"] }[tipo];
+    let tab;
+    if (tipo === "staprest") {
+      tab = `<rect x="${x + 40 * s}" y="${y + 38 * s}" width="${170 * s}" height="${70 * s}" rx="4" fill="#111" stroke="#c9a227" stroke-width="2"/><text x="${x + 125 * s}" y="${y + 64 * s}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${17 * s}" fill="#e0b73a">LEVI'S®</text><text x="${x + 125 * s}" y="${y + 86 * s}" text-anchor="middle" font-family="Inter" font-weight="900" font-style="italic" font-size="${19 * s}" fill="#e0b73a">STA-PREST</text><text x="${x + 125 * s}" y="${y + 101 * s}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="${8 * s}" letter-spacing="1" fill="#e0b73a">ONE CREASE CLOTHING</text>`;
+    } else {
+      const [fondo, letra, txt, fuente] = def;
+      tab = `<rect x="${cx - tw / 2}" y="${ty}" width="${tw}" height="${th}" rx="3" fill="${fondo}" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/>` +
+        (txt === "®" ? `<text x="${cx}" y="${ty + 30 * s}" text-anchor="middle" font-family="Inter" font-size="${24 * s}" fill="${letra}">®</text>`
+          : `<text transform="translate(${cx + 9 * s},${ty + th / 2}) rotate(-90)" text-anchor="middle" font-family="${fuente}" font-weight="700" font-size="${(tipo === "bigE" ? 22 : 26) * s}" letter-spacing="${tipo === "bigE" ? 2 : 0}" fill="${letra}">${txt}</text>`) +
+        `<path d="M${cx - tw / 2} ${ty + 5 * s} h${tw} M${cx - tw / 2} ${ty + th - 5 * s} h${tw}" stroke="rgba(255,255,255,.35)" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+    }
+    return `<defs>${DENIM}</defs><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#denim)" stroke="#0b0a10" stroke-width="3"/>
+      <path d="M${x + 14 * s} ${y} v${h} M${x + 20 * s} ${y} v${h}" stroke="#e9a23b" stroke-width="${1.6 * s}" stroke-dasharray="${5 * s} ${4 * s}"/>
+      <path d="M${x + 40 * s} ${y + h} q${70 * s} -${30 * s} ${150 * s} -${10 * s} M${x + 40 * s} ${y + h - 7 * s} q${70 * s} -${30 * s} ${150 * s} -${10 * s}" stroke="#e9a23b" stroke-width="${1.6 * s}" fill="none" stroke-dasharray="${5 * s} ${4 * s}"/>${tab}`;
   }
   // Etiquetas tejidas (dibujadas a mano en 2D, parecidas a las reales)
   function tejido(id, base) {
@@ -211,6 +296,8 @@ function crearExtras(TL, scene, deco, PJ, $) {
     return "";
   }
   const LINEAS = {
+    roja: { a: "Pestaña roja", b: "La clásica", p: 1 }, bigE: { a: "LEVI'S con E mayúscula", b: "Antes de 1971*", p: 1 }, marca: { a: "Solo la ®", b: "No es un fallo", p: 1 },
+    naranja: { a: "Pestaña naranja", b: "Años 60 y 70", p: 1 }, blanca: { a: "Pestaña blanca", b: "Pana y línea de mujer", p: 1 }, staprest: { a: "Negra y dorada", b: "Sta-Prest", p: 1 }, plateada: { a: "Pestaña plateada", b: "1988: anchos", p: 1 },
     polo: { a: "Etiqueta azul marino", b: "Línea principal" }, lauren: { a: "Pone «Lauren»", b: "La más económica" },
     sport: { a: "Polo Sport", b: "Deportiva de los 90" }, rrl: { a: "RRL · Double RL", b: "Premium de trabajo" }, purple: { a: "Purple Label", b: "Máximo lujo" },
   };
@@ -263,7 +350,7 @@ function crearExtras(TL, scene, deco, PJ, $) {
         if (Lx && a >= 0 && a <= d) {
           const fuera = a > d - 0.2 ? (d - a) / 0.2 : 1, s = POP(a / 0.32);
           html += `<div style="position:absolute;left:0;right:0;top:330px;text-align:center;opacity:${fuera}">
-            <div style="display:inline-block;perspective:1200px"><div style="transform:scale(${s}) rotateY(${Math.sin(a * 1.6) * 12}deg) rotateX(${Math.cos(a * 1.3) * 6}deg) rotate(${(1 - s) * 8}deg);filter:drop-shadow(0 18px 0 rgba(0,0,0,.35));line-height:0;position:relative"><svg viewBox="0 0 300 175" width="760" height="443">${etiquetaSVG(L.linea.tipo, 4, 4, 292)}<rect x="${-300 + ((a * 260) % 900)}" y="0" width="120" height="175" fill="url(#brillo)" transform="skewX(-20)"/>${DEFS}</svg></div></div>
+            <div style="display:inline-block;perspective:1200px"><div style="transform:scale(${s}) rotateY(${Math.sin(a * 1.6) * 12}deg) rotateX(${Math.cos(a * 1.3) * 6}deg) rotate(${(1 - s) * 8}deg);filter:drop-shadow(0 18px 0 rgba(0,0,0,.35));line-height:0;position:relative"><svg viewBox="0 0 300 175" width="760" height="443">${Lx.p ? pestanaSVG(L.linea.tipo, 4, 4, 292) : etiquetaSVG(L.linea.tipo, 4, 4, 292)}<rect x="${-300 + ((a * 260) % 900)}" y="0" width="120" height="175" fill="url(#brillo)" transform="skewX(-20)"/>${DEFS}</svg></div></div>
             <div style="display:flex;justify-content:space-between;margin:30px 70px 0;font:900 52px/1.05 Inter;color:#fff;-webkit-text-stroke:11px #0b0a10;paint-order:stroke fill;opacity:${EASE((a - 0.25) / 0.3)}"><span style="max-width:440px;text-align:left">${Lx.a}</span><span style="max-width:440px;text-align:right;color:#ffd23c">${Lx.b}</span></div></div>`;
         }
       }
@@ -271,5 +358,5 @@ function crearExtras(TL, scene, deco, PJ, $) {
     $("c").style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px) brightness(${(1 - blur / 40).toFixed(2)})` : "none";
     if (caja2d.dataset.h !== html) { caja2d.innerHTML = html; caja2d.dataset.h = html; }
   }
-  return { actualizar3D, temblor, jinete, vuelo, camSeguir, impacto, camImpacto, capas2D, hayEstampida: !!est, tPuerta: est && est.tPuerta };
+  return { actualizar3D, temblor, jinete, vuelo, camSeguir, impacto, camImpacto, capas2D, estadoChico, nalgadaK, nalgadaW, tNal, hayEstampida: !!est, tPuerta: est && est.tPuerta };
 }

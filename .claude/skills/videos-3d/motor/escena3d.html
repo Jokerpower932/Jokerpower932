@@ -45,6 +45,7 @@
 <script src="../personajes/caballo.js"></script>
 <script src="../decorados/almacen.js"></script>
 <script src="img/pony.js"></script>
+<script src="img/levis.js"></script>
 <script src="extras.js"></script>
 <script>
 const TL = window.TL;
@@ -154,7 +155,8 @@ window.pintar = function (t) {
       emocion: retrato ? (k2 === "gato" ? "orgullo" : "feliz") : (yo ? (L.emocion || "normal") : (L.emocion_otro || (k2 === "gato" && L.quien !== "gato" ? "normal" : "normal"))),
       gafasK: k2 === "gato" ? gafasK(t, L) : 0, miraW, pose: (k2 === "chico" && EX && EX.jinete(t)) ? "jinete" : (L.pose || {})[k2] || (retrato ? (k2 === "gato" ? "saluda" : "reposo") : undefined),
       cabZ: yo && (L.palabras || []).some(p => p[0].includes("?")) ? 0.13 * (k2 === "gato" ? 1 : -1) : 0,
-      vuelo: k2 === "gato" && EX && EX.vuelo(t),
+      vuelo: k2 === "gato" && EX && EX.vuelo(t), nalgadaK: k2 === "gato" && EX ? EX.nalgadaK(t) : 0, nalgadaW: k2 === "gato" && EX && EX.nalgadaK(t) > 0 ? EX.nalgadaW() : null,
+      ...(k2 === "chico" && EX ? EX.estadoChico(t) : {}),
       montado: k2 === "chico" && EX && EX.jinete(t), taco: k2 === "chico" && EX && EX.jinete(t),
       gesto: li, teclea: k2 === "gato" && !!(L.teclea && t >= L.ini + (L.teclea.inicio || 0) && t <= L.ini + (L.teclea.inicio || 0) + (L.teclea.dura || 99)),
     });

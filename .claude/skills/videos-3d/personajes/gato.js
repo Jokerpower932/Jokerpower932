@@ -202,6 +202,10 @@ function crearGato() {
         const tec = e.teclea ? Math.max(0, Math.sin(T * 17 + i * Math.PI)) * 0.04 : 0;
         P = new THREE.Vector3(0.08 * s, 0.33 + tec, 0.4);
         if (e.habla && !e.teclea && s > 0) P.set(0.12, 0.42 + habla * 0.05, 0.38);
+      } else if (pose === "nalgada" && s > 0) {                           // ¡zas! barrido de la pata
+        const k = facil(e.nalgadaK || 0), A0 = new THREE.Vector3(0.3, 0.9, -0.05);
+        const B0 = e.nalgadaW ? cuerpo.worldToLocal(e.nalgadaW.clone()) : new THREE.Vector3(0.44, 0.25, 0.57);
+        P = A0.lerp(B0, k);
       } else if (pose === "vuelo") {                                      // brazos abiertos y estirados
         P = new THREE.Vector3(0.36 * s + Math.sin(T * 14 + i * 3) * 0.04, 0.78 + Math.cos(T * 12 + i) * 0.06, 0.12);
       } else if (pose === "saluda" && s > 0) {
