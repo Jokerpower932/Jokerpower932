@@ -154,3 +154,4 @@
 - Hoy en orden: 1º ocupadas/pasadas por hora, 2º libres (orden termos), 3º reservas al final por hora.
 - Entrada (Entra YA): salen los mismos cuadros del Mapa (color + hora); tocar cuadro = elegir hab. Los botones 1-6 se ocultan en Entra YA; en Reserva siguen.
 - UNIDO: ya no hay pestaña Entrada. El formulario está dentro de Mapa (mapa arriba, formulario, Hoy, Próximas). Tocar cuadro libre/limpiando con 'Entra YA' = elegir hab + ver detalle.
+- Cuadros del mapa en el MISMO orden que Hoy: ocupadas (hora) · libres/limpiando (termos) · reservadas (hora). TERMOS parejas 2-3, 5-6, 4-1 (SUPUESTO, confirmar con Lola): si una se limpia y su pareja está libre, se cambian el sitio (2 limpiando → 3 primero y recomendada). Detalle de libre: botones 'Entra YA en la N' y 'Reservar la N'; fila libre de Hoy abre ese detalle.

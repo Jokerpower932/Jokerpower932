@@ -160,7 +160,7 @@ t('tablero: colores, recomendada y choques', () => {
   assert.strictEqual(L.recomendar(t.habs, 'D', 2, ahora), '5');
   assert.strictEqual(L.recomendar(t.habs, 'D', 0.5, ahora), '5'); // orden de los termos: 2 (limpiando) → 5
   assert.strictEqual(L.recomendar(L.tablero(vs, ahora, '1,2,3,4,5,6,7,B').habs, 'D', 0.5, ahora), '1'); // 30 min + 15 caben antes de la reserva
-  assert.strictEqual(L.recomendar(t.habs, 'E', 2, ahora), '5'); // 2 limpiando → 5 (orden termos 2,5,3,6,4,1)
+  assert.strictEqual(L.recomendar(t.habs, 'E', 2, ahora), '3'); // 2 limpiando → la 3 (su pareja de termo) le quita el sitio: 3,5,2,6,4,1
   assert.deepStrictEqual(t.habs.map(x => x.hab), ['1', '2', '3', '4', '5', '6', '7', 'B']); // el mapa se ve en orden normal
   assert.strictEqual(L.recomendar(t.habs, '7', 2, ahora), '');
   // orden de los termos
@@ -222,6 +222,20 @@ t('horario de entradas', () => {
   assert.throws(() => L.prepararVisita({ modo: 'reserva', fecha: '2026-12-11', hora: '21:00', horas: 2 }, d(4, 12, 0), [], F), /Cerramos a las 22:30/);
   assert.throws(() => L.prepararVisita({ modo: 'reserva', fecha: '2026-12-05', hora: '21:30' }, d(4, 12, 0), [], F), /Fuera de horario/);
   assert.throws(() => L.prepararVisita({ modo: 'ahora', habitacion: '3', horas: 2 }, d(4, 22, 0), L.tablero([], d(4, 22, 0)).habs, F), /Fuera de horario/);
+});
+
+t('orden de pantalla y termos (la que se limpia cede el sitio a su pareja)', () => {
+  const A = new Date(2026, 11, 7, 17, 0).getTime(), M = 6e4;
+  const vs = [
+    { id: 'a', fecha: new Date(A - 30 * M), habitacion: 'D4', horas: 2, estado: 'dentro' },
+    { id: 'b', fecha: new Date(A - 90 * M), habitacion: '7', horas: 2, estado: 'dentro' },
+    { id: 'c', fecha: new Date(A - 70 * M), habitacion: 'D2', horas: 1, estado: 'fuera', salida: new Date(A - 5 * M), limpiaHasta: new Date(A + 10 * M) },
+    { id: 'r', fecha: new Date(A + 10 * M), habitacion: 'D1', horas: 1, estado: 'reserva' }
+  ];
+  const t = L.tablero(vs, A, L.ORDEN_DEFECTO, []);
+  const o = L.ordenPantalla(t.habs).map(h => h.hab).join(',');
+  assert.strictEqual(o, '7,4,3,5,2,6,B,1');            // ocupadas por hora · libres (la 3 en el sitio de la 2) · reservada al final
+  assert.strictEqual(L.recomendar(t.habs, 'E', 1, A), '3'); // la 2 se limpia → la mejor es la 3
 });
 
 console.log('\nTODO BIEN: ' + ok + ' pruebas');

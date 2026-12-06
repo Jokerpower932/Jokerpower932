@@ -436,7 +436,7 @@
 
 <script>
 var TARIFAS = <?!= JSON.stringify(TARIFAS) ?>;
-<?!= [habFisica, conflicto, recomendar, esFestivo, pascua, horarioDelDia, fueraDeHorario, pasaDelCierre, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\n') ?>
+<?!= [habFisica, conflicto, recomendar, ordenPantalla, esFestivo, pascua, horarioDelDia, fueraDeHorario, pasaDelCierre, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\n') ?>
 var HORARIO = <?!= JSON.stringify(HORARIO) ?>, FESTIVOS = <?!= JSON.stringify(festivos_()) ?>;
 var HABITACIONES = <?!= JSON.stringify(HABITACIONES) ?>;
 var ETIQUETAS = <?!= JSON.stringify(ETIQUETAS) ?>;
@@ -924,7 +924,7 @@ function ponerTablero(t) {
 }
 /** Los cuadros del mapa (mismos en Mapa y en Entrada): color + "libre hasta / sale / quedan / reserva / 🧹". */
 function cuadrosMapa(t, ahora, recE, marcada, apagadas) {
-  return t.habs.map(function (h) {
+  return ordenPantalla(t.habs).map(function (h) {
     var txt = { libre: h.libreHasta ? 'libre hasta<br>' + hm(h.libreHasta - 15 * 6e4) : 'libre', ocupada: h.visita && 'sale<br>' + hm(h.visita.sale), acaba: h.visita && (h.visita.sale > ahora ? 'quedan<br>' + cuanto((h.visita.sale - ahora) / 6e4) : '¡se pasa!'),
       reservada: h.reserva && 'reserva<br>' + hm(h.reserva.entra), limpieza: h.limpieza && '🧹<br>' + cuanto(Math.max(0, h.limpieza.limpiaHasta - ahora) / 6e4) }[h.color] || '';
     return { h: h.hab, cls: 'st-' + h.color + (marcada === h.hab ? ' tocada' : '') + (apagadas && apagadas.indexOf(h.hab) >= 0 ? ' apagada' : ''),
@@ -971,7 +971,7 @@ function pintarTablero() {
   $('tHoy').innerHTML = t.hoy.filter(function (v) { return v.estado !== 'reserva'; }).sort(porHora).map(filaHoy).join('') + t.habs.filter(function (h) { return h.color === 'libre' || h.color === 'limpieza'; })
     .sort(function (a, b) { return a.prioridad - b.prioridad; }).map(function (h) {   // las LIBRES (amarillo) y las que se limpian (verde, con la hora a la que estarán listas), en el orden de los termos
       var limp = h.color === 'limpieza' && h.limpieza;
-      return '<tr class="st-' + (limp ? 'limpieza' : 'libre') + '" onclick="tocarHab(\'' + h.hab + '\')"><td><b>' + h.hab + '</b></td><td>' + (limp ? 'lista ' + hm(h.limpieza.limpiaHasta) : 'libre') + '</td><td>' +
+      return '<tr class="st-' + (limp ? 'limpieza' : 'libre') + '" onclick="tocarFila(\'' + h.hab + '\')"><td><b>' + h.hab + '</b></td><td>' + (limp ? 'lista ' + hm(h.limpieza.limpiaHasta) : 'libre') + '</td><td>' +
         (h.libreHasta ? 'hasta ' + hm(h.libreHasta - 15 * 6e4) : '—') + '</td><td><b>' + (h.hab === recE ? '⭐ ' : '') + 'LIBRE</b>' + (limp ? ' a las ' + hm(h.limpieza.limpiaHasta) : '') + ' · ' + h.tipo + '</td></tr>';
     }).join('') + t.hoy.filter(function (v) { return v.estado === 'reserva'; }).sort(porHora).map(filaHoy).join('');
   var dias = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -999,6 +999,8 @@ function tocarHab(n, sinScroll) {
       '<button class="prim" onclick="accionTab(\'api_limpieza\',[\'' + h.limpieza.id + '\',0])">✔ Ya está limpia</button>' +
       '<button onclick="accionTab(\'api_limpieza\',[\'' + h.limpieza.id + '\',10])">+10 min (ventilar)</button>';
   } else s += '<p>✅ Libre' + (h.libreHasta && h.color === 'libre' ? ' hasta las <b>' + hm(h.libreHasta - 15 * 6e4) + '</b> (luego limpieza y reserva)' : ' ahora') + '.</p>';
+  if (h.color === 'libre' || h.color === 'limpieza') s += '<p><button class="prim" onclick="meterEn(\'' + n + '\',\'ahora\')">▶ Entra YA en la ' + n + '</button>' +
+    '<button onclick="meterEn(\'' + n + '\',\'reserva\')">📅 Reservar la ' + n + '</button></p>';
   if (h.reserva) {
     var r = h.reserva;
     s += '<p>📅 Reserva hoy a las <b>' + hm(r.entra) + '</b>: <b>' + esc(r.nombre) + '</b> (' + r.horas + ' h)' + (r.entra < ahora ? ' · ⏰ llega tarde' : '') + '</p>' +
@@ -1064,6 +1066,16 @@ function pintarHabsEntrada() {
 }
 
 /** Tocar un cuadro en Entrada = elegir esa habitación (si hay letra D/C/E y encaja, se queda la letra: D4). */
+/** Botones del detalle (o de la lista Hoy): rellena el formulario con esa habitación y baja hasta él. */
+function meterEn(n, modo) {
+  $('eModo').value = modo; elegirCuadro(n);
+  $('sEntrada').scrollIntoView({ behavior: MENOS_MOV ? 'auto' : 'smooth' });
+}
+/** Tocar una fila de la lista Hoy: ver su detalle (con Entra YA / Reservar) arriba. */
+function tocarFila(n) {
+  tocarHab(n, true);
+  $('tDetalle').scrollIntoView({ behavior: MENOS_MOV ? 'auto' : 'smooth', block: 'center' });
+}
 function elegirCuadro(n) {
   var v = $('eHab').value, L = /^[EDC]/.test(v) ? v[0] : '';
   $('eHab').value = L && SUB_HAB[L].indexOf(n) >= 0 ? L + n : n;

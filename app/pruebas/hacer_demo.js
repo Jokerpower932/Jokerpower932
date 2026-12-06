@@ -140,7 +140,7 @@ var ETIQUETAS = ${JSON.stringify(ETIQUETAS)};
 })();
 `;
 
-html = html.replace("<?!= [habFisica, conflicto, recomendar, esFestivo, pascua, horarioDelDia, fueraDeHorario, pasaDelCierre, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\\n') ?>", '')
+html = html.replace("<?!= [habFisica, conflicto, recomendar, ordenPantalla, esFestivo, pascua, horarioDelDia, fueraDeHorario, pasaDelCierre, normalizarTelefono, normalizarTexto, distanciaTelefono, coincideNombre, buscarClientes].map(String).join('\\n') ?>", '')
   .replace('var HORARIO = <?!= JSON.stringify(HORARIO) ?>, FESTIVOS = <?!= JSON.stringify(festivos_()) ?>;', 'var FESTIVOS = FESTIVOS_DEFECTO.slice();').replace('<?!= JSON.stringify(TARIFAS) ?>', 'TARIFAS').replace('<?!= JSON.stringify(HABITACIONES) ?>', 'HABITACIONES')
   .replace('<?!= JSON.stringify(ETIQUETAS) ?>', 'ETIQUETAS')
   .replace('<head>', '<head><title>Different Rooms (demo)</title>')

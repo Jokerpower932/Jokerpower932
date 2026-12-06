@@ -312,6 +312,23 @@ function ordenValido(o) {
  * estado: 'reserva' (no ha llegado) · 'dentro' · 'fuera' (o vacío) · 'anulada'
  * Devuelve colores: libre (blanco) · ocupada (azul) · acaba (azul fosforito) · reservada (rojo) · limpieza (amarillo)
  */
+/** Parejas que comparten termo. Si una se está limpiando y su pareja está libre, se cambian el sitio en el orden. */
+var TERMOS = [['2', '3'], ['5', '6'], ['4', '1']];
+function cambiarPorLimpieza(habs) {
+  var por = {}; habs.forEach(function (h) { por[h.hab] = h; });
+  TERMOS.forEach(function (g) {
+    var a = por[g[0]], b = por[g[1]]; if (!a || !b) return;
+    var x = a.prioridad < b.prioridad ? a : b, y = x === a ? b : a;
+    if (x.color === 'limpieza' && y.color === 'libre') { var t = x.prioridad; x.prioridad = y.prioridad; y.prioridad = t; }
+  });
+  return habs;
+}
+/** Orden para pintar (cuadros y lista Hoy): 1º ocupadas (por hora de entrada) · 2º libres y limpiando (orden termos) · 3º reservadas (por hora). */
+function ordenPantalla(habs) {
+  var grupo = function (h) { return h.color === 'ocupada' || h.color === 'acaba' ? 0 : h.color === 'reservada' ? 2 : 1; };
+  var clave = function (h) { var g = grupo(h); return g === 0 ? h.visita.entra : g === 2 ? h.reserva.entra : h.prioridad; };
+  return habs.slice().sort(function (a, b) { return grupo(a) - grupo(b) || clave(a) - clave(b); });
+}
 function tablero(visitas, ahora, orden, festivos) {
   ahora = aMs(ahora); orden = ordenValido(orden);
   var ini = inicioDia(ahora), fin = ini + 864e5;
@@ -340,6 +357,7 @@ function tablero(visitas, ahora, orden, festivos) {
     // si no, está LIBRE hasta (reserva - 15 min de limpieza): r.libreHasta lo dice
     return r;
   });
+  cambiarPorLimpieza(habs);
   var hoy = vs.filter(function (v) { return v.entra >= ini && v.entra < fin; }).sort(porEntrada);
   return {
     ahora: ahora, orden: orden, habs: habs, hoy: hoy,
@@ -451,7 +469,7 @@ function prepararVisita(v, ahora, habs, festivos) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = {
+  module.exports = { TERMOS: TERMOS, cambiarPorLimpieza: cambiarPorLimpieza, ordenPantalla: ordenPantalla,
     TARIFAS: TARIFAS, HABITACIONES: HABITACIONES, precio: precio,
     normalizarTelefono: normalizarTelefono, normalizarTexto: normalizarTexto,
     distanciaTelefono: distanciaTelefono, buscarClientes: buscarClientes,
