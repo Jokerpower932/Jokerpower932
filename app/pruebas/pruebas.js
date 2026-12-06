@@ -236,6 +236,9 @@ t('orden de pantalla y termos (la que se limpia cede el sitio a su pareja)', () 
   const o = L.ordenPantalla(t.habs).map(h => h.hab).join(',');
   assert.strictEqual(o, '7,4,3,5,2,6,B,1');            // ocupadas por hora · libres (la 3 en el sitio de la 2) · reservada al final
   assert.strictEqual(L.recomendar(t.habs, 'E', 1, A), '3'); // la 2 se limpia → la mejor es la 3
+  // grupo 2-3-4 con las tres libres menos la 2 → 3, 5, 4, 6, 2, 1 (la 2 baja al final de su grupo)
+  const t2 = L.tablero(vs.filter(v => v.id !== 'a' && v.id !== 'b' && v.id !== 'r'), A, L.ORDEN_DEFECTO, []);
+  assert.strictEqual(L.ordenPantalla(t2.habs).map(h => h.hab).join(','), '3,5,4,6,2,1,7,B');
 });
 
 console.log('\nTODO BIEN: ' + ok + ' pruebas');

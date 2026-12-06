@@ -312,14 +312,16 @@ function ordenValido(o) {
  * estado: 'reserva' (no ha llegado) · 'dentro' · 'fuera' (o vacío) · 'anulada'
  * Devuelve colores: libre (blanco) · ocupada (azul) · acaba (azul fosforito) · reservada (rojo) · limpieza (amarillo)
  */
-/** Parejas que comparten termo. Si una se está limpiando y su pareja está libre, se cambian el sitio en el orden. */
-var TERMOS = [['2', '3'], ['5', '6'], ['4', '1']];
+/** Grupos que comparten termo (dicho por Lola): 2-3-4 y 5-6. La 1, la 7 y la B van solas.
+ * Si una se está limpiando, baja al final de su grupo y las libres de su grupo suben a su sitio. */
+var TERMOS = [['2', '3', '4'], ['5', '6']];
 function cambiarPorLimpieza(habs) {
   var por = {}; habs.forEach(function (h) { por[h.hab] = h; });
   TERMOS.forEach(function (g) {
-    var a = por[g[0]], b = por[g[1]]; if (!a || !b) return;
-    var x = a.prioridad < b.prioridad ? a : b, y = x === a ? b : a;
-    if (x.color === 'limpieza' && y.color === 'libre') { var t = x.prioridad; x.prioridad = y.prioridad; y.prioridad = t; }
+    var miembros = g.map(function (n) { return por[n]; }).filter(function (h) { return h && (h.color === 'libre' || h.color === 'limpieza'); });
+    var sitios = miembros.map(function (h) { return h.prioridad; }).sort(function (a, b) { return a - b; });
+    miembros.sort(function (a, b) { return (a.color === 'limpieza') - (b.color === 'limpieza') || a.prioridad - b.prioridad; })
+      .forEach(function (h, i) { h.prioridad = sitios[i]; });
   });
   return habs;
 }
