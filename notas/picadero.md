@@ -153,3 +153,4 @@
 - Hoy: las que se limpian salen en verde como LIBRE con la hora a la que estarán listas.
 - Hoy en orden: 1º ocupadas/pasadas por hora, 2º libres (orden termos), 3º reservas al final por hora.
 - Entrada (Entra YA): salen los mismos cuadros del Mapa (color + hora); tocar cuadro = elegir hab. Los botones 1-6 se ocultan en Entra YA; en Reserva siguen.
+- UNIDO: ya no hay pestaña Entrada. El formulario está dentro de Mapa (mapa arriba, formulario, Hoy, Próximas). Tocar cuadro libre/limpiando con 'Entra YA' = elegir hab + ver detalle.
