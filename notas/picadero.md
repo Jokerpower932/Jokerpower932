@@ -157,3 +157,8 @@
 - Cuadros del mapa en el MISMO orden que Hoy: ocupadas (hora) · libres/limpiando (termos) · reservadas (hora). TERMOS (confirmado Lola): 2-3-4, 5-6 y 1-B; la 7 sola: si una se limpia y su pareja está libre, se cambian el sitio (2 limpiando → 3 primero y recomendada). Detalle de libre: botones 'Entra YA en la N' y 'Reservar la N'; fila libre de Hoy abre ese detalle.
 - La B SIEMPRE la última opción (no sube por limpieza ni aunque en Ajustes la pongan delante).
 - (QUITADA la tabla aparte de orden.) Lista HOY: la dueña arrastra filas con ☰; se guarda ORDEN_HOY SIEMPRE (no caduca; botón "↺ Volver al orden automático"), lo ven todas; los cuadros siguen ese orden. Filas nuevas salen en su sitio automático. No cambia la ⭐ recomendada.
+- Captura de la hoja actual (09/12, sin datos personales): columnas Nº RES · HAB · ENTRADA · SALIDA · NOMBRE · TELÉFONO · PAGO (BIZUM / PE / PA / P.A) · EFE...
+  · HAB raras: "N/V" (no vino), "1*", "3?", "5* 6*" (2 habs 1 cliente), filas solo hab+hora sin nombre (¿libre a esa hora?), "🌲 hasta 20:45".
+  · Tarifas en la hoja: TRÍOS estándar 35€/1h, TRÍOS premium 45€/1h; más de 3: +10€/pers estándar, +15€/pers premium → la app NO lo tiene.
+  · Pago: BIZUM/efectivo/PE/PA → la app NO guarda forma de pago.
+  · Nombres con "#", nombre en rojo, celda rosa → preguntar qué significan. Nota de cliente vetado al pie.
